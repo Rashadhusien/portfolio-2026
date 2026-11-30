@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { BurgerMenuBtn } from '@/components/BurgerMenuBtn';
 import { MagneticEffect } from '@/components/MagneticEffect';
@@ -14,7 +15,8 @@ import {
 } from '@/lib/animations';
 import { navbarLinks, navLinks, site, socialLinks } from '@/lib/data';
 import { gotoSection } from '@/lib/functions';
-import { useLenis } from '@/components/providers/LenisProvider';
+import NextLink from 'next/link';
+import { usePathname } from 'next/navigation';
 
 type NavProps = {
   onScrollLock?: (isLocked: boolean) => void;
@@ -22,8 +24,8 @@ type NavProps = {
 
 export function Nav({ onScrollLock }: NavProps) {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-  const { lenis } = useLenis();
   const navRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
 
   const toggleBtnClickAnimation = () => {
     setIsNavbarOpen((prev) => !prev);
@@ -50,18 +52,22 @@ export function Nav({ onScrollLock }: NavProps) {
     }
   }, [isNavbarOpen, onScrollLock]);
 
-  useGSAP(() => {
-    navbarScale('#burger', '#hero');
-  });
+  useGSAP(
+    () => {
+      // On inner pages (no hero) the menu button is always visible.
+      if (!document.querySelector('#hero')) {
+        gsap.set('#burger', { scale: 1 });
+        return;
+      }
+      gsap.set('#burger', { scale: 0 });
+      navbarScale('#burger', '#hero');
+    },
+    { dependencies: [pathname], revertOnUpdate: true },
+  );
 
   const handleGotoSection = (url: string) => {
-    if (lenis) {
-      lenis.start();
-      lenis.scrollTo(url, { duration: 3 });
-    } else {
-      gotoSection(url);
-    }
     toggleBtnClickAnimation();
+    gotoSection(url);
   };
 
   return (
@@ -147,22 +153,27 @@ export function Nav({ onScrollLock }: NavProps) {
             magnetoStrengthVal={20}
             magnetoTextStrengthVal={10}
           >
-            <div id="name-container" className="group -m-10 h-fit cursor-pointer p-10">
+            <NextLink
+              href="/"
+              id="name-container"
+              aria-label={`${site.name} — home`}
+              className="group -m-10 block h-fit cursor-pointer p-10"
+            >
               <p
                 id="name"
                 className="font-fancy! flex items-start text-xl font-extrabold uppercase md:text-3xl"
               >
-                Dev
+                {site.shortName}
                 <span className="font-fancy! inline! origin-center! text-xl transition-transform duration-500 ease-in-out group-hover:rotate-[360deg]">
                   &copy;
                 </span>
               </p>
-            </div>
+            </NextLink>
           </MagneticEffect>
 
           <div className="flex justify-start">
-            <p className="heading-6 font-fancy! text-3xl text-flax-smoke-400 hidden font-bold uppercase select-none md:block">
-              available for freelancers <br />
+            <p className="heading-6 font-fancy! text-3xl text-flax-smoke-400 hidden font-bold uppercase select-none lg:block">
+              available for freelance <br />
               work and collaboration
             </p>
           </div>

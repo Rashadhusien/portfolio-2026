@@ -8,6 +8,7 @@ import {
   animateSplitText,
   xToZero,
 } from '@/lib/animations';
+import { site, stack } from '@/lib/data';
 
 export function AboutMe() {
   useGSAP(() => {
@@ -91,6 +92,28 @@ export function AboutMe() {
               <span className="font-bold">@rashadhussein.dev</span>.
             </p>
           </div>
+
+          <div className="mt-[8%] flex flex-col gap-10 sm:flex-row sm:gap-20">
+            <h3 className="heading-6 text-flax-smoke-300/85 text-nowrap">( STACK )</h3>
+            <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-6 sm:max-w-[40ch] lg:max-w-[48ch]">
+              {stack.map((g) => (
+                <div key={g.group}>
+                  <dt className="text-flax-smoke-500 text-sm font-bold uppercase">{g.group}</dt>
+                  <dd className="heading-6 mt-1 leading-snug">{g.items.join(' · ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {site.cvUrl && (
+            <a
+              href={site.cvUrl}
+              download
+              className="bg-flax-smoke-200 text-flax-smoke-950 hover:bg-flax-smoke-400 mt-10 inline-block rounded-full px-6 py-3 text-sm font-bold uppercase transition-colors"
+            >
+              Download CV ↓
+            </a>
+          )}
         </div>
       </div>
     </section>
