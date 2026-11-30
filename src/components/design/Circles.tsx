@@ -1,6 +1,13 @@
-export function Circles({ className, id }: { className?: string; id?: string }) {
+export function Circles({
+  className,
+  id,
+}: {
+  className?: string;
+  id?: string;
+  'aria-hidden'?: boolean;
+}) {
   return (
-    <div id={id} className={className}>
+    <div id={id} className={className} aria-hidden="true">
       <svg
         width="245"
         height="327"

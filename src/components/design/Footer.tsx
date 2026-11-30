@@ -1,88 +1,98 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import moment from 'moment-timezone';
 import { MagneticEffect } from '@/components/MagneticEffect';
 import { Link } from '@/components/common/Link';
-import { navbarLinks, resourceLinks, socialLinks } from '@/lib/data';
-import { useLenis } from '@/components/providers/LenisProvider';
+import { navbarLinks, site, socialLinks, works } from '@/lib/data';
+import { gotoSection } from '@/lib/functions';
 
 const footerSections = [
   { title: 'Menu', links: navbarLinks },
   { title: 'Socials', links: socialLinks },
-  { title: 'Resources', links: resourceLinks },
+  { title: 'Projects', links: works.map((w) => ({ label: w.name, url: w.url })) },
 ];
-  
-export function Footer() {
-  const { lenis } = useLenis();
-  const [myLocalTime, setMyLocalTime] = useState('');
-  const [userLocalTime, setUserLocalTime] = useState('');
+
+const formatTime = (timeZone?: string) =>
+  new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+    second: '2-digit',
+  }).format(new Date());
+
+function useClock(timeZone?: string) {
+  const [time, setTime] = useState('');
 
   useEffect(() => {
-    const userTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-    const updateTimes = () => {
-      setMyLocalTime(moment.tz('Asia/Aden').format('h:mm:ss a'));
-      setUserLocalTime(moment.tz(userTimeZone).format('h:mm:ss a'));
+    const tick = () => setTime(formatTime(timeZone));
+    const first = setTimeout(tick, 0);
+    const interval = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(interval);
     };
+  }, [timeZone]);
 
-    updateTimes();
-    const interval = setInterval(updateTimes, 1000);
-    return () => clearInterval(interval);
-  }, []);
+  return time;
+}
 
-  const scrollToTop = () => {
-    if (lenis) {
-      lenis.scrollTo('#app', { duration: 2 });
-    }
-  };
+export function Footer() {
+  const myLocalTime = useClock(site.timeZone);
+  const userLocalTime = useClock();
 
   return (
     <footer className="relative flex flex-col items-center justify-center gap-20 p-[2%]">
-      <div className="grid w-full grid-cols-2 text-base sm:gap-x-6 md:grid-cols-12">
+      <div className="grid w-full grid-cols-2 gap-y-10 text-base sm:gap-x-6 md:grid-cols-12">
         {footerSections.map((section) => (
-          <div
+          <nav
             key={section.title}
+            aria-label={section.title}
             className={`flex flex-col md:col-span-3 ${section.title === 'Menu' ? 'md:col-span-6' : ''}`}
           >
             <p className="heading-5 border-flax-smoke-400 w-full border-b pb-2 font-bold">
               {section.title}
             </p>
-            <div className="mt-2 space-y-1">
+            <ul className="mt-2 space-y-1">
               {section.links.map((link) => (
-                <div key={link.label} className="heading-6">
+                <li key={link.label} className="heading-6">
                   <Link
                     className="font-medium tracking-wider lowercase"
                     label={link.label}
                     url={link.url}
                   />
-                </div>
+                </li>
               ))}
-            </div>
-          </div>
+            </ul>
+          </nav>
         ))}
       </div>
 
       <div className="grid w-full grid-cols-12">
         <div className="col-span-7 place-content-center md:col-span-6">
-          <h6 className="heading-4 sm:heading-2 leading-none font-bold">
-            © {new Date().getFullYear()} Rashad <br />
+          <p className="heading-4 sm:heading-2 leading-none font-bold">
+            © {new Date().getFullYear()} {site.name} <br />
             All rights reserved.
-          </h6>
+          </p>
         </div>
 
         <div className="col-span-5 place-content-center max-sm:place-content-end md:col-span-3">
-          <p className="heading-6 font-bold uppercase">Rashad&apos;s Local time</p>
-          <p className="heading-6">{myLocalTime}</p>
-          <p className="heading-6 font-bold uppercase">Your Local time</p>
-          <p className="heading-6">{userLocalTime}</p>
+          <p className="heading-6 font-bold uppercase">{site.shortName}&apos;s local time</p>
+          <p className="heading-6" suppressHydrationWarning>
+            {myLocalTime}
+          </p>
+          <p className="heading-6 font-bold uppercase">Your local time</p>
+          <p className="heading-6" suppressHydrationWarning>
+            {userLocalTime}
+          </p>
         </div>
 
         <div className="hidden md:col-span-2 md:col-start-11 md:block lg:col-span-1 lg:col-start-12">
           <MagneticEffect divId="scroll-to-top" textId="scroll-to-top-icon">
-            <div
-              onClick={scrollToTop}
+            <button
+              type="button"
+              onClick={() => gotoSection('#app')}
               id="scroll-to-top"
+              aria-label="Scroll back to top"
               className="flex-center bg-flax-smoke-400 size-20 cursor-pointer flex-col rounded-full"
             >
               <svg
@@ -94,11 +104,12 @@ export function Footer() {
                 height="24"
                 color="#000000"
                 fill="none"
+                aria-hidden="true"
               >
                 <path d="M12 4L12 20" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M16.9998 8.99996C16.9998 8.99996 13.3174 4.00001 11.9998 4C10.6822 3.99999 6.99982 9 6.99982 9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </div>
+            </button>
           </MagneticEffect>
         </div>
       </div>

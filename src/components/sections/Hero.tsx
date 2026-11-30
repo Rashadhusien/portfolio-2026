@@ -1,22 +1,17 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
 import { MyName, Star } from '@/components/design';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
-import { getAvailableForWorkDate } from '@/lib/functions';
-import { socialLinks } from '@/lib/data';
+import { site } from '@/lib/data';
+
+const heroIntro =
+  'A freelance full-stack developer using cutting-edge technologies to deliver complete solutions for your business.';
 
 export function Hero() {
-  const [availableDate, setAvailableDate] = useState('');
-
-  useEffect(() => {
-    setAvailableDate(getAvailableForWorkDate());
-  }, []);
-
   return (
-    <section className="padding-x! mb-[-100svh] py-0 ">
+    <section className="padding-x! mb-[-100svh] py-0">
       <div
         id="hero"
         className="sticky top-0 flex min-h-svh w-full items-end pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)]"
@@ -52,20 +47,18 @@ export function Hero() {
                 </svg>
               </div>
 
-              <p className="sr-only ">
-                A freelance full-stack developer, cutting-edge technologies to
-                deliver comprehensive solutions for your business.
-              </p>
+              <p className="sr-only">{heroIntro}</p>
               <SplitText
                 id="whoAmI"
-                text="A freelance full-stack developer, cutting-edge technologies to deliver comprehensive solutions for your business."
-                className="who-am-i heading-5 w-full tracking-wide  max-w-[30ch] overflow-clip leading-sung font-medium text-balance sm:max-w-[37ch] lg:text-start"
+                text={heroIntro}
+                ariaHidden
+                className="who-am-i heading-5 w-full tracking-wide max-w-[30ch] overflow-clip leading-snug font-medium text-balance sm:max-w-[37ch] lg:text-start"
                 isSpace
               />
 
               <div className="relative origin-left overflow-hidden sm:scale-150">
                 <div id="contact-btn" className="flex -translate-y-full">
-                  <Button label="Get in touch" url="https://wa.me/+201036566152" />
+                  <Button label="Get in touch" url={site.whatsapp} />
                 </div>
               </div>
             </div>
@@ -78,37 +71,26 @@ export function Hero() {
               <Image
                 id="profile-img"
                 src="/images/profile.webp"
-                alt="Rashad Hussein profile"
+                alt="Portrait of Rashad Hussein"
                 width={800}
                 height={1000}
                 className="size-full scale-90 rounded-lg object-cover object-top brightness-110 grayscale"
                 priority
-                fetchPriority='high'
+                fetchPriority="high"
+                sizes="(min-width: 640px) 33vw, 100vw"
               />
             </div>
 
             <div className="relative col-span-8 size-full overflow-clip text-end sm:col-span-4">
-              {/* <div className=" grid  grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-2 ">
-                {socialLinks.map((social) => (
-                  <Button
-                    key={social.label}
-                  
-                    className="hero-social-link border-flax-smoke-600 border opacity-0"
-                    label={social.label}
-                    url={social.url}
-                  />
-                ))}
-              </div> */}
               <div
                 id="available-for-work"
                 className="absolute right-0 bottom-0 flex translate-y-full flex-col items-end"
               >
-                
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
                   Available for freelance work
                 </p>
                 <h3 className="3xl:heading-1 heading-1-alt font-fancy! block leading-none font-bold -tracking-tight">
-                  {availableDate}
+                  {site.availableFrom}
                 </h3>
               </div>
             </div>

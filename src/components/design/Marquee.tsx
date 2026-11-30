@@ -2,9 +2,13 @@
 
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollToPlugin, ScrollTrigger } from 'gsap/all';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger);
+
+// Base items per row, and how many extra copies are rendered for a seamless loop.
+const BASE_ITEMS = 2;
+const COPIES = 3;
 
 const starSvg = (
   <svg
@@ -22,10 +26,10 @@ const starSvg = (
 
 function MarqueeItem({ starClass }: { starClass: string }) {
   return (
-    <h4 className="sm:heading-1 flex w-full items-center text-3xl font-bold text-nowrap whitespace-nowrap max-sm:mx-6">
+    <div className="sm:heading-1 flex w-full items-center text-3xl font-bold text-nowrap whitespace-nowrap max-sm:mx-6">
       Full Stack Developer
       <div className={starClass}>{starSvg}</div>
-    </h4>
+    </div>
   );
 }
 
@@ -36,19 +40,12 @@ export function Marquee() {
       direction: number,
       duration: number,
     ): void => {
-      const container = document.querySelector(selector) as HTMLElement;
-      const items = Array.from(container.children) as HTMLElement[];
+      const container = document.querySelector(selector) as HTMLElement | null;
+      const first = container?.firstElementChild as HTMLElement | null;
+      if (!container || !first) return;
 
-      const cloneCount = 2;
-      for (let i = 0; i < cloneCount; i++) {
-        Array.from(items).forEach((item) => {
-          const clone = item.cloneNode(true) as HTMLElement;
-          container.appendChild(clone);
-        });
-      }
-
-      const itemWidth = items[0].clientWidth;
-      const totalWidth = itemWidth * items.length * cloneCount;
+      const itemWidth = first.clientWidth;
+      const totalWidth = itemWidth * BASE_ITEMS * (COPIES - 1);
       const startPosition = direction === 1 ? 0 : totalWidth;
 
       gsap.set(container, { x: -startPosition });
@@ -79,23 +76,24 @@ export function Marquee() {
   return (
     <section
       id="marquee-section"
+      aria-hidden="true"
       className="text-flax-smoke-200 relative mb-50 h-fit w-full overflow-clip leading-none will-change-auto"
     >
       <div
         id="marquee-1"
         className="flex h-fit translate-y-0 whitespace-nowrap will-change-transform"
-        role="marquee"
       >
-        <MarqueeItem starClass="w-fit scale-50 sm:scale-75" />
-        <MarqueeItem starClass="w-fit scale-50 sm:scale-75" />
+        {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
+          <MarqueeItem key={i} starClass="w-fit scale-50 sm:scale-75" />
+        ))}
       </div>
       <div
         id="marquee-2"
         className="absolute bottom-0 z-50 flex h-fit translate-y-full whitespace-nowrap will-change-transform"
-        role="marquee"
       >
-        <MarqueeItem starClass="mx-2 inline-block scale-50 sm:scale-75" />
-        <MarqueeItem starClass="mx-2 inline-block scale-50 sm:scale-75" />
+        {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
+          <MarqueeItem key={i} starClass="mx-2 inline-block scale-50 sm:scale-75" />
+        ))}
       </div>
     </section>
   );

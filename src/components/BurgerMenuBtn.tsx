@@ -4,27 +4,30 @@ import { MagneticEffect } from '@/components/MagneticEffect';
 
 type BurgerMenuBtnProps = {
   onClick: () => void;
+  isOpen: boolean;
   className?: string;
   id?: string;
 };
 
-export function BurgerMenuBtn({ onClick, className, id }: BurgerMenuBtnProps) {
+export function BurgerMenuBtn({ onClick, isOpen, className, id }: BurgerMenuBtnProps) {
   return (
     <MagneticEffect divId="magneto" textId="magnetoText">
-      <div
-        id={id}
-        onClick={onClick}
-        className={`fixed right-7 top-7 z-20 ${className ?? ''}`}
-      >
-        <div
+      <div id={id} className={`fixed top-7 right-7 z-20 ${className ?? ''}`}>
+        <button
+          type="button"
           id="magneto"
-          className="flex-center size-14 cursor-pointer rounded-full bg-flax-smoke-300 brightness-90 ease-in-out lg:size-[4.5rem]"
+          onClick={onClick}
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isOpen}
+          aria-controls="navbar"
+          className={`flex-center bg-flax-smoke-300 size-14 cursor-pointer rounded-full brightness-90 ease-in-out lg:size-[4.5rem] ${isOpen ? 'active' : ''}`}
         >
           <span
-            className="w-[100%] text-center before:bg-flax-smoke-700 after:bg-flax-smoke-700"
+            aria-hidden="true"
+            className="before:bg-flax-smoke-700 after:bg-flax-smoke-700 w-[100%] text-center"
             id="magnetoText"
           />
-        </div>
+        </button>
       </div>
     </MagneticEffect>
   );

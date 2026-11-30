@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { BurgerMenuBtn } from '@/components/BurgerMenuBtn';
 import { MagneticEffect } from '@/components/MagneticEffect';
@@ -13,7 +12,7 @@ import {
   animateNavbarLeave,
   navbarScale,
 } from '@/lib/animations';
-import { navbarLinks, navLinks, socialLinks } from '@/lib/data';
+import { navbarLinks, navLinks, site, socialLinks } from '@/lib/data';
 import { gotoSection } from '@/lib/functions';
 import { useLenis } from '@/components/providers/LenisProvider';
 
@@ -28,7 +27,6 @@ export function Nav({ onScrollLock }: NavProps) {
 
   const toggleBtnClickAnimation = () => {
     setIsNavbarOpen((prev) => !prev);
-    document.getElementById('magneto')?.classList.toggle('active');
   };
 
   const isFirstRender = useRef(true);
@@ -70,25 +68,31 @@ export function Nav({ onScrollLock }: NavProps) {
     <>
       <BurgerMenuBtn
         onClick={toggleBtnClickAnimation}
+        isOpen={isNavbarOpen}
         className="z-9999 scale-0 drop-shadow-lg"
         id="burger"
       />
 
       <div
+        aria-hidden="true"
         onClick={toggleBtnClickAnimation}
         className={`fixed inset-0 z-9998 size-full bg-black opacity-50 select-none ${!isNavbarOpen ? 'hidden' : ''}`}
       />
 
       <div
         ref={navRef}
-        tabIndex={0}
+        tabIndex={-1}
         id="navbar"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        inert={!isNavbarOpen}
         onKeyDown={(e) => {
           if (e.key === 'Escape') toggleBtnClickAnimation();
         }}
         className="bg-flax-smoke-950 fixed top-[1dvh] right-0 z-9998 h-[98dvh] w-full translate-x-full rounded-s-lg p-5! will-change-auto select-none focus:outline-hidden max-md:w-[98%] sm:p-10! md:w-3/5 md:px-20! lg:w-2/5"
       >
-        <Circles id="circles" className="absolute top-0 right-0 opacity-25" />
+        <Circles id="circles" aria-hidden className="absolute top-0 right-0 opacity-25" />
         <div className="flex h-full flex-col items-center justify-between">
           <div className="relative z-19 w-full">
             <ul className="heading-2 text-flax-smoke-50 mt-12! font-bold md:mt-24!" id="navLinks">
@@ -117,8 +121,8 @@ export function Nav({ onScrollLock }: NavProps) {
               <div className="text-left text-sm font-bold uppercase">Email address</div>
               <Link
                 className="font-medium tracking-wider"
-                label="rashadelrifai@gmail.com"
-                url="mailto:rashadelrifai@gmail.com"
+                label={site.email}
+                url={`mailto:${site.email}`}
               />
               <div className="mt-6 flex flex-wrap justify-start gap-1">
                 {socialLinks.map((social) => (
@@ -144,7 +148,7 @@ export function Nav({ onScrollLock }: NavProps) {
             magnetoTextStrengthVal={10}
           >
             <div id="name-container" className="group -m-10 h-fit cursor-pointer p-10">
-              <h2
+              <p
                 id="name"
                 className="font-fancy! flex items-start text-xl font-extrabold uppercase md:text-3xl"
               >
@@ -152,7 +156,7 @@ export function Nav({ onScrollLock }: NavProps) {
                 <span className="font-fancy! inline! origin-center! text-xl transition-transform duration-500 ease-in-out group-hover:rotate-[360deg]">
                   &copy;
                 </span>
-              </h2>
+              </p>
             </div>
           </MagneticEffect>
 

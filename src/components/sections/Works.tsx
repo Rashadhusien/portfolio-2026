@@ -7,87 +7,36 @@ import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
 import { useWindowSize } from '@/hooks/useWindowSize';
+import { works } from '@/lib/data';
 
-const selectedWorksProps = [
-  {
-    name: 'Event Management System',
-    category: 'Frontend & Backend',
-    tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'tedx'],
-    videoSrc: '/videos/work4.webm',
-    imageBg: '/images/4.webp',
-    url: 'https://www.tedxnewcairostemyouth.org/',
-    year: '2026',
-  },
-  {
-    name: 'Plumming Services',
-    category: 'Frontend',
-    tags: ['wordpress', 'woocommerce', 'elementor'],
-    videoSrc: '/videos/work1.mp4',
-    imageBg: '/images/5.webp',
-    url: 'https://linkdesign.site/',
-    year: '2025',
-  },
-  {
-    name: 'Cody',
-    category: 'Full Stack & Animation & LMS',
-    tags: ['Next.js', 'Animation', 'SQL', 'shadcn/ui'],
-    videoSrc: '/videos/work2.mp4',
-    imageBg: '/images/2.webp',
-    url: 'https://cody-nine-iota.vercel.app/',
-    year: '2024',
-  },
-  {
-    name: 'Storeit',
-    category: 'Full Stack & Documentation & Storage',
-    tags: ['Next.js', 'Tailwind', 'AI'],
-    videoSrc: '/videos/work3.mp4',
-    imageBg: '/images/3.webp',
-    url: 'https://storage-managment-indol.vercel.app/',
-    year: '2024',
-  },
-  {
-    name: 'Full-Stack Content Platform',
-    category: 'Full Stack & Content Management',
-    tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'gsap'],
-    videoSrc: '/videos/work5.mp4',
-    imageBg: '/images/5.webp',
-    url: 'https://portfolio-arwa.vercel.app/',
-    year: '2025',
-  },
-];
+const pad = (n: number) => String(n).padStart(2, '0');
 
 export function Works() {
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
+  const counterRef = useRef<HTMLSpanElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const { width } = useWindowSize();
   const isSmallScreen = width < 768;
 
   const cursorTl = useRef<gsap.core.Timeline | null>(null);
 
-  useEffect(() => {
-    indexRef.current = index;
-  }, [index]);
-
   const animateIndexChange = (newIndex: number, direction: 'up' | 'down') => {
-    if (newIndex === indexRef.current) return;
+    if (newIndex === indexRef.current || !counterRef.current) return;
+    const el = counterRef.current;
+    indexRef.current = newIndex;
 
     const exitY = direction === 'down' ? -100 : 100;
     const enterY = direction === 'down' ? 100 : -100;
 
-    gsap.to('#index', {
+    gsap.to(el, {
       yPercent: exitY,
       duration: 0.3,
       ease: 'power4.inOut',
       onComplete: () => {
-        gsap.set('#index', {
-          yPercent: enterY,
-          onComplete: () => {
-            indexRef.current = newIndex;
-            setIndex(newIndex);
-            gsap.to('#index', { yPercent: 0, duration: 0.3, ease: 'power1.inOut' });
-          },
-        });
+        setIndex(newIndex);
+        gsap.set(el, { yPercent: enterY });
+        gsap.to(el, { yPercent: 0, duration: 0.3, ease: 'power1.inOut' });
       },
     });
   };
@@ -99,7 +48,7 @@ export function Works() {
 
     cursorTl.current = gsap
       .timeline({ defaults: { duration: 0.25 } })
-      .to(['#cursor', '#inner'], { scale: 1, opacity: 1 })
+      .to([cursor, inner], { scale: 1, opacity: 1 })
       .paused(true);
   }, []);
 
@@ -107,19 +56,13 @@ export function Works() {
   const hideCursor = () => cursorTl.current?.reverse();
 
   useGSAP(() => {
-    animateSplitText(
-      '#selectedWorks .letters',
-      '#selected-works-text',
-      0.7,
-      0.01,
-      0,
-    );
+    animateSplitText('#selectedWorks .letters', '#selected-works-text', 0.7, 0.01, 0);
 
     if (!isSmallScreen) {
-      gsap.utils.toArray('.work-card').forEach((div, i) => {
-        gsap.timeline({ defaults: { duration: 0.7 } }).to(div as Element, {
+      gsap.utils.toArray<Element>('.work-card').forEach((card, i) => {
+        gsap.timeline({ defaults: { duration: 0.7 } }).to(card, {
           scrollTrigger: {
-            trigger: div as Element,
+            trigger: card,
             start: 'top 25%',
             end: 'bottom 25%',
             scrub: 0.01,
@@ -130,28 +73,30 @@ export function Works() {
           },
           ease: 'power1.inOut',
           onComplete: () => {
-            if (indexRef.current === selectedWorksProps.length - 1) return;
-            animateIndexChange(Math.min(i + 1, selectedWorksProps.length - 1), 'down');
+            if (indexRef.current === works.length - 1) return;
+            animateIndexChange(Math.min(i + 1, works.length - 1), 'down');
           },
         });
       });
     }
   }, [isSmallScreen]);
 
+  // Play videos only while visible; pause them when off-screen.
   useEffect(() => {
-    const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry) => {
-        const video = entry.target as HTMLVideoElement;
-        if (entry.isIntersecting) {
-          video.play();
-          video.classList.remove('blur');
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(handleIntersection, {
-      threshold: 0.75,
-    });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) {
+            video.play().catch(() => {});
+            video.classList.remove('blur');
+          } else {
+            video.pause();
+          }
+        });
+      },
+      { threshold: 0.5 },
+    );
 
     videoRefs.current.forEach((video) => {
       if (video) observer.observe(video);
@@ -163,14 +108,16 @@ export function Works() {
   return (
     <section id="works" className="common-padding! mb-20">
       <div className="flex flex-col">
+        <h2 className="sr-only">Selected Works</h2>
         <SplitText
           id="selectedWorks"
           text="Selected Works / "
           isFancyFont
+          ariaHidden
           className="heading-1 text-start leading-none font-bold uppercase"
         />
         <p className="heading-1 text-flax-smoke-400 text-opacity-50 hidden w-4/5 text-end font-extrabold sm:block">
-          ( {selectedWorksProps.length} )
+          ( {works.length} )
         </p>
 
         <div
@@ -178,8 +125,7 @@ export function Works() {
           className="md:column-gap! text-flax-smoke-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
         >
           <p className="heading-6 text-flax-smoke-300/85 col-span-4 text-center text-nowrap lg:col-start-2">
-            (
-            <span className="inline sm:hidden">{selectedWorksProps.length} </span>
+            (<span className="inline sm:hidden">{works.length} </span>
             PROJECTS )
           </p>
           <p className="heading-4 font-fancy! col-span-8 w-full text-balance sm:font-semibold lg:col-span-7">
@@ -190,10 +136,12 @@ export function Works() {
       </div>
 
       <div className="sm:column-gap! relative mt-12 grid size-full grid-cols-12 lg:mt-[10%]">
-        <div className="text-flax-smoke-100 sticky top-12 col-span-5 hidden h-fit w-full overflow-hidden text-[22vw] leading-[0.8] font-semibold md:flex">
-          <span className="font-title! relative -tracking-wider">0</span>
-          <span id="index" className="font-title! relative -tracking-wider will-change-transform">
-            {index + 1}.
+        <div
+          aria-hidden="true"
+          className="text-flax-smoke-100 sticky top-12 col-span-5 hidden h-fit w-full overflow-hidden text-[22vw] leading-[0.8] font-semibold md:flex"
+        >
+          <span ref={counterRef} className="font-title! relative -tracking-wider will-change-transform">
+            {pad(index + 1)}.
           </span>
         </div>
         <aside
@@ -201,24 +149,40 @@ export function Works() {
           onMouseLeave={hideCursor}
           className="relative col-span-full flex flex-col space-y-10 md:col-span-7"
         >
-          {selectedWorksProps.map((work, i) => (
-            <div key={work.name} className="work-card @container">
-              <a className="group" target="_blank" rel="noopener noreferrer" href={work.url}>
+          {works.map((work, i) => (
+            <article key={work.slug} className="work-card @container">
+              <a
+                className="group block"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={work.url}
+                aria-label={`${work.name} — open live project`}
+              >
                 <div className="flex-center relative aspect-square overflow-clip rounded-lg">
                   <Image
-                    alt="work-background"
+                    alt=""
                     src={work.imageBg}
                     width={800}
                     height={800}
+                    sizes="(min-width: 768px) 55vw, 100vw"
                     className="absolute size-full object-cover select-none"
                   />
                   <div className="flex-center z-10 aspect-4/3 size-full overflow-clip rounded-lg object-cover">
                     <video
-                      ref={(el) => { videoRefs.current[i] = el; }}
-                      src={work.videoSrc}
+                      ref={(el) => {
+                        videoRefs.current[i] = el;
+                      }}
                       muted
+                      loop
+                      playsInline
+                      preload="none"
+                      poster={`${work.video}-poster.webp`}
+                      aria-label={`${work.name} preview`}
                       className="size-[80%] rounded-md object-contain blur transition-all duration-500 ease-in-out"
-                    />
+                    >
+                      <source src={`${work.video}.webm`} type="video/webm" />
+                      <source src={`${work.video}.mp4`} type="video/mp4" />
+                    </video>
                   </div>
                 </div>
                 <div>
@@ -227,23 +191,23 @@ export function Works() {
                   </p>
                   <div className="items-center justify-between sm:flex">
                     <h3 className="heading-3 font-title! font-bold uppercase">{work.name}</h3>
-                    <div className="flex gap-1.5 select-none">
+                    <ul className="flex flex-wrap gap-1.5 select-none">
                       {work.tags.map((tag) => (
-                        <p
+                        <li
                           key={tag}
                           className="border-flax-smoke-300 hover:bg-flax-smoke-300 hover:text-flax-smoke-900 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out"
                         >
-                          <span>{tag}</span>
-                        </p>
+                          {tag}
+                        </li>
                       ))}
-                      <p className="border-flax-smoke-300 bg-flax-smoke-300 text-flax-smoke-900 hover:text-flax-smoke-300 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out hover:bg-transparent">
-                        <span>{work.year}</span>
-                      </p>
-                    </div>
+                      <li className="border-flax-smoke-300 bg-flax-smoke-300 text-flax-smoke-900 hover:text-flax-smoke-300 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out hover:bg-transparent">
+                        {work.year}
+                      </li>
+                    </ul>
                   </div>
                 </div>
               </a>
-            </div>
+            </article>
           ))}
         </aside>
       </div>

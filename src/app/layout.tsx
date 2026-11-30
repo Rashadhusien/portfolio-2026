@@ -1,45 +1,42 @@
 import type { Metadata } from 'next';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { AppShell } from '@/components/AppShell';
+import { site } from '@/lib/data';
 import './globals.css';
-
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.rashadhussein.com/'),
-  title: 'Rashad Hussein - Full-Stack Developer',
-  description:
-    'Rashad Hussein - A freelance who is experienced in full-Stack Developer helping startups all around the world gain their unfair advantage',
+  title: `${site.name} — ${site.role}`,
+  description: site.description,
   keywords: [
-    'full-stack developer',
-    'frontend developer',
-    'backend developer',
-    'freelance creative developer',
-    'freelance',
-    'web developer',
-    'portfolio',
-    'ebraheem alhetari',
+    'Rashad Hussein',
     'رشاد حسين',
-    'software engineer',
-    'hetari',
+    'full-stack developer',
+    'Next.js developer',
+    'React developer',
+    'freelance web developer',
+    'web developer Egypt',
+    'مطور ويب',
+    'مطور مواقع مصر',
+    'GSAP animations',
+    'portfolio',
   ],
-  authors: [{ name: 'Rashad Hussein' }],
-  robots: 'index, follow',
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  robots: { index: true, follow: true },
   openGraph: {
-    title: 'Rashad Hussein - Full-Stack Developer',
-    description:
-      'Rashad Hussein - A freelance who is experienced in full-Stack Developer helping startups all around the world gain their unfair advantage',
+    title: `${site.name} — ${site.role}`,
+    description: site.description,
     url: 'https://www.rashadhussein.com/',
-    siteName: 'Rashad Hussein — Freelance Web Developer',
+    siteName: site.name,
     type: 'website',
     locale: 'en_US',
     images: [{ url: '/og-pic.webp', width: 1100, height: 1000 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Rashad Hussein - Full-Stack Developer',
-    description:
-      'Rashad Hussein - A freelance who is experienced in full-Stack Developer helping startups all around the world gain their unfair advantage',
+    title: `${site.name} — ${site.role}`,
+    description: site.description,
     images: ['/og-pic.webp'],
   },
   alternates: {
@@ -64,7 +61,7 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
         />
-        <meta name="color-scheme" content="light" />
+        <meta name="color-scheme" content="only light" />
         <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
       </head>
       <body>

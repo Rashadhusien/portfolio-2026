@@ -26,13 +26,12 @@ export function Button({ label, url, onClick, className }: ButtonProps) {
   if (url && !url.startsWith('#')) {
     return (
       <a
-        id="button"
-        href={url}
+          href={url}
         className={`${sharedClass} ${className ?? ''}`}
         target="_blank"
         rel="noopener noreferrer"
       >
-        <span className="ease-expo flex-center absolute bottom-0 left-0 z-10 my-auto size-full w-full will-change-auto translate-y-full text-nowrap rounded-t-[15rem] bg-flax-smoke-500 font-fancy! transition-all duration-700 group-hover:translate-y-0 group-hover:rounded-none">
+        <span aria-hidden="true" className="ease-expo flex-center absolute bottom-0 left-0 z-10 my-auto size-full w-full will-change-auto translate-y-full text-nowrap rounded-t-[15rem] bg-flax-smoke-500 font-fancy! transition-all duration-700 group-hover:translate-y-0 group-hover:rounded-none">
           {label}
         </span>
         <span className="after:ease-expo flex-center relative z-20 overflow-hidden transition-all after:absolute after:left-0 after:inline-block after:will-change-auto after:translate-y-0 after:text-flax-smoke-200 after:transition-all after:duration-700 after:content-[attr(after)] group-hover:after:-translate-y-[100%]">
@@ -46,12 +45,11 @@ export function Button({ label, url, onClick, className }: ButtonProps) {
 
   return (
     <button
-      id="button"
       type="button"
       onClick={handleClick}
       className={`${sharedClass} ${className ?? ''}`}
     >
-      <span className="ease-expo flex-center absolute bottom-0 left-0 z-10 my-auto size-full w-full will-change-auto translate-y-full text-nowrap rounded-t-[15rem] bg-flax-smoke-500 font-fancy! transition-all duration-700 group-hover:translate-y-0 group-hover:rounded-none">
+      <span aria-hidden="true" className="ease-expo flex-center absolute bottom-0 left-0 z-10 my-auto size-full w-full will-change-auto translate-y-full text-nowrap rounded-t-[15rem] bg-flax-smoke-500 font-fancy! transition-all duration-700 group-hover:translate-y-0 group-hover:rounded-none">
         {label}
       </span>
       <span className="after:ease-expo flex-center relative z-20 overflow-hidden transition-all after:absolute after:left-0 after:inline-block after:will-change-auto after:translate-y-0 after:text-flax-smoke-200 after:transition-all after:duration-700 after:content-[attr(after)] group-hover:after:-translate-y-[100%]">
