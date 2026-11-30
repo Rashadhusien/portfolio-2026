@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
+import { site } from '@/lib/data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: 'https://www.rashadhussein.com/',
+      url: `${site.url}/`,
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,

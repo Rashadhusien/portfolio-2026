@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { AppShell } from '@/components/AppShell';
-import { site } from '@/lib/data';
+import { site, socialLinks } from '@/lib/data';
+import { fontVariables } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.rashadhussein.com/'),
+  metadataBase: new URL(site.url),
   title: `${site.name} — ${site.role}`,
   description: site.description,
   keywords: [
@@ -27,21 +28,33 @@ export const metadata: Metadata = {
   openGraph: {
     title: `${site.name} — ${site.role}`,
     description: site.description,
-    url: 'https://www.rashadhussein.com/',
+    url: site.url,
     siteName: site.name,
     type: 'website',
     locale: 'en_US',
-    images: [{ url: '/og-pic.webp', width: 1100, height: 1000 }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${site.name} — ${site.role}`,
     description: site.description,
-    images: ['/og-pic.webp'],
   },
   alternates: {
-    canonical: 'https://www.rashadhussein.com/',
+    canonical: '/',
   },
+};
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  alternateName: site.nameAr,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  image: `${site.url}/images/profile.webp`,
+  address: { '@type': 'PostalAddress', addressCountry: 'EG' },
+  knowsAbout: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'GSAP', 'Tailwind CSS'],
+  sameAs: socialLinks.filter((l) => !l.url.includes('wa.me')).map((l) => l.url),
 };
 
 export default function RootLayout({
@@ -50,21 +63,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
-        <link
-          rel="preload"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
-          as="style"
-        />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap"
-        />
         <meta name="color-scheme" content="only light" />
-        <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, '\\u003c') }}
+        />
         <LenisProvider>
           <AppShell>{children}</AppShell>
         </LenisProvider>
