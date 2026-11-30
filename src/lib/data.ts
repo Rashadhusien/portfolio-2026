@@ -24,6 +24,8 @@ export const site = {
     'Rashad Hussein is a full-stack developer from Egypt building fast, animated Next.js websites and web apps — from event platforms and LMS systems to content platforms.',
   // Shown in hero/contact. Set to a real month (e.g. "JAN '27") or leave as 'Now'.
   availableFrom: 'Now',
+  // Put your CV at public/cv.pdf and set this to '/cv.pdf' to show a "Download CV" button.
+  cvUrl: '',
 } as const;
 
 // Nav
@@ -43,6 +45,14 @@ export const socialLinks: navLinkType[] = [
   { label: 'Instagram', url: 'https://www.instagram.com/rashadhussein.dev/' },
   { label: 'TikTok', url: 'https://www.tiktok.com/@rashadhussein.dev' },
   { label: 'WhatsApp', url: site.whatsapp },
+];
+
+// Tech stack shown in the About section
+export const stack: { group: string; items: string[] }[] = [
+  { group: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui'] },
+  { group: 'Motion', items: ['GSAP', 'Lenis', 'CSS animations'] },
+  { group: 'Backend', items: ['Node.js', 'PostgreSQL', 'SQL', 'REST APIs'] },
+  { group: 'CMS & tools', items: ['WordPress', 'WooCommerce', 'Git', 'Vercel'] },
 ];
 
 // Services
@@ -84,7 +94,14 @@ export type Work = {
   imageBg: string;
   url: string;
   year: string;
+  /** One-paragraph overview shown on the case-study page. */
   summary: string;
+  /** What you did on the project. */
+  role: string;
+  // Optional case-study sections — fill them in to make each case study richer.
+  challenge?: string;
+  solution?: string;
+  highlights?: string[];
 };
 
 export const works: Work[] = [
@@ -98,7 +115,8 @@ export const works: Work[] = [
     url: 'https://www.tedxnewcairostemyouth.org/',
     year: '2026',
     summary:
-      'A full event platform for TEDx New Cairo STEM Youth: public website, speaker pages, registration and an admin dashboard to manage the event.',
+      'The official website and event management system for TEDx New Cairo STEM Youth, built end-to-end with Next.js and PostgreSQL.',
+    role: 'Full-stack development — frontend, backend and database',
   },
   {
     slug: 'plumbing-services',
@@ -110,7 +128,8 @@ export const works: Work[] = [
     url: 'https://linkdesign.site/',
     year: '2025',
     summary:
-      'A conversion-focused business website for a plumbing services company, with services catalogue and online store.',
+      'A business website and online store for a plumbing services company, built with WordPress, WooCommerce and Elementor.',
+    role: 'Website design & development',
   },
   {
     slug: 'full-stack-content-platform',
@@ -122,7 +141,8 @@ export const works: Work[] = [
     url: 'https://portfolio-arwa.vercel.app/',
     year: '2025',
     summary:
-      'A full-stack content platform with an animated public site and a dashboard for managing all content without touching code.',
+      'A full-stack content platform with an animated GSAP front end and a PostgreSQL-backed dashboard for managing content.',
+    role: 'Full-stack development & animation',
   },
   {
     slug: 'cody-lms',
@@ -134,7 +154,8 @@ export const works: Work[] = [
     url: 'https://cody-nine-iota.vercel.app/',
     year: '2024',
     summary:
-      'A learning management system with courses, lessons and progress tracking, wrapped in a playful animated interface.',
+      'Cody is a learning management system (LMS) with a playful, animated interface, built with Next.js and SQL.',
+    role: 'Full-stack development & animation',
   },
   {
     slug: 'storeit',
@@ -146,7 +167,8 @@ export const works: Work[] = [
     url: 'https://storage-managment-indol.vercel.app/',
     year: '2024',
     summary:
-      'A cloud storage manager to upload, organize, search and share files, with usage analytics.',
+      'Storeit is a file storage and management app built with Next.js, with AI-powered features.',
+    role: 'Full-stack development',
   },
 ];
 

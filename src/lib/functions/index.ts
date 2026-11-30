@@ -20,6 +20,18 @@ export function getWordWrapperClassName(isNewLine: boolean, isSpace?: boolean): 
 }
 
 export const gotoSection = (url: string) => {
+  // On pages other than the home page the section doesn't exist: go home first
+  // (a full load so the home intro and scroll animations initialise cleanly).
+  /* eslint-disable @next/next/no-location-assign-relative-destination */
+  if (url.startsWith('#') && url !== '#app' && !document.querySelector(url)) {
+    window.location.href = `/${url}`;
+    return;
+  }
+  if (url === '#app' && window.location.pathname !== '/' && !document.querySelector('#hero')) {
+    window.location.href = '/';
+    return;
+  }
+  /* eslint-enable @next/next/no-location-assign-relative-destination */
   const lenis = getLenis();
   if (!lenis) {
     document.querySelector(url)?.scrollIntoView({ behavior: 'smooth' });

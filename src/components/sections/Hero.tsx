@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import { useGSAP } from '@gsap/react';
+import { animateHeroNav, hasIntroPlayed } from '@/lib/animations';
 import { MyName, Star } from '@/components/design';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
@@ -10,6 +12,12 @@ const heroIntro =
   'A freelance full-stack developer using cutting-edge technologies to deliver complete solutions for your business.';
 
 export function Hero() {
+  useGSAP(() => {
+    // Coming back to "/" via client-side navigation: the loading screen won't
+    // run again, so play the hero entrance here.
+    if (hasIntroPlayed()) animateHeroNav();
+  }, []);
+
   return (
     <section className="padding-x! mb-[-100svh] py-0">
       <div
