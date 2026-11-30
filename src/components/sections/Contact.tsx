@@ -1,15 +1,12 @@
 'use client';
 
 import { useGSAP } from '@gsap/react';
-import dynamic from 'next/dynamic';
 import { Button } from '@/components/common/Button';
 import { Link } from '@/components/common/Link';
 import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
-import earthLottie from '@/data/earth.json';
+import { Globe } from '@/components/design/Globe';
 import { site } from '@/lib/data';
-
-const Lottie = dynamic(() => import('lottie-react'), { ssr: false });
 
 export function Contact() {
   useGSAP(() => {
@@ -55,12 +52,7 @@ export function Contact() {
         <div className="absolute bottom-5 flex w-full items-center justify-center px-5 md:justify-between">
           <div className="hidden md:flex">
             <div className="border-flax-smoke-300 relative border">
-              <Lottie
-                animationData={earthLottie}
-                loop
-                autoplay
-                className="lottie-animation-container"
-              />
+              <Globe className="text-flax-smoke-300 size-14 p-1.5" />
             </div>
             <div className="flex-center py border-flax-smoke-300 text-flax-smoke-300 w-fit flex-col border border-l-0 font-mono">
               <p className="border-flax-smoke-300 flex size-full items-center justify-start border-b pr-2 pl-1 font-bold">
