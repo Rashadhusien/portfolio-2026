@@ -182,6 +182,11 @@ const animateNavbarLeave = (
   resetOpacity(contactSelector);
 };
 
+// True once the first-load intro has played, so remounted heroes
+// (client-side navigation back to "/") can replay their entrance directly.
+let introPlayed = false;
+const hasIntroPlayed = () => introPlayed;
+
 const animateLoadingPath = (
   path: SVGPathElement,
   targetPath: string,
@@ -195,7 +200,9 @@ const animateLoadingPath = (
     ease: 'power2.inOut',
     onStart: () => {
       setTimeout(() => {
-        animateHeroNav();
+        introPlayed = true;
+        if (document.querySelector('#hero')) animateHeroNav();
+        else gsap.to('header', { y: 0, duration: 1.5, ease: 'power4.inOut' });
         document.body.classList.remove('stop-scrolling');
         window.scrollTo(0, 0);
         getLenis()?.start();
@@ -335,6 +342,7 @@ const animateAboutMeSectionLeave = (id: string) => {
 };
 
 export {
+  hasIntroPlayed,
   xToZero,
   navbarScale,
   activateMagneto,

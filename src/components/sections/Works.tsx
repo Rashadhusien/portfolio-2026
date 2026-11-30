@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import NextLink from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
@@ -151,12 +152,10 @@ export function Works() {
         >
           {works.map((work, i) => (
             <article key={work.slug} className="work-card @container">
-              <a
+              <NextLink
                 className="group block"
-                target="_blank"
-                rel="noopener noreferrer"
-                href={work.url}
-                aria-label={`${work.name} — open live project`}
+                href={`/work/${work.slug}`}
+                aria-label={`${work.name} — read the case study`}
               >
                 <div className="flex-center relative aspect-square overflow-clip rounded-lg">
                   <Image
@@ -206,7 +205,7 @@ export function Works() {
                     </ul>
                   </div>
                 </div>
-              </a>
+              </NextLink>
             </article>
           ))}
         </aside>

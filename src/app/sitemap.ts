@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { site } from '@/lib/data';
+import { site, works } from '@/lib/data';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -9,5 +9,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 1,
     },
+    ...works.map((w) => ({
+      url: `${site.url}/work/${w.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'yearly' as const,
+      priority: 0.8,
+    })),
   ];
 }
