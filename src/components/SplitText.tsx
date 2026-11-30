@@ -11,6 +11,8 @@ type SplitTextProps = {
   className?: string;
   isSpace?: boolean;
   id?: string;
+  /** Hide from screen readers when a plain-text copy of the same content exists. */
+  ariaHidden?: boolean;
 };
 
 export function SplitText({
@@ -20,21 +22,24 @@ export function SplitText({
   className,
   isSpace = false,
   id,
+  ariaHidden = false,
 }: SplitTextProps) {
-  const words = splitTextIntoChars(text, isFancyFont, isNewLine);
+  const words = splitTextIntoChars(text);
   const charClass = getCharClassName(isFancyFont);
-  const wordClass = getWordWrapperClassName(isNewLine , isSpace);
+  const wordClass = getWordWrapperClassName(isNewLine, isSpace);
 
   return (
-    <p id={id} className={className}>
+    <p id={id} className={className} aria-hidden={ariaHidden || undefined}>
+      {!ariaHidden && <span className="sr-only">{text}</span>}
       {words.map((word, wordIndex) => (
-        <span key={wordIndex} className={wordClass }>
+        <span key={wordIndex} className={wordClass} aria-hidden="true">
           {word.map((char, charIndex) => (
-            <span key={charIndex} className={charClass}>{char}</span>
+            <span key={charIndex} className={charClass}>
+              {char}
+            </span>
           ))}
         </span>
-      ))}
-      {' '}
+      ))}{' '}
     </p>
   );
 }

@@ -49,11 +49,12 @@ export function AboutMe() {
           </svg>
         </div>
 
+        <h2 className="sr-only">About Rashad Hussein</h2>
         <SplitText
           id="little-bit-about-me"
           text="Programmer, Developer, Web-animator/"
           isFancyFont
-          // isNewLine
+          ariaHidden
           className="heading-1-alt lg:heading-1 section-heading col-span-full leading-none font-extrabold uppercase md:col-span-8 md:col-start-6"
         />
       </div>
@@ -61,8 +62,9 @@ export function AboutMe() {
       <div className="padding-y! md:column-gap! mt-6 grid grid-cols-12">
         <div className="pointer-events-none col-span-full content-end rounded-lg select-none md:col-span-4">
           <Image
-            src="/images/profile2.jpg"
-            alt="Headshot of Ebraheem facing a camera"
+            src="/images/profile2.webp"
+            alt="Rashad Hussein"
+            sizes="(min-width: 768px) 33vw, 100vw"
             width={600}
             height={900}
             className="aspect-[1/1.5] rounded-lg object-cover object-top mix-blend-screen brightness-90 grayscale"
@@ -70,9 +72,9 @@ export function AboutMe() {
         </div>
         <div className="col-span-11 mt-10 md:col-span-8 md:col-start-6">
           <p className="heading-4 relative w-full max-w-[40ch] leading-snug font-medium text-balance">
-            With a passion for design and development, I take projects from
-            ideation to launch, ensuring a seamless journey that leaves a lasting
-            positive impact on the digital landscape and your business.
+            I&apos;m Rashad, a full-stack developer from Egypt. I take projects
+            from idea to launch — design, frontend, backend and deployment — and
+            I care a lot about how a product feels, not only how it works.
           </p>
 
           <div className="text-flax-smoke-300 mt-[5%] flex justify-start gap-10 sm:gap-20">
@@ -80,12 +82,13 @@ export function AboutMe() {
               ( ABOUT ME )
             </p>
             <p className="heading-6 font-fancy! w-full text-balance sm:max-w-[40ch]">
-              Creating great web experiences is my primary focus. I ensure each
-              project leaves users with a feel-good sensation through meticulous
-              attention to detail and user-centric design principles. <br /><br />
-              When I&apos;m not immersed in web development and design, you can find me
-              sharing insights about my freelance journey on <i>&Xopf;</i>,
-              loudly, playing music (Funk), or just relaxing.
+              I build with Next.js, React, TypeScript, PostgreSQL and GSAP. I&apos;ve
+              shipped event platforms, learning systems, content platforms and
+              business websites for clients and teams. <br />
+              <br />
+              When I&apos;m not coding, I share what I learn about web development
+              and freelancing on Instagram and TikTok as{' '}
+              <span className="font-bold">@rashadhussein.dev</span>.
             </p>
           </div>
         </div>

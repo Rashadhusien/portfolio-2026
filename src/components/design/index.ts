@@ -5,5 +5,4 @@ export { Cursor } from './Cursor';
 export { LoadingScreen } from './LoadingScreen';
 export { Marquee } from './Marquee';
 export { Footer } from './Footer';
-export { SamsungError } from './SamsungError';
 export { Slider } from './Slider';

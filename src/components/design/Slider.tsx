@@ -1,36 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import Image from 'next/image';
 import { Button } from '@/components/common/Button';
-import { SplitText } from '@/components/SplitText';
 import { useWindowSize } from '@/hooks/useWindowSize';
+import { testimonials as people } from '@/lib/data';
 import {
   getCharClassName,
   getWordWrapperClassName,
   splitTextIntoChars,
 } from '@/lib/functions';
-
-const people = [
-  {
-    quote:
-      'Collaborating with Rashad on multiple projects has been a true pleasure. His exceptional skills, attention to detail, and commitment to quality consistently made him an invaluable asset to the team.',
-    author: 'Ahmed Basuony',
-    position: 'Full Stack Developer',
-    tags: ['Web Development', 'Animation', 'UI/UX'],
-    profile: '/images/Ahmed.webp',
-  },
-  {
-    quote:
-      'I had the pleasure of working with Rashed as a Front-End Developer at Huma Volve I strongly believe he has a very promising future in the tech industry, and he would be a valuable asset to any team.',
-    author: 'Reda Salem',
-    position: 'Full Stack Developer',
-    tags: ['Web Development', 'SEO' , 'React'],
-    profile: '/images/reda.webp',
-  },
-];
 
 function QuoteSplitText({ quote }: { quote: string }) {
   const words = splitTextIntoChars(`" ${quote} "`);
@@ -38,9 +19,10 @@ function QuoteSplitText({ quote }: { quote: string }) {
   const wordClass = getWordWrapperClassName(false);
 
   return (
-    <p id="quote-text" className="heading-3 mb-14 min-h-36 max-w-[30ch] font-semibold md:min-h-fit md:max-w-full md:leading-none lg:min-h-36 lg:max-w-[30ch] lg:leading-normal">
+    <p id="quote-text" aria-live="polite" className="heading-3 mb-14 min-h-36 max-w-[30ch] font-semibold md:min-h-fit md:max-w-full md:leading-none lg:min-h-36 lg:max-w-[30ch] lg:leading-normal">
+      <span className="sr-only">{quote}</span>
       {words.map((word, wordIndex) => (
-        <span key={wordIndex} className={wordClass}>
+        <span key={wordIndex} className={wordClass} aria-hidden="true">
           {word.map((char, charIndex) => (
             <span key={charIndex} className={charClass}>{char}</span>
           ))}

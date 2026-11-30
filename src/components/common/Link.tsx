@@ -21,8 +21,15 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
   const lineClass = (hover: boolean) =>
     `font-fancy! block transition-all duration-300 ease-in-out will-change-auto ${hover ? 'group-hover:translate-y-[-100%]' : '-translate-y-0'} ${icon ? 'flex' : ''}`;
 
+  const isExternal = /^https?:\/\//.test(url);
+
   const content = (
-    <a onClick={handleClick} href={url} className="group">
+    <a
+      onClick={handleClick}
+      href={url}
+      className="group block"
+      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
       <span className={lineClass(false)}>
         {icon && (
           <svg
@@ -30,7 +37,7 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
             width="24"
             height="24"
             viewBox="0 0 24 24"
-            role="img"
+            aria-hidden="true"
             className="-scale-x-75 scale-y-75 fill-current"
           >
             <path d="M7.82834 17.2929L10.1213 19.586L8.70709 21.0001L4 16.2929L8.7071 11.5858L10.1213 13L7.82844 15.2929L18 15.2928L17.9999 3H19.9999L20 16.2928C20 16.8451 19.5523 17.2928 19 17.2928L7.82834 17.2929Z" />
@@ -38,14 +45,14 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
         )}
         {label}
       </span>
-      <span className={lineClass(true)}>
+      <span className={lineClass(true)} aria-hidden="true">
         {icon && (
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
             height="24"
             viewBox="0 0 24 24"
-            role="img"
+            aria-hidden="true"
             className="-scale-x-75 scale-y-75 fill-current"
           >
             <path d="M7.82834 17.2929L10.1213 19.586L8.70709 21.0001L4 16.2929L8.7071 11.5858L10.1213 13L7.82844 15.2929L18 15.2928L17.9999 3H19.9999L20 16.2928C20 16.8451 19.5523 17.2928 19 17.2928L7.82834 17.2929Z" />

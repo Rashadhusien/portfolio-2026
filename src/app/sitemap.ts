@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: 'https://www.rashadhussein.com/',
       lastModified: new Date(),
-      changeFrequency: 'hourly',
+      changeFrequency: 'monthly',
       priority: 1,
     },
   ];

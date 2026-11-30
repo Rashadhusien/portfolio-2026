@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import {
   animateLoadingPath,
@@ -34,10 +34,9 @@ export function LoadingScreen() {
     if (!pathRef.current || width === 0 || height === 0 || animatedRef.current) return;
     animatedRef.current = true;
 
-    const isSamsungBrowser = /samsung/i.test(navigator.userAgent);
     animateLoadingTextContainer();
     animateLoadingText('span.loading-text');
-    animateLoadingPath(pathRef.current, targetPath, isSamsungBrowser);
+    animateLoadingPath(pathRef.current, targetPath);
   }, [width, height, targetPath]);
 
   if (width === 0 || height === 0) return null;
@@ -45,6 +44,7 @@ export function LoadingScreen() {
   return (
     <div
       id="loading-screen"
+      aria-hidden="true"
       className="flex-center fixed bottom-0 z-99999 size-full cursor-wait"
     >
       <div className="size-full flex-col">
@@ -72,7 +72,7 @@ export function LoadingScreen() {
           </p>
           <p className="heading-6 overflow-clip font-normal">
             <span className="loading-text absolute bottom-10 left-5 inline-block font-mono sm:left-14">
-              Version 1.0v
+              v2.0
             </span>
             <span className="loading-text absolute right-5 bottom-10 inline-block animate-pulse font-mono sm:right-14">
               Loading...
