@@ -16,7 +16,7 @@ import {
 function QuoteSplitText({ quote }: { quote: string }) {
   const words = splitTextIntoChars(`" ${quote} "`);
   const charClass = getCharClassName(false);
-  const wordClass = getWordWrapperClassName(false);
+  const wordClass = getWordWrapperClassName(false, true);
 
   return (
     <p id="quote-text" aria-live="polite" className="heading-3 mb-14 min-h-36 max-w-[30ch] font-semibold md:min-h-fit md:max-w-full md:leading-none lg:min-h-36 lg:max-w-[30ch] lg:leading-normal">
