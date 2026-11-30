@@ -1,76 +1,67 @@
-# Rashad Hussein - Full-Stack Developer Portfolio
+# Rashad Hussein — Portfolio
 
-### Enjoying my project? Please show your appreciation by starring it on GitHub! ⭐
+Personal portfolio of **Rashad Hussein**, a full-stack developer from Egypt building fast, animated websites and web apps with Next.js.
 
-Welcome to my portfolio! I'm **Rashad Hussein**, a full-stack developer and freelancer with a passion for creating immersive web experiences. Specializing in **React**, **Next.js**, **GSAP** animations, and **Tailwind CSS**, I craft elegant, responsive, and fully animated websites.
+🌐 **Live:** [rashadhussein.com](https://www.rashadhussein.com)
 
-## Attribution
+## Tech stack
 
-This portfolio is a **Next.js port** of the original Vue 3 implementation by **Ebraheem Alhetari (hetari)**.
+- [Next.js 16](https://nextjs.org/) (App Router, TypeScript, static export of every page)
+- [React 19](https://react.dev/)
+- [GSAP](https://gsap.com/) + [@gsap/react](https://gsap.com/resources/React/) for animations
+- [Lenis](https://lenis.darkroom.engineering/) for smooth scrolling
+- [Tailwind CSS v4](https://tailwindcss.com/) (CSS-first `@theme` config)
+- `next/font` (self-hosted woff2) and `next/og` (generated OG image and icons)
 
-- **UI/UX design:** [Huy Nguyen](https://www.huyng.xyz)
-- **Original GSAP/Vue implementation:** [Ebraheem Alhetari](https://github.com/hetari/portfolio)
+## Features
 
-## 📜 Important Note
+- Animated loading screen, hero, services, marquee, selected works, about, testimonials and contact sections
+- A **case-study page for every project** at `/work/[slug]`
+- SEO: metadata, generated 1200×630 OG image, `sitemap.xml`, `robots.txt`, web manifest and `Person` JSON-LD
+- Accessibility: real buttons, keyboard-friendly menu (`Esc` to close, `inert` when closed), screen-reader text for split-letter headings and `prefers-reduced-motion` support
+- Lightweight media: project videos are lazy-loaded 720p WebM with MP4 fallback and posters
 
-If you would like to use or modify this portfolio, please:
+## Editing the content
 
-1. **Star** this repository on GitHub.
-2. **Fork** the repository instead of cloning or downloading it directly.
-3. **Credit** Ebraheem Alhetari as the original coder and animator, and acknowledge **Huy Nguyen** for the original UI design.
+All personal content lives in **[`src/lib/data.ts`](src/lib/data.ts)**:
 
-## 🛠 Tech Stack
+| What | Where in `data.ts` |
+| --- | --- |
+| Name, email, WhatsApp, time zone, availability, CV | `site` |
+| Social links | `socialLinks` |
+| Services | `services` |
+| Projects and case studies | `works` (`challenge`, `solution` and `highlights` are optional and appear on the case-study page once filled) |
+| Testimonials | `testimonials` |
+| Tech stack in the About section | `stack` |
 
-- [**Next.js**](https://nextjs.org/) (App Router, TypeScript)
-- [**React**](https://react.dev/)
-- [**GSAP**](https://greensock.com/gsap/) + [@gsap/react](https://gsap.com/docs/v3/React/)
-- [**Tailwind CSS v4**](https://tailwindcss.com/) (CSS-first `@theme` config)
-- [**Lenis**](https://lenis.darkroom.engineering/) (smooth scrolling)
-- [**lottie-react**](https://www.npmjs.com/package/lottie-react)
+Project media goes in `public/videos/<name>.webm`, `.mp4` and `<name>-poster.webp`, plus a background in `public/images/`.
 
-## ✨ Features
-
-The entire portfolio is a dynamic and animated experience, designed to capture attention and showcase my skills. A key aspect is its visually captivating UI, originally designed by the talented freelancer **Huy Nguyen**, whom I acknowledge and credit for allowing me to use and clone his design.
-
-## 🔍 Portfolio Sections
-
-- **Loading Screen**: A fully animated, immersive start to the experience.
-- **Hero**: A powerful introduction highlighting my name and expertise.
-- **Services**: An overview of what I offer as a developer.
-- **My Works**: A collection of my best projects, demonstrating my skills.
-- **About Me**: A deep dive into who I am as a developer.
-- **Testimonials**: Real feedback from people I've worked with.
-- **Contact Me**: Easily get in touch via the contact form.
-- **Footer**: Site navigation and social links.
-
-## 🚀 Getting Started
+## Getting started
 
 ```bash
-# Clone the repository
-git clone https://github.com/Rashadhusien/portfolio-2026
-
-# Navigate to the project directory
-cd portfolio
-
-# Install dependencies
 npm install
-
-# Run the development server
-npm run dev
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Requires Node.js 20+ (see `.node-version`).
 
-```bash
-# Production build
-npm run build
-npm start
+## Project structure
+
+```
+src/
+  app/                 # routes, metadata, OG image, icons, sitemap, robots, manifest
+    work/[slug]/       # project case-study pages
+  components/
+    sections/          # Hero, Services, Works, AboutMe, People, Contact
+    design/            # Loading screen, cursor, marquee, slider, footer, globe…
+    common/            # Nav, Button, Link
+  lib/
+    data.ts            # ← all site content
+    animations/        # GSAP helpers
 ```
 
-## 🌱 Future Plans
+## Credits
 
-I am continuously improving my portfolio and plan to add **Arabic language support** soon, making it fully bilingual for both English and Arabic users.
-
-## 🎨 Acknowledgments
-
-I want to extend a special thank you to **Huy Nguyen** for his original UI design, which I have cloned with his permission. His creative vision has been instrumental in shaping the look and feel of this portfolio.
+The original visual design is by [Huy Nguyen](https://www.huyng.xyz), and this site started as a Next.js port of [Ebraheem Alhetari's](https://github.com/hetari/portfolio) Vue/GSAP implementation. Since then the content, case studies, performance, SEO and accessibility work have been rebuilt and extended for this portfolio. Thanks to both of them.

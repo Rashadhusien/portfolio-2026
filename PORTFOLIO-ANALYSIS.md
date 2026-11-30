@@ -248,3 +248,30 @@ npm audit       7 vulnerabilities (2 moderate, 4 high, 1 critical) — next, pos
 أكبر JS chunk   1.2MB  (moment-timezone غالبًا)
 public/videos   128MB
 ```
+
+---
+
+## 10) حالة التنفيذ (اتحدثت بعد الشغل)
+
+كل الشغل على فرع `develop` (local بس — ماحصلش أي push). كل phase ليها branch اتعملها merge في `develop`:
+`phase-1/cleanup-fixes` → `phase-2/perf-seo` → `phase-3/identity`. فرع `main` ماتلمسش.
+
+### ✅ اتعمل
+- **Phase 1:** شيل كل بقايا hetari، كل المحتوى بقى في `src/lib/data.ts`، صفر ثغرات، صفر lint errors، الصفحة static، الفيديوهات من ~61MB لـ ~5MB، `public/` من 128MB لـ 9MB، CI جديد.
+- **Phase 2:** خطوط `next/font` (woff2)، شيل `moment-timezone` و `lottie-react`، loading أقصر، reduced-motion، OG image متولّدة، أيقونات RH، manifest، JSON-LD، scrollbar ظاهر.
+- **Phase 3:** صفحة case study لكل مشروع `/work/[slug]`، اللوجو بقى "Rashad©"، About فيه Stack + زرار CV (بيظهر لما تحط `cvUrl`)، صفحة 404، README جديد.
+
+### 📝 محتاج منك (محتوى مقدرش أخمّنه)
+- في `data.ts`: املأ `challenge` / `solution` / `highlights` لكل مشروع (أرقام ونتايج حقيقية لو موجودة).
+- حط CV في `public/cv.pdf` وخلي `cvUrl: '/cv.pdf'`.
+- `availableFrom`: حاليًا "Now".
+- راجع الـ summaries بتاعة المشاريع وجملة About (كتبتها من الـ tags والـ categories بس).
+- testimonial بتاع Reda: صححت "Rashed" لـ "Rashad" — اتأكد إنه موافق.
+
+### ⏭️ الخطوة الجاية (مااتعملتش)
+- **هوية بصرية خاصة بيك:** palette/لون accent وخط عناوين جديد (محتاج ذوقك).
+- **النسخة العربي RTL** (`next-intl`).
+- **Contact form** حقيقي (محتاج حساب Resend/Formspree) + cal.com بلينك بتاعك.
+- Analytics (Vercel Analytics لو الموقع على Vercel).
+- مسح الفيديوهات القديمة من **تاريخ git** (لسه 128MB في الـ history) — محتاج `git filter-repo` و force push، فده قرارك.
+- Node المحلي 20.15: Tailwind متثبت على 4.3.3 عشان 4.3.4+ محتاج Node ≥ 20.19. لو حدّثت Node لـ 22 تقدر ترفعه.
