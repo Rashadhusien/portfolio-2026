@@ -186,9 +186,10 @@ const animateLoadingPath = (
   path: SVGPathElement,
   targetPath: string,
 ) => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
-    delay: 3,
+    delay: reduceMotion ? 0.2 : 1.8,
     bottom: '100%',
     duration: 1,
     ease: 'power2.inOut',
@@ -234,21 +235,18 @@ const animateLoadingTextContainer = () => {
 const animateLoadingText = (id: string) => {
   gsap.to(id, {
     y: 0,
-    duration: 1,
+    duration: 0.8,
     ease: 'power2.inOut',
-    delay: 0.5,
-    stagger: 0.1,
+    delay: 0.2,
+    stagger: 0.08,
     onComplete: () => {
       gsap.to(id, {
-        delay: 1.2,
+        delay: 0.3,
         opacity: 0,
-        duration: 1,
+        duration: 0.6,
         ease: 'power2.inOut',
         onComplete: () => {
-          gsap.set(id, {
-            y: '100%',
-            opacity: 100,
-          });
+          gsap.set(id, { y: '100%', opacity: 1 });
         },
       });
     },

@@ -20,7 +20,7 @@ export function SplitText({
   isFancyFont = false,
   isNewLine = false,
   className,
-  isSpace = false,
+  isSpace = true,
   id,
   ariaHidden = false,
 }: SplitTextProps) {

@@ -1,5 +1,3 @@
-'use client';
-
 import { Footer } from '@/components/design/Footer';
 import { Marquee } from '@/components/design/Marquee';
 import { AboutMe } from '@/components/sections/AboutMe';
