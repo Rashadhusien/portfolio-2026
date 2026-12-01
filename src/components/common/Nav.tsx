@@ -163,7 +163,7 @@ export function Nav({ onScrollLock }: NavProps) {
       </div>
 
       <header className="padding-x! absolute inset-0 z-20 h-fit -translate-y-full pt-6 will-change-auto">
-        <nav className="flex justify-between pr-16 lg:pr-24">
+        <nav className="flex justify-between pe-16 lg:pe-24">
           <MagneticEffect
             divId="name-container"
             textId="name"
