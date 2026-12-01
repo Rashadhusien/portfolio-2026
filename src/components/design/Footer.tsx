@@ -49,7 +49,7 @@ export function Footer() {
             aria-label={section.title}
             className={`flex flex-col md:col-span-3 ${section.title === 'Menu' ? 'md:col-span-6' : ''}`}
           >
-            <p className="heading-5 border-flax-smoke-400 w-full border-b pb-2 font-bold">
+            <p className="heading-5 border-tone-400 w-full border-b pb-2 font-bold">
               {section.title}
             </p>
             <ul className="mt-2 space-y-1">
@@ -93,7 +93,7 @@ export function Footer() {
               onClick={() => gotoSection('#app')}
               id="scroll-to-top"
               aria-label="Scroll back to top"
-              className="flex-center bg-flax-smoke-400 size-20 cursor-pointer flex-col rounded-full"
+              className="flex-center bg-ink text-paper size-20 cursor-pointer flex-col rounded-full"
             >
               <svg
                 className="size-1/2"
@@ -102,7 +102,6 @@ export function Footer() {
                 viewBox="0 0 24 24"
                 width="24"
                 height="24"
-                color="#000000"
                 fill="none"
                 aria-hidden="true"
               >

@@ -77,7 +77,7 @@ export function Marquee() {
     <section
       id="marquee-section"
       aria-hidden="true"
-      className="text-flax-smoke-200 relative mb-50 h-fit w-full overflow-clip leading-none will-change-auto"
+      className="text-tone-200 relative mb-50 h-fit w-full overflow-clip leading-none will-change-auto"
     >
       <div
         id="marquee-1"

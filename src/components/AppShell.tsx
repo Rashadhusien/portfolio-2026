@@ -10,6 +10,11 @@ import { getLenis } from '@/lib/lenis-store';
 
 gsap.registerPlugin(useGSAP);
 
+// Dev-only handle for debugging animations from the browser console.
+if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
+  (window as unknown as { gsap: typeof gsap }).gsap = gsap;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const handleScrollLock = useCallback((isLocked: boolean) => {
     const lenis = getLenis();

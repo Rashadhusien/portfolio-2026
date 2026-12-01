@@ -12,7 +12,7 @@ export default function Home() {
     <div id="app" className="relative min-h-full">
       <main className="relative min-h-full">
         <Hero />
-        <div className="text-flax-smoke-200 relative rounded-t-3xl bg-[#0B0B0A] py-[5%]!">
+        <div className="text-tone-200 relative rounded-t-3xl bg-night py-[5%]!">
           <Services />
           <Marquee />
           <Works />

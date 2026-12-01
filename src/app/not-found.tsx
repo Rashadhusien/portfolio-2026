@@ -12,7 +12,7 @@ export default function NotFound() {
       id="app"
       className="common-padding! flex min-h-svh flex-col items-start justify-end gap-8 pb-[8vh]!"
     >
-      <p className="heading-6 text-flax-smoke-500 font-mono uppercase">( Error 404 )</p>
+      <p className="heading-6 text-tone-500 font-mono uppercase">( Error 404 )</p>
       <h1 className="font-title! text-[28vw] leading-[0.8] font-bold -tracking-wider md:text-[20vw]">
         404.
       </h1>
@@ -22,7 +22,7 @@ export default function NotFound() {
       </p>
       <NextLink
         href="/"
-        className="bg-flax-smoke-950 text-flax-smoke-100 hover:bg-flax-smoke-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
+        className="bg-tone-950 text-tone-100 hover:bg-tone-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
       >
         ← Back home
       </NextLink>

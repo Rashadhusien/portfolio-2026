@@ -20,11 +20,11 @@ export function BurgerMenuBtn({ onClick, isOpen, className, id }: BurgerMenuBtnP
           aria-label={isOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={isOpen}
           aria-controls="navbar"
-          className={`flex-center bg-flax-smoke-300 size-14 cursor-pointer rounded-full brightness-90 ease-in-out lg:size-[4.5rem] ${isOpen ? 'active' : ''}`}
+          className={`flex-center bg-red size-14 cursor-pointer rounded-full shadow-[var(--shadow-card)] ease-in-out lg:size-[4.5rem] ${isOpen ? 'active' : ''}`}
         >
           <span
             aria-hidden="true"
-            className="before:bg-flax-smoke-700 after:bg-flax-smoke-700 w-[100%] text-center"
+            className="before:bg-on-red after:bg-on-red w-[100%] text-center"
             id="magnetoText"
           />
         </button>

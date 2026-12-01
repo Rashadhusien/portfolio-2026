@@ -48,13 +48,13 @@ export function Cursor() {
     <div ref={containerRef} className="invisible relative z-99999999 hidden md:visible md:block">
       <div
         id="cursor"
-        className="fixed z-100 h-[2.5rem] w-[6rem] origin-center scale-0 rounded-md bg-flax-smoke-500 opacity-0"
+        className="fixed z-100 h-[2.5rem] w-[6rem] origin-center scale-0 rounded-[var(--radius-cell)] bg-red opacity-0"
       />
       <div
         id="inner"
-        className="fixed left-1.5 top-1.5 z-101 flex scale-0 object-center text-flax-smoke-50 opacity-0"
+        className="fixed left-1.5 top-1.5 z-101 flex scale-0 object-center text-on-red opacity-0 font-mono text-sm"
       >
-        <div className="flex-center size-7 rounded-xs bg-flax-smoke-200 text-flax-smoke-900">
+        <div className="flex-center size-7 rounded-[var(--radius-cell)] bg-paper text-ink">
           ⮡
         </div>
         <p className="pl-3.5 pt-0.5">view</p>

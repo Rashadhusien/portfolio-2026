@@ -7,7 +7,7 @@ import { BurgerMenuBtn } from '@/components/BurgerMenuBtn';
 import { MagneticEffect } from '@/components/MagneticEffect';
 import { Button } from '@/components/common/Button';
 import { Link } from '@/components/common/Link';
-import { Circles } from '@/components/design/Circles';
+import { RHMark } from '@/components/design/RHMark';
 import {
   animateNavbarEnter,
   animateNavbarLeave,
@@ -96,12 +96,15 @@ export function Nav({ onScrollLock }: NavProps) {
         onKeyDown={(e) => {
           if (e.key === 'Escape') toggleBtnClickAnimation();
         }}
-        className="bg-flax-smoke-950 fixed top-[1dvh] right-0 z-9998 h-[98dvh] w-full translate-x-full rounded-s-lg p-5! will-change-auto select-none focus:outline-hidden max-md:w-[98%] sm:p-10! md:w-3/5 md:px-20! lg:w-2/5"
+        className="bg-tone-950 fixed top-[1dvh] right-0 z-9998 h-[98dvh] w-full translate-x-full rounded-s-lg p-5! will-change-auto select-none focus:outline-hidden max-md:w-[98%] sm:p-10! md:w-3/5 md:px-20! lg:w-2/5"
       >
-        <Circles id="circles" aria-hidden className="absolute top-0 right-0 opacity-25" />
+        <RHMark
+          variant="paper"
+          className="pointer-events-none absolute right-8 bottom-8 size-40 opacity-10 md:size-56"
+        />
         <div className="flex h-full flex-col items-center justify-between">
           <div className="relative z-19 w-full">
-            <ul className="heading-2 text-flax-smoke-50 mt-12! font-bold md:mt-24!" id="navLinks">
+            <ul className="heading-2 text-tone-50 mt-12! font-bold md:mt-24!" id="navLinks">
               {navbarLinks.map((l) => (
                 <li key={l.label} id={l.label} className="overflow-y-clip">
                   <a
@@ -112,8 +115,8 @@ export function Nav({ onScrollLock }: NavProps) {
                     }}
                     className="group my-2 flex h-full w-fit translate-y-full cursor-pointer items-center justify-start leading-none will-change-auto"
                   >
-                    <span className="bg-flax-smoke-50 h-4 w-4 scale-0 rounded-full opacity-0 transition-all duration-300 ease-in-out group-hover:scale-100 group-hover:opacity-100" />
-                    <p className="font-fancy! -translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5">
+                    <span className="bg-tone-50 h-4 w-4 scale-0 rounded-full opacity-0 transition-all duration-300 ease-in-out group-hover:scale-100 group-hover:opacity-100" />
+                    <p className=" -translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5">
                       {l.label}
                     </p>
                   </a>
@@ -123,7 +126,7 @@ export function Nav({ onScrollLock }: NavProps) {
           </div>
 
           <div className="w-full">
-            <div className="text-flax-smoke-50 mt-2 h-full font-normal">
+            <div className="text-tone-50 mt-2 h-full font-normal">
               <div className="text-left text-sm font-bold uppercase">Email address</div>
               <Link
                 className="font-medium tracking-wider"
@@ -134,7 +137,7 @@ export function Nav({ onScrollLock }: NavProps) {
                 {socialLinks.map((social) => (
                   <Button
                     key={social.label}
-                    className="contact border-flax-smoke-600 border opacity-0"
+                    className="contact border-tone-600 border opacity-0"
                     label={social.label}
                     url={social.url}
                   />
@@ -159,20 +162,17 @@ export function Nav({ onScrollLock }: NavProps) {
               aria-label={`${site.name} — home`}
               className="group -m-10 block h-fit cursor-pointer p-10"
             >
-              <p
-                id="name"
-                className="font-fancy! flex items-start text-xl font-extrabold uppercase md:text-3xl"
-              >
-                {site.shortName}
-                <span className="font-fancy! inline! origin-center! text-xl transition-transform duration-500 ease-in-out group-hover:rotate-[360deg]">
-                  &copy;
+              <span id="name" className="flex items-center gap-3">
+                <RHMark className="size-8 md:size-10" />
+                <span className="font-display text-xl leading-none font-semibold tracking-tight md:text-2xl">
+                  {site.name}
                 </span>
-              </p>
+              </span>
             </NextLink>
           </MagneticEffect>
 
           <div className="flex justify-start">
-            <p className="heading-6 font-fancy! text-3xl text-flax-smoke-400 hidden font-bold uppercase select-none lg:block">
+            <p className="heading-6 text-3xl text-tone-400 hidden font-bold uppercase select-none lg:block">
               available for freelance <br />
               work and collaboration
             </p>

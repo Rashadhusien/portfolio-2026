@@ -148,11 +148,11 @@ export function Slider() {
               <QuoteSplitText quote={people[index].quote} />
               <div id="quote-author" className="heading-6 mb-6 font-semibold">
                 <p>{people[index].author}</p>
-                <p className="text-flax-smoke-400">{people[index].position}</p>
+                <p className="text-tone-400">{people[index].position}</p>
               </div>
               <div id="quote-tags" className="flex gap-3">
                 {people[index].tags.map((tag) => (
-                  <p key={tag} className="border-flax-smoke-500 text-flax-smoke-600 rounded-full border px-3 uppercase">
+                  <p key={tag} className="border-tone-500 text-tone-600 rounded-full border px-3 uppercase">
                     {tag}
                   </p>
                 ))}
@@ -186,7 +186,7 @@ export function Slider() {
                 className={`relative z-10 size-full rounded-lg object-cover object-center mix-blend-screen brightness-90 grayscale lg:h-[85svh] ${index !== i ? 'hidden' : ''}`}
               />
             ))}
-            <div id="quote-overlay" className="bg-flax-smoke-500 absolute inset-0 z-50 rounded-lg" />
+            <div id="quote-overlay" className="bg-tone-500 absolute inset-0 z-50 rounded-lg" />
           </div>
         </>
       ) : (
@@ -210,11 +210,11 @@ export function Slider() {
                   </p>
                   <div className="heading-6 mt-4 font-semibold">
                     <p>{p.author}</p>
-                    <p className="text-flax-smoke-400">{p.position}</p>
+                    <p className="text-tone-400">{p.position}</p>
                   </div>
                   <div className="flex max-w-60 flex-wrap gap-3 leading-[200%] uppercase">
                     {p.tags.map((tag) => (
-                      <p key={tag} className="border-flax-smoke-500 text-flax-smoke-600 rounded-full border px-3 text-nowrap uppercase">
+                      <p key={tag} className="border-tone-500 text-tone-600 rounded-full border px-3 text-nowrap uppercase">
                         {tag}
                       </p>
                     ))}
