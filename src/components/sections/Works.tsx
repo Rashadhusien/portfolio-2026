@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import NextLink from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -9,6 +8,7 @@ import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
 import { useWindowSize } from '@/hooks/useWindowSize';
 import { works } from '@/lib/data';
+import { ScreenCard } from '@/components/design/ScreenCard';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -90,7 +90,6 @@ export function Works() {
           const video = entry.target as HTMLVideoElement;
           if (entry.isIntersecting) {
             video.play().catch(() => {});
-            video.classList.remove('blur');
           } else {
             video.pause();
           }
@@ -157,32 +156,16 @@ export function Works() {
                 href={`/work/${work.slug}`}
                 aria-label={`${work.name} — read the case study`}
               >
-                <div className="flex-center relative aspect-square overflow-clip rounded-lg">
-                  <Image
-                    alt=""
-                    src={work.imageBg}
-                    width={800}
-                    height={800}
-                    sizes="(min-width: 768px) 55vw, 100vw"
-                    className="absolute size-full object-cover select-none"
+                <div className="flex-center bg-night-raised group-hover:bg-red relative aspect-[5/4] overflow-clip rounded-[var(--radius-card)] p-[7%] transition-colors duration-500">
+                  <ScreenCard
+                    url={work.url}
+                    video={work.video}
+                    label={`${work.name} preview`}
+                    videoRef={(el) => {
+                      videoRefs.current[i] = el;
+                    }}
+                    className="w-full transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]"
                   />
-                  <div className="flex-center z-10 aspect-4/3 size-full overflow-clip rounded-lg object-cover">
-                    <video
-                      ref={(el) => {
-                        videoRefs.current[i] = el;
-                      }}
-                      muted
-                      loop
-                      playsInline
-                      preload="none"
-                      poster={`${work.video}-poster.webp`}
-                      aria-label={`${work.name} preview`}
-                      className="size-[80%] rounded-md object-contain blur transition-all duration-500 ease-in-out"
-                    >
-                      <source src={`${work.video}.webm`} type="video/webm" />
-                      <source src={`${work.video}.mp4`} type="video/mp4" />
-                    </video>
-                  </div>
                 </div>
                 <div>
                   <p className="text-tone-400 mt-[2%] mb-[1%] font-mono text-sm leading-none uppercase">

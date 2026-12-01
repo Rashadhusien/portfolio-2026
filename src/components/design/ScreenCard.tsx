@@ -1,0 +1,44 @@
+import type { Ref } from 'react';
+
+type ScreenCardProps = {
+  url: string;
+  video: string;
+  label: string;
+  videoRef?: Ref<HTMLVideoElement>;
+  autoPlay?: boolean;
+  className?: string;
+};
+
+/**
+ * Brand "ScreenCard": a floating window (title bar + URL) holding a screen recording.
+ * rashad-brand-system/components/ScreenCard
+ */
+export function ScreenCard({ url, video, label, videoRef, autoPlay = false, className }: ScreenCardProps) {
+  const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  return (
+    <div
+      className={`bg-paper-raised flex flex-col overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)] ${className ?? ''}`}
+    >
+      <div className="border-line flex h-8 items-center gap-1.5 border-b px-3" aria-hidden="true">
+        <i className="bg-line block size-2.5 rounded-full" />
+        <i className="bg-line block size-2.5 rounded-full" />
+        <i className="bg-line block size-2.5 rounded-full" />
+        <span className="text-ink-muted ms-3 truncate font-mono text-xs">{host}</span>
+      </div>
+      <video
+        ref={videoRef}
+        muted
+        loop
+        playsInline
+        autoPlay={autoPlay}
+        preload={autoPlay ? 'auto' : 'none'}
+        poster={`${video}-poster.webp`}
+        aria-label={label}
+        className="block aspect-video w-full object-cover object-top"
+      >
+        <source src={`${video}.webm`} type="video/webm" />
+        <source src={`${video}.mp4`} type="video/mp4" />
+      </video>
+    </div>
+  );
+}

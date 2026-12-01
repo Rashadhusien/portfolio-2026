@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MagneticEffect } from '@/components/MagneticEffect';
+import { LifeGrid } from '@/components/design/LifeGrid';
 import { Link } from '@/components/common/Link';
 import { navbarLinks, site, socialLinks, works } from '@/lib/data';
 import { gotoSection } from '@/lib/functions';
@@ -112,6 +113,8 @@ export function Footer() {
           </MagneticEffect>
         </div>
       </div>
+
+      <LifeGrid liveOpacity={0.5} density={0.22} fps={6} className="h-28 w-full md:h-36" />
     </footer>
   );
 }
