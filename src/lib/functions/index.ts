@@ -10,7 +10,7 @@ export function splitTextIntoChars(text: string): string[][] {
 }
 
 export function getCharClassName(isFancyFont: boolean): string {
-  let classes = 'letters translate-y-[120%] inline-block will-change-transform ';
+  let classes = 'letters translate-y-[120%] inline-block ';
   if (isFancyFont) {
     classes += ' font-display ';
   }

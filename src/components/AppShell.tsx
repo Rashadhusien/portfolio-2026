@@ -27,16 +27,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <LoadingScreen />
 
-      {/* Film-grain overlay */}
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50">
-        <svg className="size-full" xmlns="http://www.w3.org/2000/svg">
-          <filter id="noise">
-            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="1" stitchTiles="stitch" />
-            <feBlend mode="screen" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#noise)" opacity="0.08" />
-        </svg>
-      </div>
+      {/* Film-grain overlay: a tiny tiled PNG (an SVG turbulence filter was too costly on mobile) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-50 opacity-60"
+        style={{ backgroundImage: 'url(/images/grain.png)', backgroundSize: '96px 96px' }}
+      />
 
       <Cursor />
       <Nav onScrollLock={handleScrollLock} />

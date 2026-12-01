@@ -123,27 +123,40 @@ export function LifeGrid({
       }
     };
 
+    // Batched drawing: one path + one fill per colour (instead of one per cell),
+    // which keeps the canvas cheap even for full-screen grids on phones.
     const draw = () => {
       ctx.clearRect(0, 0, cols * PITCH, rows * PITCH);
+      const batches = new Map<string, number[]>();
+      const add = (color: string, i: number) => {
+        let list = batches.get(color);
+        if (!list) batches.set(color, (list = []));
+        list.push(i);
+      };
       for (let i = 0; i < grid.length; i++) {
-        const x = (i % cols) * PITCH + 1;
-        const y = Math.floor(i / cols) * PITCH + 1;
         if (grid[i]) {
-          ctx.globalAlpha = liveOpacity;
-          ctx.fillStyle =
+          add(
             i === redIndex
               ? colors.red
               : palette
-                ? palette[(i * 2654435761) % 4294967296 % palette.length]
-                : colors.live;
+                ? palette[((i * 2654435761) % 4294967296) % palette.length]
+                : colors.live,
+            i,
+          );
         } else if (showDead) {
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = colors.dead;
-        } else continue;
-        ctx.beginPath();
-        ctx.roundRect(x, y, CELL, CELL, 2);
-        ctx.fill();
+          add(`dead:${colors.dead}`, i);
+        }
       }
+      batches.forEach((cells, key) => {
+        const dead = key.startsWith('dead:');
+        ctx.globalAlpha = dead ? 1 : liveOpacity;
+        ctx.fillStyle = dead ? key.slice(5) : key;
+        ctx.beginPath();
+        for (const i of cells) {
+          ctx.rect((i % cols) * PITCH + 1, Math.floor(i / cols) * PITCH + 1, CELL, CELL);
+        }
+        ctx.fill();
+      });
       ctx.globalAlpha = 1;
     };
 

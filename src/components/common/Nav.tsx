@@ -58,8 +58,8 @@ export function Nav({ onScrollLock }: NavProps) {
 
   useGSAP(
     () => {
-      // On inner pages (no hero) the menu button is always visible.
-      if (!document.querySelector('#hero')) {
+      // On inner pages (no hero) and on phones (no header links) the menu button is always visible.
+      if (!document.querySelector('#hero') || window.innerWidth < 768) {
         gsap.set('#burger', { scale: 1 });
         return;
       }
@@ -163,7 +163,7 @@ export function Nav({ onScrollLock }: NavProps) {
       </div>
 
       <header className="padding-x! absolute inset-0 z-20 h-fit -translate-y-full pt-6 will-change-auto">
-        <nav className="flex justify-between pr-16 lg:pr-24">
+        <nav className="flex justify-between pe-16 lg:pe-24">
           <MagneticEffect
             divId="name-container"
             textId="name"
@@ -195,7 +195,7 @@ export function Nav({ onScrollLock }: NavProps) {
             )}
           </div>
           <div className="flex">
-            <ul className="w-full flex-1 gap-1 overflow-y-hidden text-lg font-medium md:flex md:gap-2 md:text-xl lg:gap-4 lg:text-2xl xl:text-3xl">
+            <ul className="hidden w-full flex-1 gap-1 overflow-y-hidden text-lg font-medium md:flex md:gap-2 md:text-xl lg:gap-4 lg:text-2xl xl:text-3xl">
               {navLinks.map((l, index) => (
                 <Link
                   key={l.label}
