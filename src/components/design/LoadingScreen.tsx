@@ -51,14 +51,14 @@ export function LoadingScreen() {
         <svg
           width={width}
           height={height * 2}
-          className="fill-flax-smoke-800 absolute top-0 z-0 h-[calc(100%_+_300px)] brightness-50"
+          className="fill-night absolute top-0 z-0 h-[calc(100%_+_300px)]"
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>
         <div
           id="text"
           style={{ transform: 'translateZ(0px)' }}
-          className="text-flax-smoke-50/75 z-1 flex size-full flex-col items-center justify-center text-center text-4xl font-bold opacity-0 md:text-6xl"
+          className="text-paper z-1 font-display flex size-full flex-col items-center justify-center text-center text-4xl font-semibold opacity-0 md:text-6xl"
         >
           <h3 className="overflow-clip">
             <span className="loading-text inline-block translate-y-full will-change-auto">

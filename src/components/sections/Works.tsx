@@ -115,21 +115,21 @@ export function Works() {
           text="Selected Works / "
           isFancyFont
           ariaHidden
-          className="heading-1 text-start leading-none font-bold uppercase"
+          className="heading-1 text-start leading-none font-semibold"
         />
-        <p className="heading-1 text-flax-smoke-400 text-opacity-50 hidden w-4/5 text-end font-extrabold sm:block">
+        <p className="heading-1 text-tone-400 text-opacity-50 hidden w-4/5 text-end font-extrabold sm:block">
           ( {works.length} )
         </p>
 
         <div
           id="selected-works-text"
-          className="md:column-gap! text-flax-smoke-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
+          className="md:column-gap! text-tone-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
         >
-          <p className="heading-6 text-flax-smoke-300/85 col-span-4 text-center text-nowrap lg:col-start-2">
+          <p className="heading-6 text-tone-300/85 col-span-4 text-center text-nowrap lg:col-start-2">
             (<span className="inline sm:hidden">{works.length} </span>
             PROJECTS )
           </p>
-          <p className="heading-4 font-fancy! col-span-8 w-full text-balance sm:font-semibold lg:col-span-7">
+          <p className="heading-4 col-span-8 w-full text-balance sm:font-semibold lg:col-span-7">
             Featured client projects that have been meticulously crafted with
             passion and purpose over the years.
           </p>
@@ -139,7 +139,7 @@ export function Works() {
       <div className="sm:column-gap! relative mt-12 grid size-full grid-cols-12 lg:mt-[10%]">
         <div
           aria-hidden="true"
-          className="text-flax-smoke-100 sticky top-12 col-span-5 hidden h-fit w-full overflow-hidden text-[22vw] leading-[0.8] font-semibold md:flex"
+          className="text-tone-100 sticky top-12 col-span-5 hidden h-fit w-full overflow-hidden text-[22vw] leading-[0.8] font-semibold md:flex"
         >
           <span ref={counterRef} className="font-title! relative -tracking-wider will-change-transform">
             {pad(index + 1)}.
@@ -185,21 +185,21 @@ export function Works() {
                   </div>
                 </div>
                 <div>
-                  <p className="heading-6 font-title! mt-[2%] mb-[1%] leading-none">
+                  <p className="text-tone-400 mt-[2%] mb-[1%] font-mono text-sm leading-none uppercase">
                     {work.category}
                   </p>
                   <div className="items-center justify-between sm:flex">
-                    <h3 className="heading-3 font-title! font-bold uppercase">{work.name}</h3>
+                    <h3 className="heading-3 font-semibold">{work.name}</h3>
                     <ul className="flex flex-wrap gap-1.5 select-none">
                       {work.tags.map((tag) => (
                         <li
                           key={tag}
-                          className="border-flax-smoke-300 hover:bg-flax-smoke-300 hover:text-flax-smoke-900 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out"
+                          className="border-tone-300 hover:bg-tone-300 hover:text-tone-900 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out"
                         >
                           {tag}
                         </li>
                       ))}
-                      <li className="border-flax-smoke-300 bg-flax-smoke-300 text-flax-smoke-900 hover:text-flax-smoke-300 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out hover:bg-transparent">
+                      <li className="border-tone-300 bg-tone-300 text-tone-900 hover:text-tone-300 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out hover:bg-transparent">
                         {work.year}
                       </li>
                     </ul>

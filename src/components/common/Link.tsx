@@ -19,7 +19,7 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
   };
 
   const lineClass = (hover: boolean) =>
-    `font-fancy! block transition-all duration-300 ease-in-out will-change-auto ${hover ? 'group-hover:translate-y-[-100%]' : '-translate-y-0'} ${icon ? 'flex' : ''}`;
+    ` block transition-all duration-300 ease-in-out will-change-auto ${hover ? 'group-hover:translate-y-[-100%]' : '-translate-y-0'} ${icon ? 'flex' : ''}`;
 
   const isExternal = /^https?:\/\//.test(url);
 

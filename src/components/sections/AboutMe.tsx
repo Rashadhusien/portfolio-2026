@@ -28,7 +28,7 @@ export function AboutMe() {
   return (
     <section
       id="about-me-section"
-      className="common-padding! text-flax-smoke-200 relative z-10 overflow-y-clip rounded-b-3xl bg-[#0B0B0A] shadow-2xl will-change-auto sm:mt-0"
+      className="common-padding! text-tone-200 relative z-10 overflow-y-clip rounded-b-3xl bg-night shadow-2xl will-change-auto sm:mt-0"
     >
       <div className="md:column-gap! grid grid-cols-12">
         <div className="hide-on-mobile! overflow-hidden md:col-span-4">
@@ -53,10 +53,10 @@ export function AboutMe() {
         <h2 className="sr-only">About Rashad Hussein</h2>
         <SplitText
           id="little-bit-about-me"
-          text="Programmer, Developer, Web-animator/"
+          text="Builds things, learns in public /"
           isFancyFont
           ariaHidden
-          className="heading-1-alt lg:heading-1 section-heading col-span-full leading-none font-extrabold uppercase md:col-span-8 md:col-start-6"
+          className="heading-1-alt lg:heading-1 section-heading col-span-full leading-[0.95] font-semibold md:col-span-8 md:col-start-6"
         />
       </div>
 
@@ -78,11 +78,11 @@ export function AboutMe() {
             I care a lot about how a product feels, not only how it works.
           </p>
 
-          <div className="text-flax-smoke-300 mt-[5%] flex justify-start gap-10 sm:gap-20">
-            <p className="heading-6 text-flax-smoke-300/85 text-center text-nowrap">
+          <div className="text-tone-300 mt-[5%] flex justify-start gap-10 sm:gap-20">
+            <p className="heading-6 text-tone-300/85 text-center text-nowrap">
               ( ABOUT ME )
             </p>
-            <p className="heading-6 font-fancy! w-full text-balance sm:max-w-[40ch]">
+            <p className="heading-6 w-full text-balance sm:max-w-[40ch]">
               I build with Next.js, React, TypeScript, PostgreSQL and GSAP. I&apos;ve
               shipped event platforms, learning systems, content platforms and
               business websites for clients and teams. <br />
@@ -94,11 +94,11 @@ export function AboutMe() {
           </div>
 
           <div className="mt-[8%] flex flex-col gap-10 sm:flex-row sm:gap-20">
-            <h3 className="heading-6 text-flax-smoke-300/85 text-nowrap">( STACK )</h3>
+            <h3 className="heading-6 text-tone-300/85 text-nowrap">( STACK )</h3>
             <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-6 sm:max-w-[40ch] lg:max-w-[48ch]">
               {stack.map((g) => (
                 <div key={g.group}>
-                  <dt className="text-flax-smoke-500 text-sm font-bold uppercase">{g.group}</dt>
+                  <dt className="text-tone-500 text-sm font-bold uppercase">{g.group}</dt>
                   <dd className="heading-6 mt-1 leading-snug">{g.items.join(' · ')}</dd>
                 </div>
               ))}
@@ -109,7 +109,7 @@ export function AboutMe() {
             <a
               href={site.cvUrl}
               download
-              className="bg-flax-smoke-200 text-flax-smoke-950 hover:bg-flax-smoke-400 mt-10 inline-block rounded-full px-6 py-3 text-sm font-bold uppercase transition-colors"
+              className="bg-tone-200 text-tone-950 hover:bg-tone-400 mt-10 inline-block rounded-full px-6 py-3 text-sm font-bold uppercase transition-colors"
             >
               Download CV ↓
             </a>

@@ -26,7 +26,7 @@ export function ServicesCard({ number, title, body, headings, shape, className }
         <svg
           viewBox="0 0 200 200"
           aria-hidden="true"
-          className="heading-size-3 fill-flax-smoke-400/50 hidden animate-[spin_10s_linear_infinite] lg:block"
+          className="heading-size-3 fill-tone-400/50 hidden animate-[spin_10s_linear_infinite] lg:block"
         >
           <path d={shapes[shape]} />
         </svg>
@@ -34,16 +34,16 @@ export function ServicesCard({ number, title, body, headings, shape, className }
 
       <div className="relative flex min-h-[35vh] flex-col place-items-start md:grid md:min-h-[40vh] md:grid-cols-12">
         <div className="heading-4 col-span-7 col-start-5 flex w-full flex-col gap-y-5">
-          <p className="text-flax-smoke-300/80 text-base font-medium text-balance sm:max-w-[40ch]">
+          <p className="text-tone-300/80 text-base font-medium text-balance sm:max-w-[40ch]">
             {body}
           </p>
           <ul>
             {headings.map((heading, index) => (
               <li
                 key={heading}
-                className={`flex gap-x-3 py-1 font-bold ${index === 1 ? 'border-flax-smoke-500/50 border-y py-1.5!' : ''}`}
+                className={`flex gap-x-3 py-1 font-bold ${index === 1 ? 'border-tone-500/50 border-y py-1.5!' : ''}`}
               >
-                <span className="text-flax-smoke-500/70 self-center font-mono text-base font-medium">
+                <span className="text-tone-500/70 self-center font-mono text-base font-medium">
                   {(index + 1).toString().padStart(2, '0')}
                 </span>
                 {heading}

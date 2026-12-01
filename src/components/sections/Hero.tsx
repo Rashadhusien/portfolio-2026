@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import { animateHeroNav, hasIntroPlayed } from '@/lib/animations';
-import { MyName, Star } from '@/components/design';
+import { MyName, RHMark } from '@/components/design';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
 import { site } from '@/lib/data';
@@ -26,9 +26,11 @@ export function Hero() {
       >
         <div className="relative flex w-full flex-col items-center">
           <div className="w-full items-end overflow-clip">
-            <div className="flex w-full items-start gap-14">
+            <div className="flex w-full items-start justify-between gap-6">
               <MyName />
-              <Star id="star" className="hide-on-mobile! translate-x-full" />
+              <div id="star" className="hide-on-mobile! mt-[2vw] translate-x-full">
+                <RHMark blink title={`${site.name} logo`} className="size-[clamp(3.5rem,8vw,9rem)]" />
+              </div>
             </div>
           </div>
 
@@ -43,9 +45,7 @@ export function Hero() {
                   viewBox="6 6 12 12"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="hide-on-mobile! m-0 size-4 -translate-x-full p-0 md:size-6"
-                  color="#8C8C73"
-                  style={{ color: '#8c8c73' }}
+                  className="hide-on-mobile! text-red m-0 size-4 -translate-x-full p-0 md:size-6"
                   height="1em"
                   width="1em"
                   xmlns="http://www.w3.org/2000/svg"
@@ -66,7 +66,7 @@ export function Hero() {
 
               <div className="relative origin-left overflow-hidden sm:scale-150">
                 <div id="contact-btn" className="flex -translate-y-full">
-                  <Button label="Get in touch" url={site.whatsapp} />
+                  <Button label="Get in touch" url={site.whatsapp} variant="red" />
                 </div>
               </div>
             </div>
@@ -75,7 +75,7 @@ export function Hero() {
               id="profile-container"
               className="relative col-span-4 mt-10 h-[20vh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50vh]"
             >
-              <div className="overlay bg-flax-smoke-50 absolute inset-0 z-2" />
+              <div className="overlay bg-tone-50 absolute inset-0 z-2" />
               <Image
                 id="profile-img"
                 src="/images/profile.webp"
@@ -97,7 +97,7 @@ export function Hero() {
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
                   Available for freelance work
                 </p>
-                <h3 className="3xl:heading-1 heading-1-alt font-fancy! block leading-none font-bold -tracking-tight">
+                <h3 className="3xl:heading-1 heading-1-alt block leading-none font-bold -tracking-tight">
                   {site.availableFrom}
                 </h3>
               </div>

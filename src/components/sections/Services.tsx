@@ -28,17 +28,17 @@ export function Services() {
           ariaHidden
           text="What I do /"
           isFancyFont
-          className="heading-1 font-extrabold uppercase"
+          className="heading-1 font-semibold"
         />
 
         <div
           id="services-text"
-          className="grid-gap text-flax-smoke-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
+          className="grid-gap text-tone-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
         >
-          <p className="heading-6 text-flax-smoke-300/85 col-span-4 text-center text-nowrap md:col-start-4">
+          <p className="heading-6 text-tone-300/85 col-span-4 text-center text-nowrap md:col-start-4">
             ( SERVICES )
           </p>
-          <p className="heading-4 font-fancy! col-span-8 w-full text-balance sm:font-semibold md:col-span-5">
+          <p className="heading-4 col-span-8 w-full text-balance sm:font-semibold md:col-span-5">
             User-friendly interfaces don&apos;t happen by chance — they are built
             with intention. I code intuitive, responsive solutions that make your
             users&apos; journey effortless.
@@ -56,7 +56,7 @@ export function Services() {
               body={card.body}
               headings={card.headings}
               shape={card.shape}
-              className={`border-flax-smoke-500/50 sticky border-t bg-[#0B0B0A] ${getStyle(index)}`}
+              className={`border-tone-500/50 sticky border-t bg-night ${getStyle(index)}`}
             />
           ))}
         </div>
