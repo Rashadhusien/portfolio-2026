@@ -3,6 +3,7 @@ import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/design/Footer';
 import { ScreenCard } from '@/components/design/ScreenCard';
+import { Gallery } from '@/components/work/Gallery';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -53,7 +54,17 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
               {work.name}
             </h1>
           </div>
-          <div className="col-span-full flex items-end lg:col-span-4 lg:justify-end">
+          <div className="col-span-full flex flex-wrap items-end gap-2 lg:col-span-4 lg:justify-end">
+            {work.repo && (
+              <a
+                href={work.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-ink hover:bg-ink hover:text-paper rounded-full border px-6 py-3 text-sm font-semibold uppercase transition-colors"
+              >
+                {t.viewCode} ↗
+              </a>
+            )}
             <a
               href={work.url}
               target="_blank"
@@ -95,6 +106,28 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
                 ))}
               </dd>
             </div>
+            {work.lighthouse && (
+              <div className="bg-teal rounded-[var(--radius-card)] p-5 text-white">
+                <dt className="text-sm font-bold uppercase">{t.lighthouse}</dt>
+                <dd className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  {(
+                    [
+                      [t.accessibility, work.lighthouse.accessibility],
+                      [t.bestPractices, work.lighthouse.bestPractices],
+                      [t.seo, work.lighthouse.seo],
+                    ] as const
+                  ).map(([label, score]) => (
+                    <span key={label} className="rounded-[var(--radius-sm,8px)] bg-white/10 px-2 py-3">
+                      <span className="font-display block text-3xl leading-none font-semibold">{score}</span>
+                      <span className="mt-1 block text-[0.7rem] leading-tight text-white/80">{label}</span>
+                    </span>
+                  ))}
+                </dd>
+                <p className="mt-3 font-mono text-[0.7rem] text-white/70">
+                  {t.lighthouseNote} · <span dir="ltr">{work.lighthouse.measured}</span>
+                </p>
+              </div>
+            )}
           </dl>
 
           <div className="col-span-full space-y-10 md:col-span-7 md:col-start-6">
@@ -126,8 +159,32 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
                 </ul>
               </div>
             )}
+            {work.learned && work.learned.length > 0 && (
+              <div>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.learned} )</h2>
+                <ul className="mt-3 space-y-2">
+                  {work.learned.map((l) => (
+                    <li key={l} className="heading-6 flex gap-3">
+                      <span aria-hidden="true" className="text-red">
+                        ✦
+                      </span>
+                      {l}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
+
+        {work.gallery && work.gallery.length > 0 && (
+          <section aria-labelledby="screens" className="mt-20">
+            <h2 id="screens" className="heading-6 text-tone-500 mb-6 font-bold uppercase">
+              ( {t.screens} )
+            </h2>
+            <Gallery name={work.name} url={work.url} shots={work.gallery} />
+          </section>
+        )}
 
         <NextLink
           href={localePath(locale, `/work/${next.slug}`)}

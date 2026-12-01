@@ -133,7 +133,7 @@ export const services: Service[] = [
   },
 ];
 
-const worksAr: Record<string, Pick<Work, 'category' | 'summary' | 'role' | 'highlights'>> = {
+const worksAr: Record<string, Pick<Work, 'category' | 'summary' | 'role' | 'highlights' | 'learned'>> = {
   'tedx-event-management': {
     category: 'موقع إيفنت وسيستم إدارة',
     summary:
@@ -333,7 +333,21 @@ export const ui: UI = {
     challenge: 'المشكلة',
     solution: 'الحل',
     highlights: 'أهم حاجات',
+    learned: 'اتعلمت إيه',
     next: 'المشروع اللي بعده',
+    screens: 'من جوه الموقع',
+    shotDesktop: 'على الكمبيوتر',
+    shotMobile: 'على الموبايل',
+    viewCode: 'شوف الكود',
+    lighthouse: 'متقاس على الموقع الحقيقي',
+    lighthouseNote: 'Lighthouse، كمبيوتر',
+    accessibility: 'سهولة الاستخدام',
+    bestPractices: 'جودة الكود',
+    seo: 'SEO',
+    close: 'اقفل',
+    prev: 'اللي قبلها',
+    nextShot: 'اللي بعدها',
+    open: 'افتح بالحجم الكامل',
   },
   content: {
     label: 'المحتوى',
