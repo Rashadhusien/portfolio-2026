@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Button } from '@/components/common/Button';
 import { Footer } from '@/components/design/Footer';
 import { LifeGrid } from '@/components/design/LifeGrid';
+import { RHMark } from '@/components/design/RHMark';
 import { getDict, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -37,7 +38,39 @@ export function ContentPage({ locale }: { locale: Locale }) {
             <p className="text-ink-muted font-mono text-sm uppercase">( {t.label} ) — Code with Rashad</p>
             <h1 className="heading-1 mt-4 leading-[0.92] font-semibold">{t.title}</h1>
           </div>
-          <div className="col-span-full flex flex-col justify-end gap-6 lg:col-span-4">
+          <div className="col-span-full flex flex-col justify-between gap-8 lg:col-span-4">
+            {/* Channel card */}
+            <a
+              href={site.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-teal relative block overflow-hidden rounded-[var(--radius-cam)] p-6 text-white shadow-[var(--shadow-card)]"
+            >
+              <LifeGrid
+                theme="ink"
+                liveOpacity={0.45}
+                density={0.22}
+                fps={5}
+                className="pointer-events-none absolute inset-0 size-full opacity-70"
+              />
+              <div className="relative flex items-center gap-4">
+                <span className="bg-paper grid size-16 shrink-0 place-items-center rounded-full">
+                  <RHMark className="size-9" />
+                </span>
+                <div dir="ltr" className="text-start">
+                  <p className="font-display text-xl leading-tight font-semibold">Code with Rashad</p>
+                  <p className="font-mono text-sm text-white/80">@code-with-rashad</p>
+                </div>
+              </div>
+              <div className="relative mt-10 flex items-end justify-between gap-4">
+                <p className="font-mono text-xs tracking-wider text-white/80 uppercase">
+                  YouTube · TikTok · Instagram
+                </p>
+                <span className="bg-red text-on-red grid size-12 place-items-center rounded-full text-xl transition-transform group-hover:scale-110">
+                  ▶
+                </span>
+              </div>
+            </a>
             <p className="heading-6 leading-relaxed">{t.intro}</p>
             <div className="flex flex-wrap gap-2">
               <Button label={t.channelCta} url={site.youtube} variant="red" />
