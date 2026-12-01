@@ -354,3 +354,8 @@ html[lang='ar'] .font-display:not(h1, h2, h3, #hero-name, .letters) {
 html[lang='ar'] #hero-name {
   line-height: 1.15;
 }
+
+/* Arabic About headline: Kufi is wide, keep the "/" on the same line */
+html[lang='ar'] #little-bit-about-me {
+  font-size: clamp(2.25rem, 4.6vw, 6rem);
+}
