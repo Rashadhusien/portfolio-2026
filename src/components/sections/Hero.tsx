@@ -10,7 +10,7 @@ import { SplitText } from '@/components/SplitText';
 import { site } from '@/lib/data';
 
 const heroIntro =
-  'A freelance full-stack developer using cutting-edge technologies to deliver complete solutions for your business.';
+  'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.';
 
 export function Hero() {
   useGSAP(() => {

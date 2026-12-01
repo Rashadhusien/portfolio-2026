@@ -2,6 +2,7 @@ import { Footer } from '@/components/design/Footer';
 import { Marquee } from '@/components/design/Marquee';
 import { AboutMe } from '@/components/sections/AboutMe';
 import { Contact } from '@/components/sections/Contact';
+import { Experience } from '@/components/sections/Experience';
 import { Hero } from '@/components/sections/Hero';
 import { People } from '@/components/sections/People';
 import { Services } from '@/components/sections/Services';
@@ -18,6 +19,7 @@ export default function Home() {
           <Works />
         </div>
         <AboutMe />
+        <Experience />
         <People />
         <Contact />
       </main>

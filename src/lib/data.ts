@@ -13,19 +13,22 @@ export const site = {
   name: 'Rashad Hussein',
   nameAr: 'رشاد حسين',
   shortName: 'Rashad',
-  role: 'Full-Stack Developer',
-  roleAr: 'مطور ويب',
+  role: 'Front-End Developer',
+  roleAr: 'مطور واجهات ويب',
+  tagline: 'A developer who ships real projects, and is learning code × biology in public.',
   url: 'https://www.rashadhussein.com',
   email: 'rashadelrifai@gmail.com',
   whatsapp: 'https://wa.me/201036566152',
   country: 'Egypt',
+  city: 'Cairo',
   timeZone: 'Africa/Cairo',
   description:
-    'Rashad Hussein is a full-stack developer from Egypt building fast, animated Next.js websites and web apps — from event platforms and LMS systems to content platforms.',
+    'Rashad Hussein is a front-end developer from Cairo, Egypt. He builds fast, accessible, animated websites and web apps with Next.js, React and TypeScript, and is learning code × biology in public.',
   // Shown in hero/contact. Set to a real month (e.g. "JAN '27") or leave as 'Now'.
   availableFrom: 'Now',
-  // Put your CV at public/cv.pdf and set this to '/cv.pdf' to show a "Download CV" button.
-  cvUrl: '',
+  // PDF in public/ — leave '' to hide the "Download CV" buttons.
+  cvUrl: '/cv.pdf',
+  youtube: 'https://www.youtube.com/@code-with-rashad',
 } as const;
 
 // Nav
@@ -37,22 +40,81 @@ export const navLinks: navLinkType[] = [
   { label: 'Contact', url: '#contact-section' },
 ];
 
-export const navbarLinks: navLinkType[] = [{ label: 'Home', url: '#app' }, ...navLinks];
+export const navbarLinks: navLinkType[] = [
+  { label: 'Home', url: '#app' },
+  ...navLinks.slice(0, 3),
+  { label: 'Experience', url: '#experience' },
+  ...navLinks.slice(3),
+];
 
 export const socialLinks: navLinkType[] = [
   { label: 'GitHub', url: 'https://github.com/Rashadhusien' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rashad-al-rifai-2770622aa/' },
+  { label: 'YouTube', url: site.youtube },
   { label: 'Instagram', url: 'https://www.instagram.com/rashadhussein.dev/' },
   { label: 'TikTok', url: 'https://www.tiktok.com/@rashadhussein.dev' },
   { label: 'WhatsApp', url: site.whatsapp },
 ];
 
-// Tech stack shown in the About section
+// Tech stack shown in the About section (from the CV)
 export const stack: { group: string; items: string[] }[] = [
-  { group: 'Frontend', items: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'shadcn/ui'] },
-  { group: 'Motion', items: ['GSAP', 'Lenis', 'CSS animations'] },
-  { group: 'Backend', items: ['Node.js', 'PostgreSQL', 'SQL', 'REST APIs'] },
-  { group: 'CMS & tools', items: ['WordPress', 'WooCommerce', 'Git', 'Vercel'] },
+  { group: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5 & CSS3'] },
+  { group: 'Styling & motion', items: ['Tailwind CSS', 'shadcn/ui', 'Bootstrap', 'GSAP'] },
+  { group: 'Backend & data', items: ['REST APIs', 'Next.js API Routes', 'PostgreSQL'] },
+  { group: 'Tools', items: ['Git', 'Vercel', 'Cloudinary', 'WordPress'] },
+];
+
+// Work experience (newest first)
+export type Experience = {
+  role: string;
+  company: string;
+  type: string;
+  period: string;
+  points: string[];
+};
+
+export const experience: Experience[] = [
+  {
+    role: 'Front-End Developer Intern',
+    company: '3D Diagnostix Inc.',
+    type: 'Remote',
+    period: 'Jul 2026 — Present',
+    points: [
+      'Develop responsive web applications with Next.js, React and TypeScript.',
+      'Build reusable UI components with Tailwind CSS and integrate REST APIs.',
+      'Work with the team on new features and application performance.',
+    ],
+  },
+  {
+    role: 'IT Lead',
+    company: 'TEDx New Cairo STEM Youth',
+    type: 'Remote',
+    period: 'Jan 2026 — Jul 2026',
+    points: [
+      'Built and maintained the official TEDx event website with Next.js.',
+      'Shipped responsive, accessible interfaces for participants.',
+      'Optimized website performance for a smooth event experience.',
+    ],
+  },
+  {
+    role: 'Front-End Developer Intern',
+    company: 'Huma-volve',
+    type: 'Remote',
+    period: 'Nov 2025 — Jan 2026',
+    points: [
+      'Built responsive user interfaces with React, JavaScript, HTML and CSS.',
+      'Worked with designers and backend developers on production features.',
+      'Took part in sprint planning, stand-ups and code reviews (Agile).',
+    ],
+  },
+];
+
+// Learning: education and courses
+export const learning: { title: string; place: string; year: string; note: string }[] = [
+  { title: "Bachelor's Degree in Science", place: 'Capital University', year: '2025 — 2029', note: 'Studying now' },
+  { title: 'Advanced Frontend Development', place: 'JS Mastery Academy', year: '2025', note: 'Next.js, SSR, routing, state management' },
+  { title: 'Programming Fundamentals Diploma', place: 'Route Academy', year: '2024', note: 'C++, OOP, data structures, algorithms' },
+  { title: 'Frontend Development', place: 'Elzero Academy', year: '2023', note: 'HTML, CSS, JavaScript, Git' },
 ];
 
 // Services
@@ -107,15 +169,21 @@ export type Work = {
 export const works: Work[] = [
   {
     slug: 'tedx-event-management',
-    name: 'Event Management System',
-    category: 'Frontend & Backend',
-    tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'TEDx'],
+    name: 'TEDx New Cairo STEM Youth',
+    category: 'Event website & management system',
+    tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'Cloudinary'],
     video: '/videos/work4',
     url: 'https://www.tedxnewcairostemyouth.org/',
     year: '2026',
     summary:
-      'The official website and event management system for TEDx New Cairo STEM Youth, built end-to-end with Next.js and PostgreSQL.',
-    role: 'Full-stack development — frontend, backend and database',
+      'The official website and event management system for TEDx New Cairo STEM Youth. I led the IT side of the event and built the site end-to-end with Next.js and PostgreSQL.',
+    role: 'IT Lead — built, maintained and deployed the website',
+    highlights: [
+      'User authentication and event registration',
+      'Dynamic content management',
+      'Responsive and accessible on every screen size',
+      'Deployed on Vercel, with media managed on Cloudinary',
+    ],
   },
   {
     slug: 'plumbing-services',
@@ -130,16 +198,21 @@ export const works: Work[] = [
     role: 'Website design & development',
   },
   {
-    slug: 'full-stack-content-platform',
-    name: 'Content Platform',
-    category: 'Full Stack & Content Management',
+    slug: 'books-with-arwa',
+    name: 'Books with Arwa',
+    category: 'Personal brand website',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'GSAP'],
     video: '/videos/work5',
     url: 'https://portfolio-arwa.vercel.app/',
-    year: '2025',
+    year: '2026',
     summary:
-      'A full-stack content platform with an animated GSAP front end and a PostgreSQL-backed dashboard for managing content.',
-    role: 'Full-stack development & animation',
+      'A personal brand website for Arwa that shows her services, social media, portfolio and pricing packages, with a dashboard to manage the content.',
+    role: 'Design & full-stack development',
+    highlights: [
+      'Clear service and pricing presentation built for conversions',
+      'Reusable UI components and responsive layouts for every screen size',
+      'Animated sections with GSAP and easy contact interactions',
+    ],
   },
   {
     slug: 'cody-lms',
