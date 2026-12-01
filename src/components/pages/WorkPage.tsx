@@ -3,31 +3,24 @@ import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/design/Footer';
 import { ScreenCard } from '@/components/design/ScreenCard';
-import { site, works } from '@/lib/data';
+import { getDict, localePath, type Locale } from '@/lib/dict';
+import { buildMetadata } from '@/lib/metadata';
 
-type Props = { params: Promise<{ slug: string }> };
+export const workSlugs = () => getDict('en').works.map((w) => ({ slug: w.slug }));
 
-export function generateStaticParams() {
-  return works.map((w) => ({ slug: w.slug }));
-}
-
-export const dynamicParams = false;
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+export function workMetadata(locale: Locale, slug: string): Metadata {
+  const { works, site, ui } = getDict(locale);
   const work = works.find((w) => w.slug === slug);
   if (!work) return {};
-  const title = `${work.name} — Case study | ${site.name}`;
-  return {
-    title,
+  return buildMetadata(locale, `/work/${work.slug}`, {
+    title: `${work.name} — ${ui.meta.caseStudy} | ${site.name}`,
     description: work.summary,
-    alternates: { canonical: `/work/${work.slug}` },
-    openGraph: { title, description: work.summary, url: `${site.url}/work/${work.slug}` },
-  };
+  });
 }
 
-export default async function WorkPage({ params }: Props) {
-  const { slug } = await params;
+export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
+  const { works, ui } = getDict(locale);
+  const t = ui.work;
   const index = works.findIndex((w) => w.slug === slug);
   if (index === -1) notFound();
 
@@ -35,26 +28,26 @@ export default async function WorkPage({ params }: Props) {
   const next = works[(index + 1) % works.length];
 
   const details = [
-    { label: 'Year', value: work.year },
-    { label: 'Type', value: work.category },
-    { label: 'Role', value: work.role },
+    { label: t.year, value: work.year },
+    { label: t.type, value: work.category },
+    { label: t.role, value: work.role },
   ];
 
   return (
     <div id="app" className="relative min-h-full">
       <main className="common-padding! pt-28! md:pt-36!">
         <NextLink
-          href="/#works"
+          href={localePath(locale, '/#works')}
           className="heading-6 text-tone-500 hover:text-tone-900 font-medium uppercase transition-colors"
         >
-          ← All projects
+          {ui.arrow === '→' ? '←' : '→'} {t.back}
         </NextLink>
 
         <header className="border-tone-300 mt-8 grid grid-cols-12 gap-y-8 border-b pb-10">
           <div className="col-span-full lg:col-span-8">
             <p className="heading-6 text-tone-500 font-mono uppercase">
-              ( {String(index + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')} ) —
-              Case study
+              <bdi dir="ltr">( {String(index + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')} )</bdi> —{' '}
+              {t.caseStudy}
             </p>
             <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
               {work.name}
@@ -67,17 +60,17 @@ export default async function WorkPage({ params }: Props) {
               rel="noopener noreferrer"
               className="bg-tone-950 text-tone-100 hover:bg-tone-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
             >
-              Visit live site ↗
+              {t.visit} ↗
             </a>
           </div>
         </header>
 
-        <section aria-label="Project preview" className="mt-10">
+        <section aria-label={t.preview} className="mt-10">
           <div className="flex-center bg-red relative overflow-clip rounded-[var(--radius-cam)] p-[6%]">
             <ScreenCard
               url={work.url}
               video={work.video}
-              label={`${work.name} preview`}
+              label={`${work.name} — ${t.preview}`}
               autoPlay
               className="w-full max-w-5xl"
             />
@@ -93,7 +86,7 @@ export default async function WorkPage({ params }: Props) {
               </div>
             ))}
             <div className="border-tone-300 border-t pt-3">
-              <dt className="text-tone-500 text-sm font-bold uppercase">Stack</dt>
+              <dt className="text-tone-500 text-sm font-bold uppercase">{t.stack}</dt>
               <dd className="mt-2 flex flex-wrap gap-2">
                 {work.tags.map((tag) => (
                   <span key={tag} className="border-tone-400 rounded-full border px-3 py-1 text-sm">
@@ -106,24 +99,24 @@ export default async function WorkPage({ params }: Props) {
 
           <div className="col-span-full space-y-10 md:col-span-7 md:col-start-6">
             <div>
-              <h2 className="heading-6 text-tone-500 font-bold uppercase">( Overview )</h2>
+              <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.overview} )</h2>
               <p className="heading-4 mt-3 leading-snug font-medium text-balance">{work.summary}</p>
             </div>
             {work.challenge && (
               <div>
-                <h2 className="heading-6 text-tone-500 font-bold uppercase">( Challenge )</h2>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.challenge} )</h2>
                 <p className="heading-6 mt-3 leading-relaxed">{work.challenge}</p>
               </div>
             )}
             {work.solution && (
               <div>
-                <h2 className="heading-6 text-tone-500 font-bold uppercase">( Solution )</h2>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.solution} )</h2>
                 <p className="heading-6 mt-3 leading-relaxed">{work.solution}</p>
               </div>
             )}
             {work.highlights && work.highlights.length > 0 && (
               <div>
-                <h2 className="heading-6 text-tone-500 font-bold uppercase">( Highlights )</h2>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.highlights} )</h2>
                 <ul className="mt-3 space-y-2">
                   {work.highlights.map((h) => (
                     <li key={h} className="heading-6 border-tone-300 border-b pb-2">
@@ -137,10 +130,12 @@ export default async function WorkPage({ params }: Props) {
         </section>
 
         <NextLink
-          href={`/work/${next.slug}`}
+          href={localePath(locale, `/work/${next.slug}`)}
           className="group bg-tone-950 text-tone-100 mt-24 mb-10 block rounded-2xl p-8 md:p-14"
         >
-          <p className="heading-6 text-tone-400 font-mono uppercase">Next project →</p>
+          <p className="heading-6 text-tone-400 font-mono uppercase">
+            {t.next} {ui.arrow}
+          </p>
           <p className="heading-1-alt mt-3 leading-none font-semibold transition-transform duration-500 group-hover:translate-x-4">
             {next.name}
           </p>

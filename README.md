@@ -21,9 +21,18 @@ Personal portfolio of **Rashad Hussein**, a full-stack developer from Egypt buil
 - Accessibility: real buttons, keyboard-friendly menu (`Esc` to close, `inert` when closed), screen-reader text for split-letter headings and `prefers-reduced-motion` support
 - Lightweight media: project videos are lazy-loaded 720p WebM with MP4 fallback and posters
 
+## Languages
+
+The site is bilingual: English at `/` and Egyptian Arabic (RTL) at `/ar`, with a language button in the header and menu.
+
+- English content and interface text: [`src/lib/data.ts`](src/lib/data.ts)
+- Arabic content and interface text: [`src/lib/data.ar.ts`](src/lib/data.ar.ts) — same shape as the English file
+- Routes live in two root layouts: `src/app/(en)` and `src/app/(ar)/ar`; shared page components are in `src/components/pages`
+- Arabic headings use **Reem Kufi**, Arabic body text **IBM Plex Sans Arabic**, and hand-written notes **Aref Ruqaa**
+
 ## Editing the content
 
-All personal content lives in **[`src/lib/data.ts`](src/lib/data.ts)**:
+All personal content lives in **[`src/lib/data.ts`](src/lib/data.ts)** (and its Arabic twin `data.ar.ts`):
 
 | What | Where in `data.ts` |
 | --- | --- |

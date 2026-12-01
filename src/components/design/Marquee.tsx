@@ -2,6 +2,7 @@
 
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
+import { useDict } from '@/lib/i18n-client';
 
 // Base items per row, and how many extra copies are rendered for a seamless loop.
 const BASE_ITEMS = 2;
@@ -15,24 +16,25 @@ const starSvg = (
   />
 );
 
-const WORDS = ['Front-End Developer', 'Code × Biology'];
 
-function MarqueeItem({ starClass, index }: { starClass: string; index: number }) {
+function MarqueeItem({ starClass, index, words }: { starClass: string; index: number; words: string[] }) {
   return (
     <div className="font-display flex shrink-0 items-center text-3xl font-semibold whitespace-nowrap md:text-5xl lg:text-6xl">
-      {WORDS[index % WORDS.length]}
+      {words[index % words.length]}
       <div className={starClass}>{starSvg}</div>
     </div>
   );
 }
 
 export function Marquee() {
+  const { ui } = useDict();
   useGSAP(() => {
     const container = document.querySelector('#marquee-1') as HTMLElement | null;
     const first = container?.firstElementChild as HTMLElement | null;
     if (!container || !first) return;
 
     // Move exactly one period (the first BASE_ITEMS items), then loop seamlessly.
+    // In RTL the row runs right-to-left, so the offset is negative and the loop simply runs the other way.
     const period = (container.children[BASE_ITEMS] as HTMLElement).offsetLeft - first.offsetLeft;
     gsap.fromTo(container, { x: 0 }, { x: -period, duration: 18, ease: 'none', repeat: -1 });
   });
@@ -45,7 +47,7 @@ export function Marquee() {
     >
       <div id="marquee-1" className="flex w-max whitespace-nowrap will-change-transform">
         {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
-          <MarqueeItem key={i} index={i} starClass="flex items-center" />
+          <MarqueeItem key={i} index={i} words={ui.marquee} starClass="flex items-center" />
         ))}
       </div>
     </section>

@@ -7,13 +7,13 @@ import { MyName, RHMark } from '@/components/design';
 import { HandNote } from '@/components/design/HandNote';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
-import { now, site } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 import { LifeGrid } from '@/components/design/LifeGrid';
 
-const heroIntro =
-  'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.';
-
 export function Hero() {
+  const { now, site, ui, href } = useDict();
+  const t = ui.hero;
+  const heroIntro = t.intro;
   useGSAP(() => {
     // Coming back to "/" via client-side navigation: the loading screen won't
     // run again, so play the hero entrance here.
@@ -68,7 +68,7 @@ export function Hero() {
 
               <div className="relative origin-left overflow-hidden sm:scale-150">
                 <div id="contact-btn" className="flex -translate-y-full">
-                  <Button label="Get in touch" url={site.whatsapp} variant="red" />
+                  <Button label={t.cta} url={site.whatsapp} variant="red" />
                 </div>
               </div>
             </div>
@@ -78,7 +78,7 @@ export function Hero() {
               className="relative col-span-4 mt-10 h-[20vh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50vh]"
             >
               <HandNote
-                text="that's me"
+                text={t.handNote}
                 className="absolute -top-12 -left-28 z-3 hidden lg:flex"
                 arrowClassName="rotate-[25deg]"
               />
@@ -86,7 +86,7 @@ export function Hero() {
               <Image
                 id="profile-img"
                 src="/images/profile.webp"
-                alt="Portrait of Rashad Hussein"
+                alt={t.photoAlt}
                 width={800}
                 height={1000}
                 className="size-full scale-90 rounded-lg object-cover object-top brightness-110 grayscale"
@@ -99,7 +99,7 @@ export function Hero() {
             <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-4 overflow-clip text-end sm:col-span-4 md:h-[50vh]">
               <aside
                 id="now-card"
-                aria-label="What I'm doing now"
+                aria-label={t.nowAria}
                 className="bg-teal relative hidden w-full max-w-sm shrink-0 translate-x-[110%] flex-col overflow-hidden rounded-[var(--radius-card)] text-start text-white shadow-[var(--shadow-card)] lg:flex"
               >
                 <LifeGrid
@@ -112,7 +112,7 @@ export function Hero() {
                 <div className="relative p-5">
                   <p className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase">
                     <span className="bg-mustard rh-cursor-blink inline-block size-2.5 rounded-[var(--radius-cell)]" />
-                    Currently
+                    {t.nowTitle}
                   </p>
                   <ul className="mt-3 space-y-2.5">
                     {now.map((item) => (
@@ -121,8 +121,8 @@ export function Hero() {
                           {item.label}
                         </span>
                         {item.href ? (
-                          <a href={item.href} className="font-display text-base leading-snug font-semibold xl:text-lg underline-offset-4 hover:underline">
-                            {item.text} →
+                          <a href={href(item.href)} className="font-display text-base leading-snug font-semibold xl:text-lg underline-offset-4 hover:underline">
+                            {item.text} {ui.arrow}
                           </a>
                         ) : (
                           <span className="font-display text-base leading-snug font-semibold xl:text-lg">{item.text}</span>
@@ -137,7 +137,7 @@ export function Hero() {
                 className="mt-auto flex translate-y-full flex-col items-end"
               >
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
-                  Available for freelance work
+                  {t.available}
                 </p>
                 <h3 className="heading-2 block leading-none font-bold -tracking-tight">
                   {site.availableFrom}

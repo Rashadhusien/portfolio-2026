@@ -1,0 +1,44 @@
+import type { ReactNode } from 'react';
+import { AppShell } from '@/components/AppShell';
+import { LenisProvider } from '@/components/providers/LenisProvider';
+import { fontVariables } from '@/app/fonts';
+import { getDict, type Locale } from '@/lib/dict';
+import { LocaleProvider } from '@/lib/i18n-client';
+
+/** The <html> document shared by the English and Arabic root layouts. */
+export function RootDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
+  const { site, socialLinks } = getDict('en');
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: site.name,
+    alternateName: site.nameAr,
+    jobTitle: site.role,
+    url: site.url,
+    email: `mailto:${site.email}`,
+    image: `${site.url}/images/profile.webp`,
+    address: { '@type': 'PostalAddress', addressCountry: 'EG' },
+    knowsLanguage: ['ar', 'en'],
+    knowsAbout: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'GSAP', 'Tailwind CSS', 'Bioinformatics'],
+    sameAs: socialLinks.filter((l) => !l.url.includes('wa.me')).map((l) => l.url),
+  };
+  const json = JSON.stringify(personJsonLd).replace(/</g, String.fromCharCode(92) + 'u003c');
+
+  return (
+    <html
+      lang={locale}
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
+        <LocaleProvider locale={locale}>
+          <LenisProvider>
+            <AppShell>{children}</AppShell>
+          </LenisProvider>
+        </LocaleProvider>
+      </body>
+    </html>
+  );
+}

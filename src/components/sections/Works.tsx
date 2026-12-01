@@ -7,7 +7,8 @@ import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
 import { ScreenCard } from '@/components/design/ScreenCard';
 import { animateSplitText } from '@/lib/animations';
-import { works, type Work } from '@/lib/data';
+import type { Work } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -32,6 +33,8 @@ export function Works() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const cursorTl = useRef<gsap.core.Timeline | null>(null);
+  const { works, ui, href } = useDict();
+  const t = ui.works;
   const [featured, ...rest] = works;
 
   useGSAP(
@@ -82,10 +85,10 @@ export function Works() {
   return (
     <section ref={sectionRef} id="works" className="common-padding! relative pt-[8%]! pb-[6%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
-        <h2 className="sr-only">Selected Works</h2>
+        <h2 className="sr-only">{t.srTitle}</h2>
         <SplitText
           id="selectedWorks"
-          text="Selected Works /"
+          text={t.title}
           isFancyFont
           ariaHidden
           className="font-display col-span-full text-[clamp(3rem,6.2vw,7.5rem)] leading-[0.95] font-semibold tracking-[-0.02em] lg:col-span-8"
@@ -95,10 +98,10 @@ export function Works() {
           className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-4"
         >
           <p className="heading-6 text-ink-muted uppercase">
-            ( <span className="text-red-ink">{pad(works.length)}</span> Projects )
+            ( <span className="text-red-ink">{pad(works.length)}</span> {t.label} )
           </p>
           <p className="heading-5 leading-snug text-balance">
-            Real projects for real clients — each one has a short case study.
+            {t.intro}
           </p>
         </div>
       </div>
@@ -107,15 +110,15 @@ export function Works() {
         {/* Featured project */}
         <article className="work-card mt-12">
           <NextLink
-            href={`/work/${featured.slug}`}
-            aria-label={`${featured.name} — read the case study`}
+            href={href(`/work/${featured.slug}`)}
+            aria-label={`${featured.name} — ${t.caseAria}`}
             className="group bg-red text-on-red grid grid-cols-12 items-center gap-y-8 overflow-hidden rounded-[var(--radius-cam)] p-6 md:p-10 lg:gap-x-10"
           >
             <div className="col-span-full lg:col-span-7">
               <ScreenCard
                 url={featured.url}
                 video={featured.video}
-                label={`${featured.name} preview`}
+                label={`${featured.name} — ${t.preview}`}
                 videoRef={(el) => {
                   videoRefs.current[0] = el;
                 }}
@@ -124,7 +127,7 @@ export function Works() {
             </div>
             <div className="col-span-full flex flex-col gap-5 lg:col-span-5">
               <p className="flex items-center gap-3 font-mono text-sm text-white/80 uppercase">
-                <span>01 / {pad(works.length)}</span>
+                <span dir="ltr">01 / {pad(works.length)}</span>
                 <span className="h-px flex-1 bg-white/30" />
                 <span>{featured.year}</span>
               </p>
@@ -132,8 +135,8 @@ export function Works() {
               <p className="font-mono text-xs tracking-wider text-white/80 uppercase">{featured.category}</p>
               <p className="text-base leading-relaxed text-white/90">{featured.summary}</p>
               <Tags work={featured} dark />
-              <span className="bg-paper text-ink mt-2 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold uppercase transition-transform group-hover:translate-x-1">
-                Read the case study →
+              <span className="bg-paper text-ink mt-2 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold uppercase transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                {t.readCase} {ui.arrow}
               </span>
             </div>
           </NextLink>
@@ -144,15 +147,15 @@ export function Works() {
           {rest.map((work, i) => (
             <article key={work.slug} className="work-card">
               <NextLink
-                href={`/work/${work.slug}`}
-                aria-label={`${work.name} — read the case study`}
+                href={href(`/work/${work.slug}`)}
+                aria-label={`${work.name} — ${t.caseAria}`}
                 className="group block"
               >
                 <div className="bg-tone-200 group-hover:bg-ink rounded-[var(--radius-cam)] p-[6%] transition-colors duration-500">
                   <ScreenCard
                     url={work.url}
                     video={work.video}
-                    label={`${work.name} preview`}
+                    label={`${work.name} — ${t.preview}`}
                     videoRef={(el) => {
                       videoRefs.current[i + 1] = el;
                     }}
@@ -166,8 +169,8 @@ export function Works() {
                     </p>
                     <h3 className="heading-3 mt-1 leading-tight font-semibold">
                       {work.name}
-                      <span className="text-red ml-2 inline-block transition-transform group-hover:translate-x-1">
-                        →
+                      <span className="text-red ms-2 inline-block transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                        {ui.arrow}
                       </span>
                     </h3>
                   </div>

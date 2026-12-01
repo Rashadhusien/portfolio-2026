@@ -6,15 +6,16 @@ import gsap from 'gsap';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
 import { animateAboutMeSectionLeave, animateSplitText, xToZero } from '@/lib/animations';
-import { experience, site, stack, works } from '@/lib/data';
-
-const stats = [
-  { value: 2023, label: 'Writing code since', from: 2015 },
-  { value: experience.length, label: 'Teams I worked with', from: 0 },
-  { value: works.length, label: 'Projects shipped', from: 0 },
-];
+import { useDict } from '@/lib/i18n-client';
 
 export function AboutMe() {
+  const { experience, site, stack, works, ui } = useDict();
+  const t = ui.about;
+  const stats = [
+    { value: 2023, label: t.stats[0], from: 2015 },
+    { value: experience.length, label: t.stats[1], from: 0 },
+    { value: works.length, label: t.stats[2], from: 0 },
+  ];
   useGSAP(() => {
     animateSplitText('#little-bit-about-me .letters', '#little-bit-about-me', 1, 0.01, 0, () => {
       xToZero('#down-arrow-2');
@@ -70,10 +71,10 @@ export function AboutMe() {
           </svg>
         </div>
 
-        <h2 className="sr-only">About Rashad Hussein</h2>
+        <h2 className="sr-only">{t.srTitle}</h2>
         <SplitText
           id="little-bit-about-me"
-          text="Builds things, learns in public /"
+          text={t.title}
           isFancyFont
           ariaHidden
           className="heading-1-alt lg:heading-1 section-heading text-paper col-span-full leading-[0.95] font-semibold md:col-span-8 md:col-start-6"
@@ -94,16 +95,16 @@ export function AboutMe() {
             />
             <span className="bg-paper text-ink absolute bottom-4 left-4 flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs">
               <span className="bg-red rh-cursor-blink inline-block size-2 rounded-[var(--radius-cell)]" />
-              {site.city}, EG
+              {t.place}
             </span>
           </div>
         </figure>
 
         <div className="col-span-full md:col-span-8 md:col-start-6">
           <p className="heading-4 text-paper max-w-[34ch] leading-snug font-medium text-balance">
-            I&apos;m Rashad, a front-end developer from Cairo. I take projects from idea to
-            launch, and I care about how a product <em className="font-display">feels</em>, not
-            only how it works.
+            {t.lead[0]}
+            <em className="font-display">{t.lead[1]}</em>
+            {t.lead[2]}
           </p>
 
           {/* Stats */}
@@ -111,7 +112,7 @@ export function AboutMe() {
             {stats.map((s, i) => (
               <div
                 key={s.label}
-                className={`py-6 ${i > 0 ? 'border-night-line border-l pl-5 md:pl-8' : 'pr-5'}`}
+                className={`py-6 ${i > 0 ? 'border-night-line border-s ps-5 md:ps-8' : 'pe-5'}`}
               >
                 <dd
                   className="about-stat-value font-display text-paper text-4xl leading-none font-semibold md:text-6xl"
@@ -128,31 +129,28 @@ export function AboutMe() {
           {/* Story + stack */}
           <div className="mt-12 grid gap-10 lg:grid-cols-2">
             <div>
-              <h3 className="text-night-muted font-mono text-sm uppercase">( About me )</h3>
+              <h3 className="text-night-muted font-mono text-sm uppercase">( {t.label} )</h3>
               <p className="heading-6 mt-4 leading-relaxed text-balance">
-                Right now I&apos;m a part-time front-end developer at 3D Diagnostix. Before
-                that I led IT for TEDx New Cairo STEM Youth, and I&apos;ve shipped event
-                platforms, personal brand sites and learning tools.
+                {t.bio[0]}
               </p>
               <p className="heading-6 mt-4 leading-relaxed text-balance">
-                I&apos;m also studying science and learning bioinformatics, and I teach what I
-                learn in Arabic on{' '}
+                {t.bio[1]}{' '}
                 <a
                   href={site.youtube}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-teal-glow decoration-teal-glow font-semibold underline underline-offset-4"
                 >
-                  Code with Rashad ↗
+                  {t.channel} ↗
                 </a>
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                {site.cvUrl && <Button label="Download CV" url={site.cvUrl} variant="red" />}
+                {site.cvUrl && <Button label={t.cv} url={site.cvUrl} variant="red" />}
               </div>
             </div>
 
             <div id="about-stack">
-              <h3 className="text-night-muted font-mono text-sm uppercase">( Stack )</h3>
+              <h3 className="text-night-muted font-mono text-sm uppercase">( {t.stack} )</h3>
               <div className="mt-4 space-y-5">
                 {stack.map((g) => (
                   <div key={g.group}>

@@ -6,9 +6,11 @@ import gsap from 'gsap';
 import { ServicesCard } from '@/components/ServicesCard';
 import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
-import { services } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 
 export function Services() {
+  const { services, ui } = useDict();
+  const t = ui.services;
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -30,11 +32,11 @@ export function Services() {
   return (
     <section ref={ref} id="services" className="common-padding! relative pt-[8%]! pb-[6%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
-        <h2 className="sr-only">What I do — Services</h2>
+        <h2 className="sr-only">{t.srTitle}</h2>
         <SplitText
           id="what-i-do"
           ariaHidden
-          text="What I do /"
+          text={t.title}
           isFancyFont
           className="heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-7"
         />
@@ -42,10 +44,9 @@ export function Services() {
           id="services-text"
           className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-5"
         >
-          <p className="heading-6 text-ink-muted uppercase">( Services )</p>
+          <p className="heading-6 text-ink-muted uppercase">( {t.label} )</p>
           <p className="heading-5 leading-snug text-balance">
-            Good interfaces don&apos;t happen by chance — they&apos;re built with intention.
-            Here&apos;s how I can help.
+            {t.intro}
           </p>
         </div>
       </div>

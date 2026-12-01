@@ -2,14 +2,16 @@ import type { Metadata } from 'next';
 import { Button } from '@/components/common/Button';
 import { Footer } from '@/components/design/Footer';
 import { LifeGrid } from '@/components/design/LifeGrid';
-import { course, pillars, site, socialLinks } from '@/lib/data';
+import { getDict, type Locale } from '@/lib/dict';
+import { buildMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: `Content — Code with Rashad | ${site.name}`,
-  description:
-    'Videos, shorts and courses by Rashad Hussein: building real projects in public, and code × biology in Arabic.',
-  alternates: { canonical: '/content' },
-};
+export function contentMetadata(locale: Locale): Metadata {
+  const { ui } = getDict(locale);
+  return buildMetadata(locale, '/content', {
+    title: ui.meta.contentTitle,
+    description: ui.meta.contentDescription,
+  });
+}
 
 const pillarStyles = {
   red: 'bg-red text-on-red',
@@ -17,12 +19,14 @@ const pillarStyles = {
   mustard: 'bg-mustard text-ink',
 } as const;
 
-const channels = socialLinks.filter((l) =>
-  ['YouTube', 'Instagram', 'TikTok', 'LinkedIn'].includes(l.label),
-);
-
-export default function ContentPage() {
+export function ContentPage({ locale }: { locale: Locale }) {
+  const { course, pillars, site, socialLinks, ui } = getDict(locale);
+  const t = ui.content;
+  const isAr = locale === 'ar';
   const totalVideos = course.sections.reduce((n, s) => n + s.videos, 0);
+  const channels = socialLinks.filter((l) =>
+    ['YouTube', 'Instagram', 'TikTok', 'LinkedIn'].includes(l.label),
+  );
 
   return (
     <div id="app" className="relative min-h-full">
@@ -30,18 +34,13 @@ export default function ContentPage() {
         {/* Intro */}
         <header className="border-line grid grid-cols-12 gap-y-8 border-b pb-12">
           <div className="col-span-full lg:col-span-8">
-            <p className="text-ink-muted font-mono text-sm uppercase">( Content ) — Code with Rashad</p>
-            <h1 className="heading-1 mt-4 leading-[0.92] font-semibold">
-              Learn what&apos;s done at work, not just in courses.
-            </h1>
+            <p className="text-ink-muted font-mono text-sm uppercase">( {t.label} ) — Code with Rashad</p>
+            <h1 className="heading-1 mt-4 leading-[0.92] font-semibold">{t.title}</h1>
           </div>
           <div className="col-span-full flex flex-col justify-end gap-6 lg:col-span-4">
-            <p className="heading-6 leading-relaxed">
-              I share the projects I build and what I&apos;m learning in bioinformatics, in
-              simple Egyptian Arabic. Technical terms stay in English.
-            </p>
+            <p className="heading-6 leading-relaxed">{t.intro}</p>
             <div className="flex flex-wrap gap-2">
-              <Button label="YouTube channel" url={site.youtube} variant="red" />
+              <Button label={t.channelCta} url={site.youtube} variant="red" />
             </div>
           </div>
         </header>
@@ -49,7 +48,7 @@ export default function ContentPage() {
         {/* Pillars */}
         <section aria-labelledby="pillars" className="mt-16">
           <h2 id="pillars" className="heading-6 text-ink-muted uppercase">
-            ( What I post )
+            ( {t.posts} )
           </h2>
           <ul className="mt-6 grid gap-4 md:grid-cols-3">
             {pillars.map((p, i) => (
@@ -62,8 +61,8 @@ export default function ContentPage() {
                 </span>
                 <div>
                   <h3 className="heading-3 leading-tight font-semibold">{p.title}</h3>
-                  <p lang="ar" dir="rtl" className="font-display mt-1 text-xl">
-                    {p.titleAr}
+                  <p lang={isAr ? 'en' : 'ar'} dir={isAr ? 'ltr' : 'rtl'} className="font-display mt-1 text-xl">
+                    {p.subtitle}
                   </p>
                   <p className="mt-4 text-base leading-relaxed opacity-90">{p.body}</p>
                 </div>
@@ -75,20 +74,22 @@ export default function ContentPage() {
         {/* Course */}
         <section aria-labelledby="course" className="mt-24 grid grid-cols-12 gap-y-10 md:gap-x-10">
           <div className="col-span-full md:col-span-5">
-            <p className="text-teal-ink font-mono text-sm uppercase">Course · Code × Biology</p>
-            <h2 id="course" lang="ar" dir="rtl" className="heading-2 mt-3 text-start leading-tight font-semibold md:text-left">
+            <p className="text-teal-ink font-mono text-sm uppercase">{t.courseLabel}</p>
+            <h2 id="course" lang="ar" dir="rtl" className="heading-2 mt-3 text-start leading-tight font-semibold">
               {course.title}
             </h2>
-            <p className="heading-5 font-display mt-1">{course.titleEn}</p>
+            <p lang="en" dir="ltr" className="heading-5 font-display mt-1 text-start">
+              {course.titleEn}
+            </p>
             <p className="text-ink-muted mt-6 text-base leading-relaxed">{course.summary}</p>
             <p className="mt-6 font-mono text-sm">
-              {totalVideos} videos · {course.sections.length} sections ·{' '}
+              {totalVideos} {t.videos} · {course.sections.length} {t.sections} ·{' '}
               {course.playlistUrl ? (
                 <a href={course.playlistUrl} target="_blank" rel="noopener noreferrer" className="text-red-ink underline underline-offset-4">
-                  watch the playlist ↗
+                  {t.playlist} ↗
                 </a>
               ) : (
-                <span className="bg-mustard-soft px-1.5">first episodes coming soon</span>
+                <span className="bg-mustard-soft px-1.5">{t.soon}</span>
               )}
             </p>
             <div className="bg-teal mt-8 overflow-hidden rounded-[var(--radius-card)] p-4">
@@ -105,14 +106,16 @@ export default function ContentPage() {
                 <div className="flex items-baseline gap-5">
                   <span className="text-teal-ink font-mono text-sm">{String(i + 1).padStart(2, '0')}</span>
                   <div>
-                    <p lang="ar" dir="rtl" className="font-display text-2xl leading-tight font-semibold">
+                    <p lang="ar" className="font-display text-2xl leading-tight font-semibold">
                       {s.name}
                     </p>
-                    <p className="text-ink-muted text-sm">{s.en}</p>
+                    <p lang="en" className="text-ink-muted text-sm">
+                      {s.en}
+                    </p>
                   </div>
                 </div>
                 <span className="bg-teal-soft text-teal-ink shrink-0 rounded-full px-3 py-1 font-mono text-xs">
-                  {s.videos} videos
+                  {s.videos} {t.videos}
                 </span>
               </li>
             ))}
@@ -122,7 +125,7 @@ export default function ContentPage() {
         {/* Channels */}
         <section aria-labelledby="channels" className="mt-24 mb-16">
           <h2 id="channels" className="heading-6 text-ink-muted uppercase">
-            ( Follow along )
+            ( {t.follow} )
           </h2>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {channels.map((c) => (

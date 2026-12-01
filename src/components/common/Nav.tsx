@@ -13,7 +13,8 @@ import {
   animateNavbarLeave,
   navbarScale,
 } from '@/lib/animations';
-import { navbarLinks, navLinks, site, socialLinks } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
+import { switchLocalePath } from '@/lib/dict';
 import { gotoSection } from '@/lib/functions';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -26,6 +27,9 @@ export function Nav({ onScrollLock }: NavProps) {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const { navbarLinks, navLinks, site, socialLinks, ui, locale, href } = useDict();
+  const t = ui.nav;
+  const comma = locale === 'ar' ? '،' : ',';
 
   const toggleBtnClickAnimation = () => {
     setIsNavbarOpen((prev) => !prev);
@@ -91,7 +95,7 @@ export function Nav({ onScrollLock }: NavProps) {
         id="navbar"
         role="dialog"
         aria-modal="true"
-        aria-label="Site menu"
+        aria-label={t.menu}
         inert={!isNavbarOpen}
         onKeyDown={(e) => {
           if (e.key === 'Escape') toggleBtnClickAnimation();
@@ -108,7 +112,7 @@ export function Nav({ onScrollLock }: NavProps) {
               {navbarLinks.map((l) => (
                 <li key={l.label} id={l.label} className="overflow-y-clip">
                   <a
-                    href={l.url}
+                    href={href(l.url)}
                     onClick={(e) => {
                       // Page links ("/content") navigate normally; section links scroll.
                       if (!l.url.startsWith('#')) return;
@@ -118,7 +122,7 @@ export function Nav({ onScrollLock }: NavProps) {
                     className="group my-2 flex h-full w-fit translate-y-full cursor-pointer items-center justify-start leading-none will-change-auto"
                   >
                     <span className="bg-tone-50 h-4 w-4 scale-0 rounded-full opacity-0 transition-all duration-300 ease-in-out group-hover:scale-100 group-hover:opacity-100" />
-                    <p className=" -translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5">
+                    <p className="-translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5 rtl:translate-x-5 rtl:group-hover:-translate-x-5">
                       {l.label}
                     </p>
                   </a>
@@ -129,12 +133,20 @@ export function Nav({ onScrollLock }: NavProps) {
 
           <div className="w-full">
             <div className="text-tone-50 mt-2 h-full font-normal">
-              <div className="text-left text-sm font-bold uppercase">Email address</div>
+              <div className="text-start text-sm font-bold uppercase">{t.email}</div>
               <Link
                 className="font-medium tracking-wider"
                 label={site.email}
                 url={`mailto:${site.email}`}
               />
+              <a
+                href={switchLocalePath(locale, pathname)}
+                hrefLang={locale === 'ar' ? 'en' : 'ar'}
+                lang={locale === 'ar' ? 'en' : 'ar'}
+                className="bg-red text-on-red mt-6 inline-block rounded-full px-4 py-1.5 text-sm font-semibold"
+              >
+                {ui.langSwitch.label}
+              </a>
               <div className="mt-6 flex flex-wrap justify-start gap-1">
                 {socialLinks.map((social) => (
                   <Button
@@ -159,9 +171,9 @@ export function Nav({ onScrollLock }: NavProps) {
             magnetoTextStrengthVal={10}
           >
             <NextLink
-              href="/"
+              href={href('/')}
               id="name-container"
-              aria-label={`${site.name} — home`}
+              aria-label={t.home}
               className="group -m-10 block h-fit cursor-pointer p-10"
             >
               <span id="name" className="flex items-center">
@@ -172,8 +184,8 @@ export function Nav({ onScrollLock }: NavProps) {
 
           <div className="flex justify-start">
             <p className="heading-6 text-3xl text-tone-400 hidden font-bold uppercase select-none xl:block">
-              available for freelance <br />
-              work and collaboration
+              {t.tagline[0]} <br />
+              {t.tagline[1]}
             </p>
           </div>
           <div className="flex">
@@ -182,12 +194,21 @@ export function Nav({ onScrollLock }: NavProps) {
                 <Link
                   key={l.label}
                   tag="li"
-                  label={l.label + (index !== navLinks.length - 1 ? ',' : '')}
-                  url={l.url}
+                  label={l.label + (index !== navLinks.length - 1 ? comma : '')}
+                  url={href(l.url)}
                   className={l.url === '/content' ? 'text-teal-ink' : undefined}
                 />
               ))}
             </ul>
+            <a
+              href={switchLocalePath(locale, pathname)}
+              hrefLang={locale === 'ar' ? 'en' : 'ar'}
+              lang={locale === 'ar' ? 'en' : 'ar'}
+              aria-label={ui.langSwitch.aria}
+              className="border-ink hover:bg-ink hover:text-paper ms-4 hidden h-fit self-center rounded-full border px-3 py-1 text-sm font-semibold transition-colors md:block lg:text-base"
+            >
+              {ui.langSwitch.label}
+            </a>
           </div>
         </nav>
       </header>

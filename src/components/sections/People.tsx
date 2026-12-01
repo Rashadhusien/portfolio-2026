@@ -4,10 +4,12 @@ import Image from 'next/image';
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { site, testimonials } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 
 export function People() {
   const ref = useRef<HTMLElement>(null);
+  const { site, testimonials, ui } = useDict();
+  const t = ui.testimonials;
 
   useGSAP(
     () => {
@@ -41,13 +43,13 @@ export function People() {
     >
       <div className="border-line grid w-full grid-cols-12 gap-y-6 border-b pb-10">
         <h2 className="heading-1 max-sm:heading-2 col-span-full leading-[0.95] font-semibold lg:col-span-8">
-          Don&apos;t take my <br />
-          word for it /
+          {t.title[0]} <br />
+          {t.title[1]}
         </h2>
         <div className="col-span-full flex flex-col justify-end gap-3 lg:col-span-4">
-          <p className="heading-6 text-ink-muted uppercase">( Testimonials )</p>
+          <p className="heading-6 text-ink-muted uppercase">( {t.label} )</p>
           <p className="text-ink-muted text-base leading-relaxed">
-            What people I&apos;ve worked with say about working together.
+            {t.intro}
           </p>
         </div>
       </div>
@@ -62,7 +64,7 @@ export function People() {
           >
             <span
               aria-hidden="true"
-              className="quote-mark font-display text-red absolute -top-6 left-8 text-8xl leading-none select-none"
+              className="quote-mark font-display text-red absolute -top-6 start-8 text-8xl leading-none select-none"
             >
               &ldquo;
             </span>
@@ -109,7 +111,7 @@ export function People() {
         {/* Invitation card */}
         <li className="quote-card bg-mustard text-ink flex flex-col justify-between gap-8 rounded-[var(--radius-card)] p-8 md:p-10 lg:col-span-3 lg:flex-row lg:items-center">
           <p className="heading-3 font-display max-w-[24ch] leading-tight font-semibold">
-            Worked with me, or want to be the next story here?
+            {t.invite}
           </p>
           <a
             href={site.whatsapp}
@@ -117,7 +119,7 @@ export function People() {
             rel="noopener noreferrer"
             className="bg-ink text-paper hover:bg-red shrink-0 self-start rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors lg:self-center"
           >
-            Let&apos;s talk ↗
+            {t.inviteCta} ↗
           </a>
         </li>
       </ul>

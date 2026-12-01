@@ -3,9 +3,11 @@
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { useRef } from 'react';
+import { useDict } from '@/lib/i18n-client';
 
 export function Cursor() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { ui } = useDict();
 
   useGSAP(
     () => {
@@ -57,7 +59,7 @@ export function Cursor() {
         <div className="flex-center size-7 rounded-[var(--radius-cell)] bg-paper text-ink">
           ⮡
         </div>
-        <p className="pl-3.5 pt-0.5">view</p>
+        <p className="ps-3.5 pt-0.5">{ui.cursor}</p>
       </div>
     </div>
   );

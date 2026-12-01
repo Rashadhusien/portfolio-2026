@@ -5,7 +5,7 @@
 @theme {
   /* ---- Rashad Hussein brand tokens (rashad-brand-system/tokens.css) ---- */
   /* Type */
-  --font-display: var(--font-fraunces), var(--font-amiri), Georgia, serif;
+  --font-display: var(--font-fraunces), var(--font-reem), Georgia, serif;
   --font-sans: var(--font-plex), 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-hand: var(--font-caveat), 'Aref Ruqaa', cursive;
@@ -320,4 +320,31 @@ body.stop-scrolling {
 .footer-grid {
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
   mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+}
+
+/* ---------------------------------------------------------------------------
+   Arabic (RTL): Reem Kufi for display, no negative letter-spacing (it breaks
+   letter joins) and more line-height for Arabic glyphs.
+--------------------------------------------------------------------------- */
+html[lang='ar'] {
+  --font-display: var(--font-reem), var(--font-fraunces), serif;
+  --font-hand: var(--font-ruqaa), var(--font-caveat), cursive;
+}
+html[lang='ar'] :is(h1, h2, h3, h4, p, span, em, a, li, dd, dt, blockquote) {
+  letter-spacing: 0 !important;
+}
+html[lang='ar'] :is(.heading-1, .heading-1-alt, .heading-2, .heading-3, #hero-name) {
+  line-height: 1.25 !important;
+}
+html[lang='ar'] .heading-4,
+html[lang='ar'] .heading-5,
+html[lang='ar'] .heading-6 {
+  line-height: 1.7;
+}
+
+/* Arabic: Reem Kufi is for headings only; longer text set in display (quotes,
+   card text, links) reads better in IBM Plex Sans Arabic. */
+html[lang='ar'] .font-display:not(h1, h2, h3, #hero-name, .letters) {
+  font-family: var(--font-sans);
+  font-weight: 600;
 }

@@ -4,45 +4,48 @@ import { useEffect, useState } from 'react';
 import { MagneticEffect } from '@/components/MagneticEffect';
 import { LifeGrid } from '@/components/design/LifeGrid';
 import { Link } from '@/components/common/Link';
-import { navbarLinks, site, socialLinks, works } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 import { gotoSection } from '@/lib/functions';
 
-const footerSections = [
-  { title: 'Menu', links: navbarLinks },
-  { title: 'Socials', links: socialLinks },
-  { title: 'Projects', links: works.map((w) => ({ label: w.name, url: w.url })) },
-];
 
 // Brand red (orange) and teal (green) cells, with a little mustard.
 const FOOTER_PALETTE = ['#DB3A2B', '#2A8275', '#DB3A2B', '#2A8275', '#E8B14A'];
 
-const formatTime = (timeZone?: string) =>
-  new Intl.DateTimeFormat('en-US', {
+const formatTime = (locale: string, timeZone?: string) =>
+  new Intl.DateTimeFormat(locale, {
+    numberingSystem: 'latn',
     timeZone,
     hour: 'numeric',
     minute: '2-digit',
     second: '2-digit',
   }).format(new Date());
 
-function useClock(timeZone?: string) {
+function useClock(locale: string, timeZone?: string) {
   const [time, setTime] = useState('');
 
   useEffect(() => {
-    const tick = () => setTime(formatTime(timeZone));
+    const tick = () => setTime(formatTime(locale, timeZone));
     const first = setTimeout(tick, 0);
     const interval = setInterval(tick, 1000);
     return () => {
       clearTimeout(first);
       clearInterval(interval);
     };
-  }, [timeZone]);
+  }, [locale, timeZone]);
 
   return time;
 }
 
 export function Footer() {
-  const myLocalTime = useClock(site.timeZone);
-  const userLocalTime = useClock();
+  const { navbarLinks, site, socialLinks, works, ui, href } = useDict();
+  const t = ui.footer;
+  const footerSections = [
+    { title: t.menu, links: navbarLinks.map((l) => ({ ...l, url: href(l.url) })) },
+    { title: t.socials, links: socialLinks },
+    { title: t.projects, links: works.map((w) => ({ label: w.name, url: w.url })) },
+  ];
+  const myLocalTime = useClock(ui.dateLocale, site.timeZone);
+  const userLocalTime = useClock(ui.dateLocale);
 
   return (
     <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
@@ -59,7 +62,7 @@ export function Footer() {
           <nav
             key={section.title}
             aria-label={section.title}
-            className={`flex flex-col md:col-span-3 ${section.title === 'Menu' ? 'md:col-span-6' : ''}`}
+            className={`flex flex-col md:col-span-3 ${section.title === t.menu ? 'md:col-span-6' : ''}`}
           >
             <p className="heading-5 border-tone-400 w-full border-b pb-2 font-bold">
               {section.title}
@@ -83,16 +86,16 @@ export function Footer() {
         <div className="col-span-7 place-content-center md:col-span-6">
           <p className="heading-4 sm:heading-2 leading-none font-bold">
             © {new Date().getFullYear()} {site.name} <br />
-            All rights reserved.
+            {t.rights}
           </p>
         </div>
 
         <div className="col-span-5 place-content-center max-sm:place-content-end md:col-span-3">
-          <p className="heading-6 font-bold uppercase">{site.shortName}&apos;s local time</p>
+          <p className="heading-6 font-bold uppercase">{t.myTime}</p>
           <p className="heading-6" suppressHydrationWarning>
             {myLocalTime}
           </p>
-          <p className="heading-6 font-bold uppercase">Your local time</p>
+          <p className="heading-6 font-bold uppercase">{t.yourTime}</p>
           <p className="heading-6" suppressHydrationWarning>
             {userLocalTime}
           </p>
@@ -104,7 +107,7 @@ export function Footer() {
               type="button"
               onClick={() => gotoSection('#app')}
               id="scroll-to-top"
-              aria-label="Scroll back to top"
+              aria-label={t.toTop}
               className="flex-center bg-ink text-paper size-20 cursor-pointer flex-col rounded-full"
             >
               <svg

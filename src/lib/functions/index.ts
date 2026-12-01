@@ -1,7 +1,10 @@
 import { getLenis } from '@/lib/lenis-store';
 
+const ARABIC = /[؀-ۿ]/;
+
 export function splitTextIntoChars(text: string): string[][] {
-  return text.split(' ').map((word) => word.split(''));
+  // Arabic letters connect to each other, so Arabic words stay whole (animated per word).
+  return text.split(' ').map((word) => (ARABIC.test(word) ? [word] : word.split('')));
 }
 
 export function getCharClassName(isFancyFont: boolean): string {
@@ -23,12 +26,13 @@ export const gotoSection = (url: string) => {
   // On pages other than the home page the section doesn't exist: go home first
   // (a full load so the home intro and scroll animations initialise cleanly).
   /* eslint-disable @next/next/no-location-assign-relative-destination */
+  const home = window.location.pathname.startsWith('/ar') ? '/ar' : '/';
   if (url.startsWith('#') && url !== '#app' && !document.querySelector(url)) {
-    window.location.href = `/${url}`;
+    window.location.href = `${home === '/' ? '' : home}/${url}`;
     return;
   }
-  if (url === '#app' && window.location.pathname !== '/' && !document.querySelector('#hero')) {
-    window.location.href = '/';
+  if (url === '#app' && !document.querySelector('#hero')) {
+    window.location.href = home;
     return;
   }
   /* eslint-enable @next/next/no-location-assign-relative-destination */
