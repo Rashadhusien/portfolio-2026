@@ -73,3 +73,22 @@
 - **الهيرو:** بالإنجليزي، والعربي في Phase 8.
 - **الـ CV:** في `public/cv.pdf` وهيبقى public. فيه رقم تليفونك (هو أصلًا ظاهر في لينك الواتساب) والمنطقة اللي ساكن فيها.
 - **الـ handles:** سيبت `rashadhussein.dev` زي ما هي، وضفت YouTube `@code-with-rashad`. الهاندل `@code_with_rashad` مستني إنك تتأكد إنه فاضي.
+
+---
+
+## الحالة (1 ديسمبر 2026)
+
+| Phase | الحالة | الفرع |
+|---|---|---|
+| 4 · أساس البراند | ✅ اتعمل واتعمله merge في `develop` | `phase-4/brand-foundation` |
+| 5 · التوقيع البصري | ✅ | `phase-5/brand-motifs` |
+| 6 · محتوى من الـ CV | ✅ | `phase-6/real-content` |
+| 7 · صفحة Content | ✅ | `phase-7/content-hub` |
+| 8 · نسخة عربي | ⏸️ مستنية قرارك (الكلام العربي محتاج يتكتب بصوتك) | — |
+| 9 · مراجعة وتسليم + merge لـ main | ⏸️ بعد 8 | — |
+
+**اتغير عن الخطة:**
+- خلفيات المشاريع (صور الكنبة والأباجورة) اتشالت، والفيديو بقى جوه ScreenCard بالبراند، والخلفية بتبقى حمرا وقت الـ hover.
+- عنوان About بقى "Builds things, learns in public /" لأن "Web-animator" كان بيتقسم في نص الكلمة.
+- `course.playlistUrl` فاضي، فالصفحة بتكتب "first episodes coming soon". أول ما تنزل البلاي ليست حط اللينك في `data.ts`.
+- `window.gsap` بيتعرض في وضع التطوير بس، عشان نقدر نجرّب الأنيميشن. مش موجود في الـ production build.
