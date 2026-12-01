@@ -80,7 +80,8 @@ export function LifeGrid({
     };
 
     const setup = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Phones: a lower pixel density is plenty for 10px cells and much cheaper to paint.
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
       cols = fixedCols ?? Math.max(1, Math.floor(canvas.clientWidth / PITCH));
       rows = fixedRows ?? Math.max(1, Math.floor(canvas.clientHeight / PITCH));
       canvas.width = cols * PITCH * dpr;
