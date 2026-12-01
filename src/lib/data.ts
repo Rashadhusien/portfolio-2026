@@ -202,11 +202,25 @@ export type Work = {
   challenge?: string;
   solution?: string;
   highlights?: string[];
+  /** What you took away from the project (fill in from the questionnaire). */
+  learned?: string[];
+  /** Real screenshots of the live site (public/images/work/<slug>/). */
+  gallery?: { src: string; kind: 'desktop' | 'mobile' }[];
+  /** Public source code, when the repo is public. */
+  repo?: string;
+  /** Measured with Lighthouse (desktop) on the live site. */
+  lighthouse?: { accessibility: number; bestPractices: number; seo: number; measured: string };
 };
+
+const shots = (slug: string, kinds: ('desktop' | 'mobile')[]) =>
+  kinds.map((kind, i) => ({ src: `/images/work/${slug}/${i + 1}-${kind}.webp`, kind }));
 
 export const works: Work[] = [
   {
     slug: 'tedx-event-management',
+    gallery: shots('tedx-event-management', ['desktop', 'desktop', 'mobile']),
+    repo: 'https://github.com/Rashadhusien/TedxNewCairoStemYouth',
+    lighthouse: { accessibility: 96, bestPractices: 100, seo: 100, measured: '2026-12' },
     name: 'TEDx New Cairo STEM Youth',
     category: 'Event website & management system',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'Cloudinary'],
@@ -225,6 +239,7 @@ export const works: Work[] = [
   },
   {
     slug: 'plumbing-services',
+    gallery: shots('plumbing-services', ['desktop', 'mobile']),
     name: 'Plumbing Services',
     category: 'Business Website',
     tags: ['WordPress', 'WooCommerce', 'Elementor'],
@@ -237,6 +252,8 @@ export const works: Work[] = [
   },
   {
     slug: 'books-with-arwa',
+    gallery: shots('books-with-arwa', ['desktop', 'desktop', 'mobile']),
+    lighthouse: { accessibility: 97, bestPractices: 100, seo: 92, measured: '2026-12' },
     name: 'Books with Arwa',
     category: 'Personal brand website',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'GSAP'],
@@ -254,6 +271,9 @@ export const works: Work[] = [
   },
   {
     slug: 'cody-lms',
+    gallery: shots('cody-lms', ['desktop', 'desktop', 'mobile']),
+    repo: 'https://github.com/Rashadhusien/learning-management-system',
+    lighthouse: { accessibility: 96, bestPractices: 96, seo: 100, measured: '2026-12' },
     name: 'Cody',
     category: 'Full Stack & Animation & LMS',
     tags: ['Next.js', 'Animation', 'SQL', 'shadcn/ui'],
@@ -266,6 +286,9 @@ export const works: Work[] = [
   },
   {
     slug: 'storeit',
+    gallery: shots('storeit', ['desktop', 'mobile']),
+    repo: 'https://github.com/Rashadhusien/storage_managment',
+    lighthouse: { accessibility: 96, bestPractices: 100, seo: 92, measured: '2026-12' },
     name: 'Storeit',
     category: 'Full Stack & Storage',
     tags: ['Next.js', 'Tailwind', 'AI'],
@@ -479,7 +502,21 @@ export const ui = {
     challenge: 'Challenge',
     solution: 'Solution',
     highlights: 'Highlights',
+    learned: 'What I learned',
     next: 'Next project',
+    screens: 'Screens',
+    shotDesktop: 'on desktop',
+    shotMobile: 'on a phone',
+    viewCode: 'View the code',
+    lighthouse: 'Measured on the live site',
+    lighthouseNote: 'Lighthouse, desktop',
+    accessibility: 'Accessibility',
+    bestPractices: 'Best practices',
+    seo: 'SEO',
+    close: 'Close',
+    prev: 'Previous',
+    nextShot: 'Next',
+    open: 'Open full size',
   },
   content: {
     label: 'Content',
