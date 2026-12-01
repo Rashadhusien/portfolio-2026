@@ -327,6 +327,8 @@ body.stop-scrolling {
    letter joins) and more line-height for Arabic glyphs.
 --------------------------------------------------------------------------- */
 html[lang='ar'] {
+  /* Arabic has no monospace tradition: labels use Plex Sans Arabic */
+  --font-mono: var(--font-plex), monospace;
   --font-display: var(--font-reem), var(--font-fraunces), serif;
   --font-hand: var(--font-ruqaa), var(--font-caveat), cursive;
 }

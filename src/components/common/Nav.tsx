@@ -104,7 +104,7 @@ export function Nav({ onScrollLock }: NavProps) {
       >
         <RHMark
           variant="paper"
-          className="pointer-events-none absolute right-8 bottom-8 size-40 opacity-10 md:size-56"
+          className="pointer-events-none absolute end-8 bottom-8 size-40 opacity-10 md:size-56"
         />
         <div className="flex h-full flex-col items-center justify-between">
           <div className="relative z-19 w-full">
