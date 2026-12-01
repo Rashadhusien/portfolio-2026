@@ -164,11 +164,8 @@ export function Nav({ onScrollLock }: NavProps) {
               aria-label={`${site.name} — home`}
               className="group -m-10 block h-fit cursor-pointer p-10"
             >
-              <span id="name" className="flex items-center gap-3">
-                <RHMark className="size-8 md:size-10" />
-                <span className="font-display text-xl leading-none font-semibold tracking-tight md:text-2xl">
-                  {site.name}
-                </span>
+              <span id="name" className="flex items-center">
+                <RHMark className="size-9 md:size-11" />
               </span>
             </NextLink>
           </MagneticEffect>

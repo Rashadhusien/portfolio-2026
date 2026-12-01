@@ -8,6 +8,28 @@ const patterns: Record<Service['shape'], { size: number; seed: [number, number][
   blinker: { size: 5, seed: [[1, 2], [2, 2], [3, 2]] },
 };
 
+// Brand StepCards: red, teal, mustard (rashad-brand-system/components/StepCards)
+export const stepThemes = [
+  {
+    card: 'bg-red text-on-red',
+    rule: 'border-white/30',
+    muted: 'text-white/75',
+    grid: { live: '#FFFFFF', dead: 'rgba(255,255,255,0.18)', red: '#1B1A18' },
+  },
+  {
+    card: 'bg-teal text-white',
+    rule: 'border-white/30',
+    muted: 'text-white/75',
+    grid: { live: '#FFFFFF', dead: 'rgba(255,255,255,0.18)', red: '#E8B14A' },
+  },
+  {
+    card: 'bg-mustard text-ink',
+    rule: 'border-ink/20',
+    muted: 'text-ink/70',
+    grid: { live: '#1B1A18', dead: 'rgba(27,26,24,0.12)', red: '#DB3A2B' },
+  },
+] as const;
+
 type ServicesCardProps = {
   number: number;
   title: string;
@@ -18,43 +40,40 @@ type ServicesCardProps = {
 };
 
 export function ServicesCard({ number, title, body, headings, shape, className }: ServicesCardProps) {
+  const theme = stepThemes[(number - 1) % stepThemes.length];
   return (
-    <article className={className}>
-      <div className="heading-2 max-sm:heading-3 flex grid-cols-12 items-center justify-start gap-5 py-6 text-left font-semibold sm:py-5 md:grid md:justify-between">
-        <span className="col-span-2 self-center text-nowrap" aria-hidden="true">
-          ( {String(number).padStart(2, '0')} )
+    <article
+      className={`service-card group flex flex-col justify-between gap-10 rounded-[var(--radius-card)] p-7 transition-[translate,rotate] duration-500 hover:-translate-y-2 hover:-rotate-1 md:p-8 ${theme.card} ${className ?? ''}`}
+    >
+      <div className="flex items-start justify-between gap-6">
+        <span className="font-display text-6xl leading-none font-semibold md:text-7xl" aria-hidden="true">
+          {String(number).padStart(2, '0')}
         </span>
-        <h3 className="col-span-6 col-start-5 text-nowrap">{title}</h3>
         <LifeGrid
-          theme="ink"
           cols={patterns[shape].size}
           rows={patterns[shape].size}
           seed={patterns[shape].seed}
+          colors={theme.grid}
           fps={4}
           showDead
-          className="hidden size-20 lg:block xl:size-24"
+          className="size-16 md:size-20"
         />
       </div>
 
-      <div className="relative flex min-h-[35vh] flex-col place-items-start md:grid md:min-h-[40vh] md:grid-cols-12">
-        <div className="heading-4 col-span-7 col-start-5 flex w-full flex-col gap-y-5">
-          <p className="text-tone-300/80 text-base font-medium text-balance sm:max-w-[40ch]">
-            {body}
-          </p>
-          <ul>
-            {headings.map((heading, index) => (
-              <li
-                key={heading}
-                className={`flex gap-x-3 py-1 font-bold ${index === 1 ? 'border-tone-500/50 border-y py-1.5!' : ''}`}
-              >
-                <span className="text-tone-500/70 self-center font-mono text-base font-medium">
-                  {(index + 1).toString().padStart(2, '0')}
-                </span>
-                {heading}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div>
+        <h3 className="heading-3 leading-tight font-semibold">{title}</h3>
+        <p className={`mt-3 text-base leading-relaxed ${theme.muted}`}>{body}</p>
+        <ul className="mt-6">
+          {headings.map((heading, index) => (
+            <li
+              key={heading}
+              className={`flex items-center gap-3 border-t py-2.5 font-semibold last:border-b ${theme.rule}`}
+            >
+              <span className={`font-mono text-xs ${theme.muted}`}>{String(index + 1).padStart(2, '0')}</span>
+              {heading}
+            </li>
+          ))}
+        </ul>
       </div>
     </article>
   );

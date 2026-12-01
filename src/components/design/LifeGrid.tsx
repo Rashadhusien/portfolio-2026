@@ -28,6 +28,10 @@ type LifeGridProps = {
   showDead?: boolean;
   /** Opacity of live cells (use < 1 for backgrounds). */
   liveOpacity?: number;
+  /** Override cell colours (e.g. on a coloured card). */
+  colors?: { live: string; dead: string; red: string };
+  /** Paint each living cell with one of these colours (stable per cell) instead of `live`. */
+  palette?: string[];
   className?: string;
 };
 
@@ -43,6 +47,8 @@ export function LifeGrid({
   fps = 7,
   showDead = false,
   liveOpacity = 1,
+  colors: colorOverride,
+  palette,
   className,
 }: LifeGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,7 +59,7 @@ export function LifeGrid({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const colors = PALETTE[theme];
+    const colors = colorOverride ?? PALETTE[theme];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cols = 0;
     let rows = 0;
@@ -124,7 +130,12 @@ export function LifeGrid({
         const y = Math.floor(i / cols) * PITCH + 1;
         if (grid[i]) {
           ctx.globalAlpha = liveOpacity;
-          ctx.fillStyle = i === redIndex ? colors.red : colors.live;
+          ctx.fillStyle =
+            i === redIndex
+              ? colors.red
+              : palette
+                ? palette[(i * 2654435761) % 4294967296 % palette.length]
+                : colors.live;
         } else if (showDead) {
           ctx.globalAlpha = 1;
           ctx.fillStyle = colors.dead;
@@ -168,7 +179,7 @@ export function LifeGrid({
       io.disconnect();
       window.removeEventListener('resize', onResize);
     };
-  }, [theme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity]);
+  }, [theme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className={className} />;
 }

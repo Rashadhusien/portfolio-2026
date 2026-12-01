@@ -13,15 +13,17 @@ const COPIES = 3;
 // A single red Life-grid cell as the separator (the brand's "cursor" cell).
 const starSvg = (
   <span
-    className="bg-red ms-10 me-10 inline-block aspect-square rounded-[var(--radius-cell)]"
+    className="bg-paper ms-10 me-10 inline-block aspect-square rounded-[var(--radius-cell)]"
     style={{ width: 'calc(var(--heading-display) * 0.45)' }}
   />
 );
 
-function MarqueeItem({ starClass }: { starClass: string }) {
+const WORDS = ['Front-End Developer', 'Code × Biology'];
+
+function MarqueeItem({ starClass, index }: { starClass: string; index: number }) {
   return (
-    <div className="sm:heading-1 flex w-full items-center text-3xl font-bold text-nowrap whitespace-nowrap max-sm:mx-6">
-      Full Stack Developer
+    <div className="sm:heading-1 font-display flex w-full items-center text-3xl font-semibold text-nowrap whitespace-nowrap max-sm:mx-6">
+      {WORDS[index % WORDS.length]}
       <div className={starClass}>{starSvg}</div>
     </div>
   );
@@ -38,8 +40,9 @@ export function Marquee() {
       const first = container?.firstElementChild as HTMLElement | null;
       if (!container || !first) return;
 
-      const itemWidth = first.clientWidth;
-      const totalWidth = itemWidth * BASE_ITEMS * (COPIES - 1);
+      // Distance between the first item and the start of the last copy (one seamless period × copies).
+      const lastCopyStart = container.children[BASE_ITEMS * (COPIES - 1)] as HTMLElement;
+      const totalWidth = lastCopyStart.offsetLeft - first.offsetLeft;
       const startPosition = direction === 1 ? 0 : totalWidth;
 
       gsap.set(container, { x: -startPosition });
@@ -71,14 +74,14 @@ export function Marquee() {
     <section
       id="marquee-section"
       aria-hidden="true"
-      className="text-tone-200 relative mb-50 h-fit w-full overflow-clip leading-none will-change-auto"
+      className="bg-red text-on-red relative h-fit w-full overflow-clip py-6 leading-none will-change-auto md:py-8"
     >
       <div
         id="marquee-1"
         className="flex h-fit translate-y-0 whitespace-nowrap will-change-transform"
       >
         {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
-          <MarqueeItem key={i} starClass="w-fit scale-50 sm:scale-75" />
+          <MarqueeItem key={i} index={i} starClass="w-fit scale-50 sm:scale-75" />
         ))}
       </div>
       <div
@@ -86,7 +89,7 @@ export function Marquee() {
         className="absolute bottom-0 z-50 flex h-fit translate-y-full whitespace-nowrap will-change-transform"
       >
         {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
-          <MarqueeItem key={i} starClass="mx-2 inline-block scale-50 sm:scale-75" />
+          <MarqueeItem key={i} index={i + 1} starClass="mx-2 inline-block scale-50 sm:scale-75" />
         ))}
       </div>
     </section>

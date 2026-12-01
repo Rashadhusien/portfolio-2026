@@ -14,7 +14,7 @@ export function MyName({ className }: { className?: string }) {
       <p
         id="hero-name"
         aria-hidden="true"
-        className={`font-display text-ink flex overflow-clip text-[clamp(4rem,17.5vw,22rem)] leading-[0.82] font-semibold tracking-[-0.04em] ${className ?? ''}`}
+        className={`font-display text-ink flex overflow-clip pr-[0.08em] text-[clamp(4rem,17.5vw,22rem)] leading-[0.82] font-semibold tracking-[-0.04em] ${className ?? ''}`}
       >
         {letters.map((l, i) => (
           <span key={i} className="hero-letter inline-block translate-y-full will-change-transform">

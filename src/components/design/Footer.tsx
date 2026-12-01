@@ -13,6 +13,9 @@ const footerSections = [
   { title: 'Projects', links: works.map((w) => ({ label: w.name, url: w.url })) },
 ];
 
+// Brand red (orange) and teal (green) cells, with a little mustard.
+const FOOTER_PALETTE = ['#DB3A2B', '#2A8275', '#DB3A2B', '#2A8275', '#E8B14A'];
+
 const formatTime = (timeZone?: string) =>
   new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -45,7 +48,8 @@ export function Footer() {
     <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
       {/* Life grid living in the footer: strongest at the bottom, fading upwards */}
       <LifeGrid
-        liveOpacity={0.45}
+        palette={FOOTER_PALETTE}
+        liveOpacity={0.6}
         density={0.24}
         fps={6}
         className="footer-grid pointer-events-none absolute inset-0 -z-10 size-full"
