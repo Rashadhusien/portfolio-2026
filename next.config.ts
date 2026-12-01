@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  experimental: {
+    globalNotFound: true,
+  },
   turbopack: {
     root: path.join(__dirname),
   },

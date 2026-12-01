@@ -32,7 +32,7 @@ export function SplitText({
     <p id={id} className={className} aria-hidden={ariaHidden || undefined}>
       {!ariaHidden && <span className="sr-only">{text}</span>}
       {words.map((word, wordIndex) => (
-        <span key={wordIndex} className={wordClass} aria-hidden="true">
+        <span key={wordIndex} className={wordClass} aria-hidden="true" dir="auto">
           {word.map((char, charIndex) => (
             <span key={charIndex} className={charClass}>
               {char}

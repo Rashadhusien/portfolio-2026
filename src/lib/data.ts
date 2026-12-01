@@ -8,8 +8,29 @@ export type navLinkType = {
   url: string;
 };
 
+export type Locale = 'en' | 'ar';
+
 // Personal / brand
-export const site = {
+export type Site = {
+  name: string;
+  nameAr: string;
+  shortName: string;
+  role: string;
+  roleAr: string;
+  tagline: string;
+  url: string;
+  email: string;
+  whatsapp: string;
+  country: string;
+  city: string;
+  timeZone: string;
+  description: string;
+  availableFrom: string;
+  cvUrl: string;
+  youtube: string;
+};
+
+export const site: Site = {
   name: 'Rashad Hussein',
   nameAr: 'رشاد حسين',
   shortName: 'Rashad',
@@ -29,7 +50,7 @@ export const site = {
   // PDF in public/ — leave '' to hide the "Download CV" buttons.
   cvUrl: '/cv.pdf',
   youtube: 'https://www.youtube.com/@code-with-rashad',
-} as const;
+};
 
 // Nav — header links (kept short) and the full menu
 export const navLinks: navLinkType[] = [
@@ -287,7 +308,8 @@ export const testimonials: Testimonial[] = [
 export type Pillar = {
   key: 'build' | 'bio' | 'shorts';
   title: string;
-  titleAr: string;
+  /** Secondary line in the other language */
+  subtitle: string;
   body: string;
   color: 'red' | 'teal' | 'mustard';
 };
@@ -296,27 +318,35 @@ export const pillars: Pillar[] = [
   {
     key: 'build',
     title: 'Build in public',
-    titleAr: 'ببني قدامكم',
+    subtitle: 'ببني قدامكم',
     body: 'Real projects — freelance, products and work — and how they were built, step by step. Bugs included.',
     color: 'red',
   },
   {
     key: 'bio',
     title: 'Code × Biology',
-    titleAr: 'كود × بيولوجي',
+    subtitle: 'كود × بيولوجي',
     body: 'Perl and Python for biology and bioinformatics, from someone studying it right now.',
     color: 'teal',
   },
   {
     key: 'shorts',
     title: 'Cody in a minute',
-    titleAr: 'كودي في دقيقة',
+    subtitle: 'كودي في دقيقة',
     body: '1–2 minute shorts on design patterns, system design and AI.',
     color: 'mustard',
   },
 ];
 
-export const course = {
+export type Course = {
+  title: string;
+  titleEn: string;
+  summary: string;
+  playlistUrl: string;
+  sections: { name: string; en: string; videos: number }[];
+};
+
+export const course: Course = {
   title: 'Perl و BioPerl من الصفر',
   titleEn: 'Perl & BioPerl from zero',
   summary:
@@ -333,3 +363,141 @@ export const course = {
     { name: 'تطبيق', en: 'Practice programs', videos: 2 },
   ],
 };
+
+// ---------------------------------------------------------------------------
+// Interface text (everything that isn't content above)
+// ---------------------------------------------------------------------------
+export const ui = {
+  meta: {
+    title: `${site.name} — ${site.role}`,
+    description: site.description,
+    contentTitle: `Content — Code with Rashad | ${site.name}`,
+    contentDescription:
+      'Videos, shorts and courses by Rashad Hussein: building real projects in public, and code × biology in Arabic.',
+    caseStudy: 'Case study',
+    notFoundTitle: `Page not found | ${site.name}`,
+  },
+  langSwitch: { label: 'عربي', aria: 'اقرأ الموقع بالعربي' },
+  nav: {
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
+    menu: 'Site menu',
+    home: `${site.name} — home`,
+    tagline: ['available for freelance', 'work and collaboration'],
+    email: 'Email address',
+  },
+  loading: 'code × biology',
+  cursor: 'view',
+  hero: {
+    intro:
+      'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.',
+    cta: 'Get in touch',
+    handNote: "that's me",
+    nowTitle: 'Currently',
+    nowAria: "What I'm doing now",
+    available: 'Available for freelance work',
+    photoAlt: 'Portrait of Rashad Hussein',
+  },
+  services: {
+    title: 'What I do /',
+    srTitle: 'What I do — Services',
+    label: 'Services',
+    intro:
+      "Good interfaces don't happen by chance — they're built with intention. Here's how I can help.",
+  },
+  marquee: ['Front-End Developer', 'Code × Biology'],
+  works: {
+    title: 'Selected Works /',
+    srTitle: 'Selected Works',
+    label: 'Projects',
+    intro: 'Real projects for real clients — each one has a short case study.',
+    readCase: 'Read the case study',
+    caseAria: 'read the case study',
+    preview: 'preview',
+  },
+  about: {
+    title: 'Builds things, learns in public /',
+    srTitle: 'About Rashad Hussein',
+    lead: ['I’m Rashad, a front-end developer from Cairo. I take projects from idea to launch, and I care about how a product ', 'feels', ', not only how it works.'],
+    stats: ['Writing code since', 'Teams I worked with', 'Projects shipped'],
+    label: 'About me',
+    bio: [
+      'Right now I’m a part-time front-end developer at 3D Diagnostix. Before that I led IT for TEDx New Cairo STEM Youth, and I’ve shipped event platforms, personal brand sites and learning tools.',
+      'I’m also studying science and learning bioinformatics, and I teach what I learn in Arabic on',
+    ],
+    channel: 'Code with Rashad',
+    stack: 'Stack',
+    cv: 'Download CV',
+    place: 'Cairo, EG',
+  },
+  experience: {
+    title: 'Where I’ve worked /',
+    label: 'Experience',
+    now: 'Now',
+    learningTitle: 'Learning',
+    learningText:
+      'Self-taught since 2023, now studying science at university, and learning code × biology in public.',
+  },
+  testimonials: {
+    title: ['Don’t take my', 'word for it /'],
+    label: 'Testimonials',
+    intro: 'What people I’ve worked with say about working together.',
+    invite: 'Worked with me, or want to be the next story here?',
+    inviteCta: 'Let’s talk',
+  },
+  contact: {
+    line: 'Your design is a masterpiece waiting to become alive.',
+    title: 'Let’s make it happen',
+    cta: 'Get in touch',
+    global: 'Working Globally',
+    available: 'Available',
+    inquiries: 'For further inquiries',
+  },
+  footer: {
+    menu: 'Menu',
+    socials: 'Socials',
+    projects: 'Projects',
+    rights: 'All rights reserved.',
+    myTime: `${site.shortName}’s local time`,
+    yourTime: 'Your local time',
+    toTop: 'Scroll back to top',
+  },
+  work: {
+    back: 'All projects',
+    caseStudy: 'Case study',
+    visit: 'Visit live site',
+    preview: 'Project preview',
+    year: 'Year',
+    type: 'Type',
+    role: 'Role',
+    stack: 'Stack',
+    overview: 'Overview',
+    challenge: 'Challenge',
+    solution: 'Solution',
+    highlights: 'Highlights',
+    next: 'Next project',
+  },
+  content: {
+    label: 'Content',
+    title: 'Learn what’s done at work, not just in courses.',
+    intro:
+      'I share the projects I build and what I’m learning in bioinformatics, in simple Egyptian Arabic. Technical terms stay in English.',
+    channelCta: 'YouTube channel',
+    posts: 'What I post',
+    courseLabel: 'Course · Code × Biology',
+    videos: 'videos',
+    sections: 'sections',
+    playlist: 'watch the playlist',
+    soon: 'first episodes coming soon',
+    follow: 'Follow along',
+  },
+  notFound: {
+    label: 'Error 404',
+    text: (name: string) => `This page doesn’t exist — maybe it’s still in ${name}’s backlog.`,
+    back: 'Back home',
+  },
+  arrow: '→',
+  dateLocale: 'en-US',
+};
+
+export type UI = typeof ui;

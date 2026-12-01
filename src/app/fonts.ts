@@ -1,4 +1,4 @@
-import { Amiri, Caveat, Fraunces, IBM_Plex_Sans_Arabic, JetBrains_Mono } from 'next/font/google';
+import { Aref_Ruqaa, Caveat, Fraunces, IBM_Plex_Sans_Arabic, JetBrains_Mono, Reem_Kufi } from 'next/font/google';
 
 // Brand type system (see D:\cody\rashad-brand-system\README.md §3)
 export const fraunces = Fraunces({
@@ -8,10 +8,10 @@ export const fraunces = Fraunces({
   display: 'swap',
 });
 
-export const amiri = Amiri({
-  subsets: ['arabic'],
-  weight: ['400', '700'],
-  variable: '--font-amiri',
+// Arabic display face: geometric Kufi, echoes the Life-grid / pixel-R logo.
+export const reemKufi = Reem_Kufi({
+  subsets: ['arabic', 'latin'],
+  variable: '--font-reem',
   display: 'swap',
 });
 
@@ -34,6 +34,14 @@ export const caveat = Caveat({
   display: 'swap',
 });
 
-export const fontVariables = [fraunces, amiri, plexArabic, jetbrains, caveat]
+// Arabic hand-written notes (brand "hand" style for Arabic)
+export const arefRuqaa = Aref_Ruqaa({
+  subsets: ['arabic'],
+  weight: ['700'],
+  variable: '--font-ruqaa',
+  display: 'swap',
+});
+
+export const fontVariables = [fraunces, reemKufi, plexArabic, jetbrains, caveat, arefRuqaa]
   .map((f) => f.variable)
   .join(' ');

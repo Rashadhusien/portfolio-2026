@@ -11,9 +11,11 @@ import { useWindowSize } from '@/hooks/useWindowSize';
 import gsap from 'gsap';
 import { LifeGrid } from './LifeGrid';
 import { RHMark } from './RHMark';
+import { useDict } from '@/lib/i18n-client';
 
 export function LoadingScreen() {
   const pathRef = useRef<SVGPathElement>(null);
+  const { site, ui } = useDict();
   const animatedRef = useRef(false);
   const { width, height } = useWindowSize();
 
@@ -76,12 +78,12 @@ export function LoadingScreen() {
           <RHMark variant="paper" blink cellClassName="loading-cell" className="mb-8 size-20 md:size-28" />
           <p className="overflow-clip">
             <span className="loading-text inline-block translate-y-full will-change-auto">
-              Rashad Hussein
+              {site.name}
             </span>
           </p>
           <p className="overflow-clip font-mono text-base md:text-lg">
             <span className="loading-text text-night-muted inline-block translate-y-full font-normal will-change-auto">
-              code × biology · {new Date().getFullYear()}
+              {ui.loading} · {new Date().getFullYear()}
             </span>
           </p>
           <p className="heading-6 overflow-clip font-normal">

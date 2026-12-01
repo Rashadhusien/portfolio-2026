@@ -1,8 +1,11 @@
-import { site } from '@/lib/data';
+'use client';
 
-const letters = site.shortName.toUpperCase().split('');
+import { useDict } from '@/lib/i18n-client';
 
 export function MyName({ className }: { className?: string }) {
+  const { site, locale } = useDict();
+  // Arabic letters join, so the Arabic name animates as one piece.
+  const letters = locale === 'ar' ? [site.shortName] : site.shortName.toUpperCase().split('');
   return (
     <>
       <h1 className="sr-only">

@@ -3,10 +3,12 @@
 import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { experience, learning } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
 
 export function Experience() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { experience, learning, ui } = useDict();
+  const t = ui.experience;
 
   useGSAP(
     () => {
@@ -56,19 +58,19 @@ export function Experience() {
     <section ref={sectionRef} id="experience" className="common-padding! relative py-[8%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
         <h2 className="heading-1 max-sm:heading-2 col-span-full leading-[0.95] font-semibold lg:col-span-8">
-          Where I&apos;ve worked /
+          {t.title}
         </h2>
         <div className="col-span-full flex items-end gap-10 lg:col-span-4 lg:justify-end">
-          <p className="heading-6 text-ink-muted text-nowrap uppercase">( Experience )</p>
+          <p className="heading-6 text-ink-muted text-nowrap uppercase">( {t.label} )</p>
         </div>
       </div>
 
-      <ol className="xp-list relative mt-10 space-y-6 md:pl-14">
+      <ol className="xp-list relative mt-10 space-y-6 md:ps-14">
         {/* timeline rail */}
-        <span aria-hidden="true" className="bg-line absolute top-2 bottom-2 left-[11px] hidden w-0.5 md:block" />
+        <span aria-hidden="true" className="bg-line absolute top-2 bottom-2 start-[11px] hidden w-0.5 md:block" />
         <span
           aria-hidden="true"
-          className="xp-line bg-ink absolute top-2 bottom-2 left-[11px] hidden w-0.5 origin-top md:block"
+          className="xp-line bg-ink absolute top-2 bottom-2 start-[11px] hidden w-0.5 origin-top md:block"
         />
 
         {experience.map((job) => (
@@ -76,7 +78,7 @@ export function Experience() {
             {/* timeline cell */}
             <span
               aria-hidden="true"
-              className={`absolute top-8 -left-14 hidden size-6 rounded-[var(--radius-cell)] border-2 md:block ${
+              className={`absolute top-8 -start-14 hidden size-6 rounded-[var(--radius-cell)] border-2 md:block ${
                 job.current ? 'bg-red border-red rh-cursor-blink' : 'bg-paper border-ink'
               }`}
             />
@@ -92,7 +94,7 @@ export function Experience() {
                 {job.current && (
                   <span className="bg-red text-on-red mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-xs uppercase">
                     <span className="rh-cursor-blink inline-block size-2 rounded-[var(--radius-cell)] bg-white" />
-                    Now · {job.type.split('·')[0].trim()}
+                    {t.now} · {job.type.split('·')[0].trim()}
                   </span>
                 )}
                 <p
@@ -135,10 +137,9 @@ export function Experience() {
 
       <div className="mt-20 grid grid-cols-12 gap-y-8 md:gap-x-10">
         <div className="col-span-full md:col-span-3">
-          <h3 className="heading-6 text-teal-ink uppercase">( Learning )</h3>
+          <h3 className="heading-6 text-teal-ink uppercase">( {t.learningTitle} )</h3>
           <p className="mt-3 text-base leading-relaxed">
-            Self-taught since 2023, now studying science at university, and learning code ×
-            biology in public.
+            {t.learningText}
           </p>
         </div>
         <ul className="learn-grid col-span-full grid gap-3 sm:grid-cols-2 md:col-span-9">
