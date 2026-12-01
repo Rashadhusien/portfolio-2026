@@ -54,7 +54,7 @@ export function LoadingScreen() {
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>
-        <LifeGrid theme="ink" liveOpacity={0.35} className="absolute inset-0 z-[1] size-full" />
+        <LifeGrid theme="ink" liveOpacity={0.35} fps={5} className="absolute inset-0 z-[1] size-full" />
         <div
           id="text"
           style={{ transform: 'translateZ(0px)' }}

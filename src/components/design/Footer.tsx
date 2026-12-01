@@ -36,6 +36,16 @@ function useClock(locale: string, timeZone?: string) {
   return time;
 }
 
+/** Only this tiny component re-renders every second, not the whole footer. */
+function Clock({ locale, timeZone }: { locale: string; timeZone?: string }) {
+  const time = useClock(locale, timeZone);
+  return (
+    <p className="heading-6" suppressHydrationWarning>
+      {time}
+    </p>
+  );
+}
+
 export function Footer() {
   const { navbarLinks, site, socialLinks, works, ui, href } = useDict();
   const t = ui.footer;
@@ -44,8 +54,6 @@ export function Footer() {
     { title: t.socials, links: socialLinks },
     { title: t.projects, links: works.map((w) => ({ label: w.name, url: w.url })) },
   ];
-  const myLocalTime = useClock(ui.dateLocale, site.timeZone);
-  const userLocalTime = useClock(ui.dateLocale);
 
   return (
     <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
@@ -92,13 +100,9 @@ export function Footer() {
 
         <div className="col-span-5 place-content-center max-sm:place-content-end md:col-span-3">
           <p className="heading-6 font-bold uppercase">{t.myTime}</p>
-          <p className="heading-6" suppressHydrationWarning>
-            {myLocalTime}
-          </p>
+          <Clock locale={ui.dateLocale} timeZone={site.timeZone} />
           <p className="heading-6 font-bold uppercase">{t.yourTime}</p>
-          <p className="heading-6" suppressHydrationWarning>
-            {userLocalTime}
-          </p>
+          <Clock locale={ui.dateLocale} />
         </div>
 
         <div className="hidden md:col-span-2 md:col-start-11 md:block lg:col-span-1 lg:col-start-12">
