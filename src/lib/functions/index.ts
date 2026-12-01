@@ -4,7 +4,9 @@ const ARABIC = /[؀-ۿ]/;
 
 export function splitTextIntoChars(text: string): string[][] {
   // Arabic letters connect to each other, so Arabic words stay whole (animated per word).
-  return text.split(' ').map((word) => (ARABIC.test(word) ? [word] : word.split('')));
+  // Keep a trailing " /" glued to the last word so the slash never wraps alone.
+  const glued = text.replace(/ \/\s*$/, ' /');
+  return glued.split(' ').map((word) => (ARABIC.test(word) ? [word] : word.split('')));
 }
 
 export function getCharClassName(isFancyFont: boolean): string {
