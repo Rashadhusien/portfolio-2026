@@ -1,37 +1,9 @@
 import gsap from 'gsap';
-import MotionPathHelper from 'gsap/MotionPathPlugin';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { getLenis } from '@/lib/lenis-store';
 
 gsap.registerPlugin(ScrollTrigger);
-gsap.registerPlugin(MotionPathHelper);
 
-const displayNone = (id: string) => {
-  gsap.set(id, { display: 'none' });
-  const lenis = getLenis();
-  if (lenis) lenis.start();
-};
-const samsungErrorModal = (show: boolean = false) => {
-  if (show) {
-    gsap.to('#samsung-error-modal', {
-      opacity: 1,
-      delay: 1.5,
-      duration: 1,
-      ease: 'power4.inOut',
-      onComplete: () => {
-        gsap.to('#samsung-error-modal', {
-          opacity: 0,
-          delay: 12,
-          duration: 1,
-          ease: 'power4.inOut',
-          onComplete: () => {
-            displayNone('#samsung-error-modal');
-          },
-        });
-      },
-    });
-  }
-};
 
 const animateSplitText = (
   id: string | string[],
@@ -120,70 +92,54 @@ const resetOpacity = (id: string, opacity: number = 0) => {
   });
 };
 
+type QuickSetters = {
+  divX: gsap.QuickToFunc;
+  divY: gsap.QuickToFunc;
+  textX: gsap.QuickToFunc;
+  textY: gsap.QuickToFunc;
+};
+
+const magnetoSetters = new WeakMap<HTMLElement, QuickSetters>();
+
+const getMagnetoSetters = (magneto: HTMLElement, magnetoText: HTMLElement) => {
+  let setters = magnetoSetters.get(magneto);
+  if (!setters) {
+    const opts = { duration: 1, ease: 'elastic.out(1, 0.3)' };
+    setters = {
+      divX: gsap.quickTo(magneto, 'x', opts),
+      divY: gsap.quickTo(magneto, 'y', opts),
+      textX: gsap.quickTo(magnetoText, 'x', opts),
+      textY: gsap.quickTo(magnetoText, 'y', opts),
+    };
+    magnetoSetters.set(magneto, setters);
+  }
+  return setters;
+};
+
 const activateMagneto = (
   event: MouseEvent,
   magneto: HTMLElement,
   magnetoText: HTMLElement,
-  magnetoStrengthVal: number,
-  magnetoTextStrengthVal: number,
+  magnetoStrength: number,
+  magnetoTextStrength: number,
 ) => {
-  const xDivTo = gsap.quickTo(magneto, 'x', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-  const xTextTo = gsap.quickTo(magnetoText, 'x', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-
-  const yTextTo = gsap.quickTo(magnetoText, 'y', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-  const yDivTo = gsap.quickTo(magneto, 'y', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-
-  const { clientX, clientY } = event;
+  const { divX, divY, textX, textY } = getMagnetoSetters(magneto, magnetoText);
   const { width, height, left, top } = magneto.getBoundingClientRect();
+  const newX = ((event.clientX - left) / width - 0.5) * magnetoStrength;
+  const newY = ((event.clientY - top) / height - 0.5) * magnetoTextStrength;
 
-  const magnetoStrength = magnetoStrengthVal;
-  const magnetoTextStrength = magnetoTextStrengthVal;
-  const newX = ((clientX - left) / width - 0.5) * magnetoStrength;
-  const newY = ((clientY - top) / height - 0.5) * magnetoTextStrength;
-
-  xDivTo(newX);
-  yDivTo(newY);
-
-  xTextTo(newX);
-  yTextTo(newY);
+  divX(newX);
+  divY(newY);
+  textX(newX);
+  textY(newY);
 };
 
 const resetMagneto = (magneto: HTMLElement, magnetoText: HTMLElement) => {
-  const xDivTo = gsap.quickTo(magneto, 'x', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-  const xTextTo = gsap.quickTo(magnetoText, 'x', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-
-  const yTextTo = gsap.quickTo(magnetoText, 'y', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-  const yDivTo = gsap.quickTo(magneto, 'y', {
-    duration: 1,
-    ease: 'elastic.out(1, 0.3)',
-  });
-
-  xDivTo(0);
-  yDivTo(0);
-
-  xTextTo(0);
-  yTextTo(0);
+  const { divX, divY, textX, textY } = getMagnetoSetters(magneto, magnetoText);
+  divX(0);
+  divY(0);
+  textX(0);
+  textY(0);
 };
 
 const navbarEnter = (id: string) => {
@@ -226,23 +182,30 @@ const animateNavbarLeave = (
   resetOpacity(contactSelector);
 };
 
+// True once the first-load intro has played, so remounted heroes
+// (client-side navigation back to "/") can replay their entrance directly.
+let introPlayed = false;
+const hasIntroPlayed = () => introPlayed;
+
 const animateLoadingPath = (
   path: SVGPathElement,
   targetPath: string,
-  isSamsung: boolean,
 ) => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
-    delay: 3,
+    delay: reduceMotion ? 0.2 : 1.8,
     bottom: '100%',
     duration: 1,
     ease: 'power2.inOut',
     onStart: () => {
       setTimeout(() => {
-        animateHeroNav();
-        samsungErrorModal(isSamsung);
+        introPlayed = true;
+        if (document.querySelector('#hero')) animateHeroNav();
+        else gsap.to('header', { y: 0, duration: 1.5, ease: 'power4.inOut' });
         document.body.classList.remove('stop-scrolling');
         window.scrollTo(0, 0);
+        getLenis()?.start();
       }, 120);
     },
   });
@@ -279,21 +242,18 @@ const animateLoadingTextContainer = () => {
 const animateLoadingText = (id: string) => {
   gsap.to(id, {
     y: 0,
-    duration: 1,
+    duration: 0.8,
     ease: 'power2.inOut',
-    delay: 0.5,
-    stagger: 0.1,
+    delay: 0.2,
+    stagger: 0.08,
     onComplete: () => {
       gsap.to(id, {
-        delay: 1.2,
+        delay: 0.3,
         opacity: 0,
-        duration: 1,
+        duration: 0.6,
         ease: 'power2.inOut',
         onComplete: () => {
-          gsap.set(id, {
-            y: '100%',
-            opacity: 100,
-          });
+          gsap.set(id, { y: '100%', opacity: 1 });
         },
       });
     },
@@ -307,12 +267,12 @@ const animateHeroNav = () => {
     ease: 'power4.inOut',
   });
 
-  gsap.to('#svg-my-en-name g path', {
+  gsap.to('#hero-name .hero-letter', {
     y: 0,
     delay: 0.2,
     duration: 1.5,
     ease: 'power4.inOut',
-    stagger: 0.01,
+    stagger: 0.04,
   });
 
   gsap.to('#star', {
@@ -339,7 +299,7 @@ const animateHeroNav = () => {
     ease: 'power4.inOut',
   });
 
-  gsap.to(['#down-arrow', '#contact-btn', '#available-for-work'], {
+  gsap.to(['#down-arrow', '#contact-btn', '#available-for-work', '#now-card'], {
     x: 0,
     y: 0,
     delay: 0.4,
@@ -382,7 +342,7 @@ const animateAboutMeSectionLeave = (id: string) => {
 };
 
 export {
-  displayNone,
+  hasIntroPlayed,
   xToZero,
   navbarScale,
   activateMagneto,

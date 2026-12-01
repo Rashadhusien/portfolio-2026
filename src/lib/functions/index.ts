@@ -1,71 +1,48 @@
 import { getLenis } from '@/lib/lenis-store';
 
-export function splitTextIntoChars(
-  text: string,
-  isFancyFont = false,
-  isNewLine = false,
-): string[][] {
-  return text.split(' ').map((word) => word.split(''));
+const ARABIC = /[؀-ۿ]/;
+
+export function splitTextIntoChars(text: string): string[][] {
+  // Arabic letters connect to each other, so Arabic words stay whole (animated per word).
+  // Keep a trailing " /" glued to the last word so the slash never wraps alone.
+  const glued = text.replace(/ \/\s*$/, ' /');
+  return glued.split(' ').map((word) => (ARABIC.test(word) ? [word] : word.split('')));
 }
 
 export function getCharClassName(isFancyFont: boolean): string {
-  let classes =
-    'letters translate-y-[120%] inline-block will-change-auto will-change-transform ';
+  let classes = 'letters translate-y-[120%] inline-block will-change-transform ';
   if (isFancyFont) {
-    classes += ' font-fancy! ';
+    classes += ' font-display ';
   }
   return classes;
 }
 
-export function getWordWrapperClassName(isNewLine: boolean , isSpace?:boolean): string {
+export function getWordWrapperClassName(isNewLine: boolean, isSpace?: boolean): string {
   let result = 'overflow-clip ';
-
-  if (isSpace) {
-    result += 'mr-[0.25em] '
-  }
-
-  if (isNewLine) {
-    result += 'leading-base! block ';
-  } else {
-    result += 'inline-block ';
-  }
-
+  if (isSpace) result += 'mr-[0.25em] ';
+  result += isNewLine ? 'leading-base! block ' : 'inline-block ';
   return result;
 }
-const getAvailableForWorkDate = () => {
-  const date = new Date();
 
-  const year = date.getFullYear().toString().slice(-2);
-  const monthNames = [
-    'JAN',
-    'FEB',
-    'MAR',
-    'APR',
-    'MAY',
-    'JUN',
-    'JUL',
-    'AUG',
-    'SEP',
-    'OCT',
-    'NOV',
-    'DEC',
-  ];
-  let index = date.getMonth();
-
-  const month = monthNames[index];
-
-  return `${month} '${year}`;
-};
-
-const gotoSection = (url: string) => {
-  const lenis = getLenis();
-  if (!lenis) return;
-  lenis.start();
-  if (url === '#testimonials-section') {
-    lenis.scrollTo('#slider', { duration: 3 });
+export const gotoSection = (url: string) => {
+  // On pages other than the home page the section doesn't exist: go home first
+  // (a full load so the home intro and scroll animations initialise cleanly).
+  /* eslint-disable @next/next/no-location-assign-relative-destination */
+  const home = window.location.pathname.startsWith('/ar') ? '/ar' : '/';
+  if (url.startsWith('#') && url !== '#app' && !document.querySelector(url)) {
+    window.location.href = `${home === '/' ? '' : home}/${url}`;
     return;
   }
+  if (url === '#app' && !document.querySelector('#hero')) {
+    window.location.href = home;
+    return;
+  }
+  /* eslint-enable @next/next/no-location-assign-relative-destination */
+  const lenis = getLenis();
+  if (!lenis) {
+    document.querySelector(url)?.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  lenis.start();
   lenis.scrollTo(url, { duration: 3 });
 };
-
-export { getAvailableForWorkDate, gotoSection };

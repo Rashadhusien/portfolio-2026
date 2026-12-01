@@ -1,53 +1,80 @@
+import { LifeGrid } from '@/components/design/LifeGrid';
+import type { Service } from '@/lib/data';
+
+// Classic Game of Life patterns, each on its own small wrapping grid.
+const patterns: Record<Service['shape'], { size: number; seed: [number, number][] }> = {
+  glider: { size: 6, seed: [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]] },
+  beacon: { size: 6, seed: [[1, 1], [2, 1], [1, 2], [4, 3], [3, 4], [4, 4]] },
+  blinker: { size: 5, seed: [[1, 2], [2, 2], [3, 2]] },
+};
+
+// Brand StepCards: red, teal, mustard (rashad-brand-system/components/StepCards)
+export const stepThemes = [
+  {
+    card: 'bg-red text-on-red',
+    rule: 'border-white/30',
+    muted: 'text-white/75',
+    grid: { live: '#FFFFFF', dead: 'rgba(255,255,255,0.18)', red: '#1B1A18' },
+  },
+  {
+    card: 'bg-teal text-white',
+    rule: 'border-white/30',
+    muted: 'text-white/75',
+    grid: { live: '#FFFFFF', dead: 'rgba(255,255,255,0.18)', red: '#E8B14A' },
+  },
+  {
+    card: 'bg-mustard text-ink',
+    rule: 'border-ink/20',
+    muted: 'text-ink/70',
+    grid: { live: '#1B1A18', dead: 'rgba(27,26,24,0.12)', red: '#DB3A2B' },
+  },
+] as const;
+
 type ServicesCardProps = {
   number: number;
   title: string;
   body: string;
   headings: string[];
-  shape: string;
+  shape: Service['shape'];
   className?: string;
 };
 
-export function ServicesCard({
-  number,
-  title,
-  body,
-  headings,
-  shape,
-  className,
-}: ServicesCardProps) {
+export function ServicesCard({ number, title, body, headings, shape, className }: ServicesCardProps) {
+  const theme = stepThemes[(number - 1) % stepThemes.length];
   return (
-    <div className={className}>
-      <div className="heading-2 max-sm:heading-3 flex grid-cols-12 items-center justify-start gap-5 py-6 text-left font-semibold sm:py-5 md:grid md:justify-between">
-        <span className="col-span-2 self-center text-nowrap">
-          ( {`0${number}`} )
+    <article
+      className={`service-card group flex flex-col justify-between gap-10 rounded-[var(--radius-card)] p-7 transition-[translate,rotate] duration-500 hover:-translate-y-2 hover:-rotate-1 md:p-8 ${theme.card} ${className ?? ''}`}
+    >
+      <div className="flex items-start justify-between gap-6">
+        <span className="font-display text-6xl leading-none font-semibold md:text-7xl" aria-hidden="true">
+          {String(number).padStart(2, '0')}
         </span>
-        <h3 className="col-span-6 col-start-5 text-nowrap">{title}</h3>
-        <div
-          className="heading-size-3 hidden animate-[spin_10s_linear_infinite] fill-flax-smoke-400/50 lg:block"
-          dangerouslySetInnerHTML={{ __html: shape }}
+        <LifeGrid
+          cols={patterns[shape].size}
+          rows={patterns[shape].size}
+          seed={patterns[shape].seed}
+          colors={theme.grid}
+          fps={4}
+          showDead
+          className="size-16 md:size-20"
         />
       </div>
 
-      <div className="relative flex min-h-[35vh] flex-col place-items-start md:grid md:min-h-[40vh] md:grid-cols-12">
-        <div className="heading-4 text-heading-4 col-span-7 col-start-5 flex w-full flex-col gap-y-5">
-          <p className="text-balance text-base font-medium text-flax-smoke-300/80 sm:max-w-[40ch]">
-            {body}
-          </p>
-          <div>
-            {headings.map((heading, index) => (
-              <p
-                key={heading}
-                className={`flex gap-x-3 py-1 font-bold ${index === 1 ? 'border-y border-flax-smoke-500/50 py-1.5!' : ''}`}
-              >
-                <span className="self-center font-mono text-base font-medium text-flax-smoke-500/70">
-                  {(index + 1).toString().padStart(2, '0')}
-                </span>
-                {heading}
-              </p>
-            ))}
-          </div>
-        </div>
+      <div>
+        <h3 className="heading-3 leading-tight font-semibold">{title}</h3>
+        <p className={`mt-3 text-base leading-relaxed ${theme.muted}`}>{body}</p>
+        <ul className="mt-6">
+          {headings.map((heading, index) => (
+            <li
+              key={heading}
+              className={`flex items-center gap-3 border-t py-2.5 font-semibold last:border-b ${theme.rule}`}
+            >
+              <span className={`font-mono text-xs ${theme.muted}`}>{String(index + 1).padStart(2, '0')}</span>
+              {heading}
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </article>
   );
 }

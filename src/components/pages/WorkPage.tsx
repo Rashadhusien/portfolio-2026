@@ -1,0 +1,147 @@
+import type { Metadata } from 'next';
+import NextLink from 'next/link';
+import { notFound } from 'next/navigation';
+import { Footer } from '@/components/design/Footer';
+import { ScreenCard } from '@/components/design/ScreenCard';
+import { getDict, localePath, type Locale } from '@/lib/dict';
+import { buildMetadata } from '@/lib/metadata';
+
+export const workSlugs = () => getDict('en').works.map((w) => ({ slug: w.slug }));
+
+export function workMetadata(locale: Locale, slug: string): Metadata {
+  const { works, site, ui } = getDict(locale);
+  const work = works.find((w) => w.slug === slug);
+  if (!work) return {};
+  return buildMetadata(locale, `/work/${work.slug}`, {
+    title: `${work.name} — ${ui.meta.caseStudy} | ${site.name}`,
+    description: work.summary,
+  });
+}
+
+export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
+  const { works, ui } = getDict(locale);
+  const t = ui.work;
+  const index = works.findIndex((w) => w.slug === slug);
+  if (index === -1) notFound();
+
+  const work = works[index];
+  const next = works[(index + 1) % works.length];
+
+  const details = [
+    { label: t.year, value: work.year },
+    { label: t.type, value: work.category },
+    { label: t.role, value: work.role },
+  ];
+
+  return (
+    <div id="app" className="relative min-h-full">
+      <main className="common-padding! pt-28! md:pt-36!">
+        <NextLink
+          href={localePath(locale, '/#works')}
+          className="heading-6 text-tone-500 hover:text-tone-900 font-medium uppercase transition-colors"
+        >
+          {ui.arrow === '→' ? '←' : '→'} {t.back}
+        </NextLink>
+
+        <header className="border-tone-300 mt-8 grid grid-cols-12 gap-y-8 border-b pb-10">
+          <div className="col-span-full lg:col-span-8">
+            <p className="heading-6 text-tone-500 font-mono uppercase">
+              <bdi dir="ltr">( {String(index + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')} )</bdi> —{' '}
+              {t.caseStudy}
+            </p>
+            <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
+              {work.name}
+            </h1>
+          </div>
+          <div className="col-span-full flex items-end lg:col-span-4 lg:justify-end">
+            <a
+              href={work.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-tone-950 text-tone-100 hover:bg-tone-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
+            >
+              {t.visit} ↗
+            </a>
+          </div>
+        </header>
+
+        <section aria-label={t.preview} className="mt-10">
+          <div className="flex-center bg-red relative overflow-clip rounded-[var(--radius-cam)] p-[6%]">
+            <ScreenCard
+              url={work.url}
+              video={work.video}
+              label={`${work.name} — ${t.preview}`}
+              autoPlay
+              className="w-full max-w-5xl"
+            />
+          </div>
+        </section>
+
+        <section className="mt-16 grid grid-cols-12 gap-y-12 md:gap-x-10">
+          <dl className="col-span-full space-y-6 md:col-span-4">
+            {details.map((d) => (
+              <div key={d.label} className="border-tone-300 border-t pt-3">
+                <dt className="text-tone-500 text-sm font-bold uppercase">{d.label}</dt>
+                <dd className="heading-6 mt-1 font-medium">{d.value}</dd>
+              </div>
+            ))}
+            <div className="border-tone-300 border-t pt-3">
+              <dt className="text-tone-500 text-sm font-bold uppercase">{t.stack}</dt>
+              <dd className="mt-2 flex flex-wrap gap-2">
+                {work.tags.map((tag) => (
+                  <span key={tag} className="border-tone-400 rounded-full border px-3 py-1 text-sm">
+                    {tag}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="col-span-full space-y-10 md:col-span-7 md:col-start-6">
+            <div>
+              <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.overview} )</h2>
+              <p className="heading-4 mt-3 leading-snug font-medium text-balance">{work.summary}</p>
+            </div>
+            {work.challenge && (
+              <div>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.challenge} )</h2>
+                <p className="heading-6 mt-3 leading-relaxed">{work.challenge}</p>
+              </div>
+            )}
+            {work.solution && (
+              <div>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.solution} )</h2>
+                <p className="heading-6 mt-3 leading-relaxed">{work.solution}</p>
+              </div>
+            )}
+            {work.highlights && work.highlights.length > 0 && (
+              <div>
+                <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.highlights} )</h2>
+                <ul className="mt-3 space-y-2">
+                  {work.highlights.map((h) => (
+                    <li key={h} className="heading-6 border-tone-300 border-b pb-2">
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <NextLink
+          href={localePath(locale, `/work/${next.slug}`)}
+          className="group bg-tone-950 text-tone-100 mt-24 mb-10 block rounded-2xl p-8 md:p-14"
+        >
+          <p className="heading-6 text-tone-400 font-mono uppercase">
+            {t.next} {ui.arrow}
+          </p>
+          <p className="heading-1-alt mt-3 leading-none font-semibold transition-transform duration-500 group-hover:translate-x-4">
+            {next.name}
+          </p>
+        </NextLink>
+      </main>
+      <Footer />
+    </div>
+  );
+}

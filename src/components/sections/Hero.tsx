@@ -1,31 +1,38 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { MyName, Star } from '@/components/design';
+import { useGSAP } from '@gsap/react';
+import { animateHeroNav, hasIntroPlayed } from '@/lib/animations';
+import { MyName, RHMark } from '@/components/design';
+import { HandNote } from '@/components/design/HandNote';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
-import { getAvailableForWorkDate } from '@/lib/functions';
-import { socialLinks } from '@/lib/data';
+import { useDict } from '@/lib/i18n-client';
+import { LifeGrid } from '@/components/design/LifeGrid';
 
 export function Hero() {
-  const [availableDate, setAvailableDate] = useState('');
-
-  useEffect(() => {
-    setAvailableDate(getAvailableForWorkDate());
+  const { now, site, ui, href } = useDict();
+  const t = ui.hero;
+  const heroIntro = t.intro;
+  useGSAP(() => {
+    // Coming back to "/" via client-side navigation: the loading screen won't
+    // run again, so play the hero entrance here.
+    if (hasIntroPlayed()) animateHeroNav();
   }, []);
 
   return (
-    <section className="padding-x! mb-[-100svh] py-0 ">
+    <section className="padding-x! mb-[-100svh] py-0">
       <div
         id="hero"
-        className="sticky top-0 flex min-h-svh w-full items-end pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)]"
+        className="sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
       >
         <div className="relative flex w-full flex-col items-center">
           <div className="w-full items-end overflow-clip">
-            <div className="flex w-full items-start gap-14">
+            <div className="flex w-full items-start justify-between gap-6">
               <MyName />
-              <Star id="star" className="hide-on-mobile! translate-x-full" />
+              <div id="star" className="hide-on-mobile! mt-[2vw] translate-x-full">
+                <RHMark blink title={`${site.name} logo`} className="size-[clamp(3.5rem,8vw,9rem)]" />
+              </div>
             </div>
           </div>
 
@@ -40,9 +47,7 @@ export function Hero() {
                   viewBox="6 6 12 12"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="hide-on-mobile! m-0 size-4 -translate-x-full p-0 md:size-6"
-                  color="#8C8C73"
-                  style={{ color: '#8c8c73' }}
+                  className="hide-on-mobile! text-red m-0 size-4 -translate-x-full p-0 md:size-6"
                   height="1em"
                   width="1em"
                   xmlns="http://www.w3.org/2000/svg"
@@ -52,20 +57,18 @@ export function Hero() {
                 </svg>
               </div>
 
-              <p className="sr-only ">
-                A freelance full-stack developer, cutting-edge technologies to
-                deliver comprehensive solutions for your business.
-              </p>
+              <p className="sr-only">{heroIntro}</p>
               <SplitText
                 id="whoAmI"
-                text="A freelance full-stack developer, cutting-edge technologies to deliver comprehensive solutions for your business."
-                className="who-am-i heading-5 w-full tracking-wide  max-w-[30ch] overflow-clip leading-sung font-medium text-balance sm:max-w-[37ch] lg:text-start"
+                text={heroIntro}
+                ariaHidden
+                className="who-am-i heading-5 w-full tracking-wide max-w-[30ch] overflow-clip leading-snug font-medium text-balance sm:max-w-[37ch] lg:text-start"
                 isSpace
               />
 
               <div className="relative origin-left overflow-hidden sm:scale-150">
                 <div id="contact-btn" className="flex -translate-y-full">
-                  <Button label="Get in touch" url="https://wa.me/+201036566152" />
+                  <Button label={t.cta} url={site.whatsapp} variant="red" />
                 </div>
               </div>
             </div>
@@ -74,41 +77,70 @@ export function Hero() {
               id="profile-container"
               className="relative col-span-4 mt-10 h-[20vh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50vh]"
             >
-              <div className="overlay bg-flax-smoke-50 absolute inset-0 z-2" />
+              <HandNote
+                text={t.handNote}
+                className="absolute -top-12 -start-28 z-3 hidden lg:flex"
+                arrowClassName="rotate-[25deg] rtl:-scale-x-100 rtl:-rotate-[25deg]"
+              />
+              <div className="overlay bg-tone-50 absolute inset-0 z-2" />
               <Image
                 id="profile-img"
                 src="/images/profile.webp"
-                alt="Rashad Hussein profile"
+                alt={t.photoAlt}
                 width={800}
                 height={1000}
                 className="size-full scale-90 rounded-lg object-cover object-top brightness-110 grayscale"
                 priority
-                fetchPriority='high'
+                fetchPriority="high"
+                sizes="(min-width: 640px) 33vw, 100vw"
               />
             </div>
 
-            <div className="relative col-span-8 size-full overflow-clip text-end sm:col-span-4">
-              {/* <div className=" grid  grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-2 ">
-                {socialLinks.map((social) => (
-                  <Button
-                    key={social.label}
-                  
-                    className="hero-social-link border-flax-smoke-600 border opacity-0"
-                    label={social.label}
-                    url={social.url}
-                  />
-                ))}
-              </div> */}
+            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-4 overflow-clip text-end sm:col-span-4 md:h-[50vh]">
+              <aside
+                id="now-card"
+                aria-label={t.nowAria}
+                className="bg-teal relative hidden w-full max-w-sm shrink-0 translate-x-[110%] flex-col overflow-hidden rounded-[var(--radius-card)] text-start text-white shadow-[var(--shadow-card)] lg:flex"
+              >
+                <LifeGrid
+                  theme="ink"
+                  liveOpacity={0.35}
+                  density={0.2}
+                  fps={5}
+                  className="pointer-events-none absolute inset-0 size-full opacity-60"
+                />
+                <div className="relative p-5">
+                  <p className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase">
+                    <span className="bg-mustard rh-cursor-blink inline-block size-2.5 rounded-[var(--radius-cell)]" />
+                    {t.nowTitle}
+                  </p>
+                  <ul className="mt-3 space-y-2.5">
+                    {now.map((item) => (
+                      <li key={item.label} className="border-t border-white/25 pt-2.5">
+                        <span className="block font-mono text-[0.7rem] tracking-wider text-white/70 uppercase">
+                          {item.label}
+                        </span>
+                        {item.href ? (
+                          <a href={href(item.href)} className="font-display text-base leading-snug font-semibold xl:text-lg underline-offset-4 hover:underline">
+                            {item.text} {ui.arrow}
+                          </a>
+                        ) : (
+                          <span className="font-display text-base leading-snug font-semibold xl:text-lg">{item.text}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
               <div
                 id="available-for-work"
-                className="absolute right-0 bottom-0 flex translate-y-full flex-col items-end"
+                className="mt-auto flex translate-y-full flex-col items-end"
               >
-                
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
-                  Available for freelance work
+                  {t.available}
                 </p>
-                <h3 className="3xl:heading-1 heading-1-alt font-fancy! block leading-none font-bold -tracking-tight">
-                  {availableDate}
+                <h3 className="heading-2 block leading-none font-bold -tracking-tight">
+                  {site.availableFrom}
                 </h3>
               </div>
             </div>

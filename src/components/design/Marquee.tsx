@@ -2,100 +2,53 @@
 
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
-import { ScrollToPlugin, ScrollTrigger } from 'gsap/all';
+import { useDict } from '@/lib/i18n-client';
 
-gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
+// Base items per row, and how many extra copies are rendered for a seamless loop.
+const BASE_ITEMS = 2;
+const COPIES = 5;
 
+// A single red Life-grid cell as the separator (the brand's "cursor" cell).
 const starSvg = (
-  <svg
-    className="ms-10 me-10"
-    style={{ width: 'var(--heading-display)' }}
-    viewBox="0 0 100 101"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M49.8234 1.99099C49.4293 9.09696 46.8886 17.4122 43.0707 24.0426C35.0272 38.01 21.1141 47.4665 5.21739 49.7899C4.1712 49.9394 2.55435 50.1024 1.65761 50.1567C0.747283 50.1975 0 50.279 0 50.3334C0 50.3877 0.747283 50.4692 1.65761 50.51C2.55435 50.5644 4.1712 50.7274 5.21739 50.8769C21.1141 53.2002 35.0272 62.6567 43.0707 76.6241C46.8886 83.2546 49.4293 91.5698 49.8234 98.6758C49.8641 99.5861 49.9457 100.333 50 100.333C50.0543 100.333 50.1359 99.5861 50.1766 98.6758C50.5707 91.5698 53.1114 83.2546 56.9293 76.6241C64.9728 62.6567 78.8859 53.2002 94.7826 50.8769C95.8288 50.7274 97.4456 50.5644 98.3424 50.51C99.2527 50.4692 100 50.3877 100 50.3334C100 50.279 99.2527 50.1975 98.3424 50.1567C97.4456 50.1024 95.8288 49.9394 94.7826 49.7899C78.8859 47.4665 64.9728 38.01 56.9293 24.0426C53.1114 17.4122 50.5707 9.09696 50.1766 1.99099C50.1359 1.08066 50.0543 0.333377 50 0.333377C49.9457 0.333377 49.8641 1.08066 49.8234 1.99099Z"
-      className="fill-current"
-    />
-  </svg>
+  <span
+    className="bg-paper ms-10 me-10 inline-block aspect-square rounded-[var(--radius-cell)]"
+    style={{ width: '0.55em' }}
+  />
 );
 
-function MarqueeItem({ starClass }: { starClass: string }) {
+
+function MarqueeItem({ starClass, index, words }: { starClass: string; index: number; words: string[] }) {
   return (
-    <h4 className="sm:heading-1 flex w-full items-center text-3xl font-bold text-nowrap whitespace-nowrap max-sm:mx-6">
-      Full Stack Developer
+    <div className="font-display flex shrink-0 items-center text-3xl font-semibold whitespace-nowrap md:text-5xl lg:text-6xl">
+      {words[index % words.length]}
       <div className={starClass}>{starSvg}</div>
-    </h4>
+    </div>
   );
 }
 
 export function Marquee() {
+  const { ui } = useDict();
   useGSAP(() => {
-    const createMarquee = (
-      selector: string,
-      direction: number,
-      duration: number,
-    ): void => {
-      const container = document.querySelector(selector) as HTMLElement;
-      const items = Array.from(container.children) as HTMLElement[];
+    const container = document.querySelector('#marquee-1') as HTMLElement | null;
+    const first = container?.firstElementChild as HTMLElement | null;
+    if (!container || !first) return;
 
-      const cloneCount = 2;
-      for (let i = 0; i < cloneCount; i++) {
-        Array.from(items).forEach((item) => {
-          const clone = item.cloneNode(true) as HTMLElement;
-          container.appendChild(clone);
-        });
-      }
-
-      const itemWidth = items[0].clientWidth;
-      const totalWidth = itemWidth * items.length * cloneCount;
-      const startPosition = direction === 1 ? 0 : totalWidth;
-
-      gsap.set(container, { x: -startPosition });
-
-      gsap.to(container, {
-        x: direction === 1 ? -totalWidth : 0,
-        duration: duration,
-        ease: 'none',
-        repeat: -1,
-      });
-    };
-
-    createMarquee('#marquee-1', 1, 50);
-    createMarquee('#marquee-2', -1, 50);
-
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: '#marquee-section',
-        start: 'top center',
-        end: '110% center',
-        scrub: 0.1,
-      },
-    });
-    tl.fromTo('#marquee-1', { yPercent: 0 }, { yPercent: -100 });
-    tl.fromTo('#marquee-2', { yPercent: 0 }, { yPercent: -100 }, '<');
+    // Move exactly one period (the first BASE_ITEMS items), then loop seamlessly.
+    // In RTL the row runs right-to-left, so the offset is negative and the loop simply runs the other way.
+    const period = (container.children[BASE_ITEMS] as HTMLElement).offsetLeft - first.offsetLeft;
+    gsap.fromTo(container, { x: 0 }, { x: -period, duration: 18, ease: 'none', repeat: -1 });
   });
 
   return (
     <section
       id="marquee-section"
-      className="text-flax-smoke-200 relative mb-50 h-fit w-full overflow-clip leading-none will-change-auto"
+      aria-hidden="true"
+      className="bg-red text-on-red relative w-full overflow-hidden py-5 leading-none md:py-7"
     >
-      <div
-        id="marquee-1"
-        className="flex h-fit translate-y-0 whitespace-nowrap will-change-transform"
-        role="marquee"
-      >
-        <MarqueeItem starClass="w-fit scale-50 sm:scale-75" />
-        <MarqueeItem starClass="w-fit scale-50 sm:scale-75" />
-      </div>
-      <div
-        id="marquee-2"
-        className="absolute bottom-0 z-50 flex h-fit translate-y-full whitespace-nowrap will-change-transform"
-        role="marquee"
-      >
-        <MarqueeItem starClass="mx-2 inline-block scale-50 sm:scale-75" />
-        <MarqueeItem starClass="mx-2 inline-block scale-50 sm:scale-75" />
+      <div id="marquee-1" className="flex w-max whitespace-nowrap will-change-transform">
+        {Array.from({ length: BASE_ITEMS * COPIES }, (_, i) => (
+          <MarqueeItem key={i} index={i} words={ui.marquee} starClass="flex items-center" />
+        ))}
       </div>
     </section>
   );

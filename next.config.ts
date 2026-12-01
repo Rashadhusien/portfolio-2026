@@ -3,7 +3,10 @@ import path from 'path';
 
 const nextConfig: NextConfig = {
   images: {
-    formats: ['image/webp'],
+    formats: ['image/avif', 'image/webp'],
+  },
+  experimental: {
+    globalNotFound: true,
   },
   turbopack: {
     root: path.join(__dirname),
