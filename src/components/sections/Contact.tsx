@@ -6,8 +6,6 @@ import { Link } from '@/components/common/Link';
 import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
 import { Globe } from '@/components/design/Globe';
-import { ComicBurst } from '@/components/design/ComicBurst';
-import gsap from 'gsap';
 import { site } from '@/lib/data';
 
 export function Contact() {
@@ -19,13 +17,6 @@ export function Contact() {
       0.01,
       0,
     );
-    gsap.from('#contact-burst', {
-      scale: 0,
-      rotate: -20,
-      duration: 0.5,
-      ease: 'back.out(2.5)',
-      scrollTrigger: { trigger: '#contact-burst', start: 'top 85%', toggleActions: 'play none none reverse' },
-    });
   });
 
   return (
@@ -55,16 +46,6 @@ export function Contact() {
               text="Let's make it happen"
               className="heading-1 text-paper max-w-[10ch] text-center leading-none"
             />
-            {/* One comic burst per page: a sticker on the headline */}
-            <div
-              id="contact-burst"
-              className="absolute -top-14 -right-24 z-20 hidden rotate-6 md:block lg:-top-20 lg:-right-36"
-            >
-              <ComicBurst
-                text={site.availableFrom === 'Now' ? 'Hire me!' : `From ${site.availableFrom}!`}
-                className="h-32 w-40 lg:h-40 lg:w-48"
-              />
-            </div>
           </div>
           <div className="mt-[5%] flex scale-150 items-center lg:scale-[1.5] xl:scale-[3] 2xl:scale-[3.5]">
             <Button label="Get in touch" url={site.whatsapp} variant="red" />

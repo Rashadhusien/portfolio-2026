@@ -96,11 +96,11 @@ export function Hero() {
               />
             </div>
 
-            <div className="relative col-span-8 size-full overflow-clip text-end sm:col-span-4">
+            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-6 overflow-clip text-end sm:col-span-4">
               <aside
                 id="now-card"
                 aria-label="What I'm doing now"
-                className="bg-teal absolute top-0 right-0 hidden w-full max-w-sm translate-x-[110%] flex-col overflow-hidden rounded-[var(--radius-card)] text-start text-white shadow-[var(--shadow-card)] lg:flex"
+                className="bg-teal relative hidden w-full max-w-sm shrink-0 translate-x-[110%] flex-col overflow-hidden rounded-[var(--radius-card)] text-start text-white shadow-[var(--shadow-card)] lg:flex"
               >
                 <LifeGrid
                   theme="ink"
@@ -109,23 +109,23 @@ export function Hero() {
                   fps={5}
                   className="pointer-events-none absolute inset-0 size-full opacity-60"
                 />
-                <div className="relative p-6">
+                <div className="relative p-5">
                   <p className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase">
                     <span className="bg-mustard rh-cursor-blink inline-block size-2.5 rounded-[var(--radius-cell)]" />
                     Currently
                   </p>
-                  <ul className="mt-4 space-y-3">
+                  <ul className="mt-3 space-y-2.5">
                     {now.map((item) => (
-                      <li key={item.label} className="border-t border-white/25 pt-3">
+                      <li key={item.label} className="border-t border-white/25 pt-2.5">
                         <span className="block font-mono text-[0.7rem] tracking-wider text-white/70 uppercase">
                           {item.label}
                         </span>
                         {item.href ? (
-                          <a href={item.href} className="font-display text-lg leading-snug font-semibold underline-offset-4 hover:underline">
+                          <a href={item.href} className="font-display text-base leading-snug font-semibold xl:text-lg underline-offset-4 hover:underline">
                             {item.text} →
                           </a>
                         ) : (
-                          <span className="font-display text-lg leading-snug font-semibold">{item.text}</span>
+                          <span className="font-display text-base leading-snug font-semibold xl:text-lg">{item.text}</span>
                         )}
                       </li>
                     ))}
@@ -134,7 +134,7 @@ export function Hero() {
               </aside>
               <div
                 id="available-for-work"
-                className="absolute right-0 bottom-0 flex translate-y-full flex-col items-end"
+                className="mt-auto flex translate-y-full flex-col items-end"
               >
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
                   Available for freelance work

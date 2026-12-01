@@ -1,86 +1,67 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import NextLink from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
-import { animateSplitText } from '@/lib/animations';
-import { useWindowSize } from '@/hooks/useWindowSize';
-import { works } from '@/lib/data';
 import { ScreenCard } from '@/components/design/ScreenCard';
+import { animateSplitText } from '@/lib/animations';
+import { works, type Work } from '@/lib/data';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+function Tags({ work, dark = false }: { work: Work; dark?: boolean }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {work.tags.map((tag) => (
+        <li
+          key={tag}
+          className={`rounded-full border px-3 py-1 font-mono text-xs ${
+            dark ? 'border-white/30 text-white/85' : 'border-line text-ink-muted'
+          }`}
+        >
+          {tag}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function Works() {
-  const [index, setIndex] = useState(0);
-  const indexRef = useRef(0);
-  const counterRef = useRef<HTMLSpanElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const { width } = useWindowSize();
-  const isSmallScreen = width < 768;
-
   const cursorTl = useRef<gsap.core.Timeline | null>(null);
+  const [featured, ...rest] = works;
 
-  const animateIndexChange = (newIndex: number, direction: 'up' | 'down') => {
-    if (newIndex === indexRef.current || !counterRef.current) return;
-    const el = counterRef.current;
-    indexRef.current = newIndex;
+  useGSAP(
+    () => {
+      const cursor = document.getElementById('cursor');
+      const inner = document.getElementById('inner');
+      if (cursor && inner) {
+        cursorTl.current = gsap
+          .timeline({ defaults: { duration: 0.25 } })
+          .to([cursor, inner], { scale: 1, opacity: 1 })
+          .paused(true);
+      }
 
-    const exitY = direction === 'down' ? -100 : 100;
-    const enterY = direction === 'down' ? 100 : -100;
+      animateSplitText('#selectedWorks .letters', '#selected-works-text', 0.7, 0.01, 0);
 
-    gsap.to(el, {
-      yPercent: exitY,
-      duration: 0.3,
-      ease: 'power4.inOut',
-      onComplete: () => {
-        setIndex(newIndex);
-        gsap.set(el, { yPercent: enterY });
-        gsap.to(el, { yPercent: 0, duration: 0.3, ease: 'power1.inOut' });
-      },
-    });
-  };
-
-  useGSAP(() => {
-    const cursor = document.getElementById('cursor');
-    const inner = document.getElementById('inner');
-    if (!cursor || !inner) return;
-
-    cursorTl.current = gsap
-      .timeline({ defaults: { duration: 0.25 } })
-      .to([cursor, inner], { scale: 1, opacity: 1 })
-      .paused(true);
-  }, []);
+      gsap.utils.toArray<HTMLElement>('.work-card').forEach((card) => {
+        gsap.from(card, {
+          y: 70,
+          opacity: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 85%', once: true },
+        });
+      });
+    },
+    { scope: sectionRef },
+  );
 
   const showCursor = () => cursorTl.current?.play();
   const hideCursor = () => cursorTl.current?.reverse();
-
-  useGSAP(() => {
-    animateSplitText('#selectedWorks .letters', '#selected-works-text', 0.7, 0.01, 0);
-
-    if (!isSmallScreen) {
-      gsap.utils.toArray<Element>('.work-card').forEach((card, i) => {
-        gsap.timeline({ defaults: { duration: 0.7 } }).to(card, {
-          scrollTrigger: {
-            trigger: card,
-            start: 'top 25%',
-            end: 'bottom 25%',
-            scrub: 0.01,
-            onLeaveBack: () => {
-              if (indexRef.current === 0) return;
-              animateIndexChange(Math.max(i - 1, 0), 'up');
-            },
-          },
-          ease: 'power1.inOut',
-          onComplete: () => {
-            if (indexRef.current === works.length - 1) return;
-            animateIndexChange(Math.min(i + 1, works.length - 1), 'down');
-          },
-        });
-      });
-    }
-  }, [isSmallScreen]);
 
   // Play videos only while visible; pause them when off-screen.
   useEffect(() => {
@@ -88,110 +69,117 @@ export function Works() {
       (entries) => {
         entries.forEach((entry) => {
           const video = entry.target as HTMLVideoElement;
-          if (entry.isIntersecting) {
-            video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
+          if (entry.isIntersecting) video.play().catch(() => {});
+          else video.pause();
         });
       },
-      { threshold: 0.5 },
+      { threshold: 0.4 },
     );
-
-    videoRefs.current.forEach((video) => {
-      if (video) observer.observe(video);
-    });
-
+    videoRefs.current.forEach((video) => video && observer.observe(video));
     return () => observer.disconnect();
   }, []);
 
   return (
-    <section id="works" className="common-padding! mb-20">
-      <div className="flex flex-col">
+    <section ref={sectionRef} id="works" className="common-padding! relative pt-[8%]! pb-[6%]!">
+      <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
         <h2 className="sr-only">Selected Works</h2>
         <SplitText
           id="selectedWorks"
-          text="Selected Works / "
+          text="Selected Works /"
           isFancyFont
           ariaHidden
-          className="heading-1 text-start leading-none font-semibold"
+          className="heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-7"
         />
-        <p className="heading-1 text-tone-400 text-opacity-50 hidden w-4/5 text-end font-extrabold sm:block">
-          ( {works.length} )
-        </p>
-
         <div
           id="selected-works-text"
-          className="md:column-gap! text-tone-300 mt-[5%] grid grid-cols-12 justify-end opacity-0 lg:grid"
+          className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-5"
         >
-          <p className="heading-6 text-tone-300/85 col-span-4 text-center text-nowrap lg:col-start-2">
-            (<span className="inline sm:hidden">{works.length} </span>
-            PROJECTS )
+          <p className="heading-6 text-ink-muted uppercase">
+            ( <span className="text-red-ink">{pad(works.length)}</span> Projects )
           </p>
-          <p className="heading-4 col-span-8 w-full text-balance sm:font-semibold lg:col-span-7">
-            Featured client projects that have been meticulously crafted with
-            passion and purpose over the years.
+          <p className="heading-5 leading-snug text-balance">
+            Real projects for real clients — each one has a short case study.
           </p>
         </div>
       </div>
 
-      <div className="sm:column-gap! relative mt-12 grid size-full grid-cols-12 lg:mt-[10%]">
-        <div
-          aria-hidden="true"
-          className="text-tone-100 sticky top-12 col-span-5 hidden h-fit w-full overflow-hidden text-[22vw] leading-[0.8] font-semibold md:flex"
-        >
-          <span ref={counterRef} className="font-title! relative -tracking-wider will-change-transform">
-            {pad(index + 1)}.
-          </span>
-        </div>
-        <aside
-          onMouseEnter={showCursor}
-          onMouseLeave={hideCursor}
-          className="relative col-span-full flex flex-col space-y-10 md:col-span-7"
-        >
-          {works.map((work, i) => (
-            <article key={work.slug} className="work-card @container">
+      <div onMouseEnter={showCursor} onMouseLeave={hideCursor}>
+        {/* Featured project */}
+        <article className="work-card mt-12">
+          <NextLink
+            href={`/work/${featured.slug}`}
+            aria-label={`${featured.name} — read the case study`}
+            className="group bg-red text-on-red grid grid-cols-12 items-center gap-y-8 overflow-hidden rounded-[var(--radius-cam)] p-6 md:p-10 lg:gap-x-10"
+          >
+            <div className="col-span-full lg:col-span-7">
+              <ScreenCard
+                url={featured.url}
+                video={featured.video}
+                label={`${featured.name} preview`}
+                videoRef={(el) => {
+                  videoRefs.current[0] = el;
+                }}
+                className="w-full transition-transform duration-700 group-hover:-rotate-1 group-hover:scale-[1.02]"
+              />
+            </div>
+            <div className="col-span-full flex flex-col gap-5 lg:col-span-5">
+              <p className="flex items-center gap-3 font-mono text-sm text-white/80 uppercase">
+                <span>01 / {pad(works.length)}</span>
+                <span className="h-px flex-1 bg-white/30" />
+                <span>{featured.year}</span>
+              </p>
+              <h3 className="heading-2 leading-[1.02] font-semibold">{featured.name}</h3>
+              <p className="font-mono text-xs tracking-wider text-white/80 uppercase">{featured.category}</p>
+              <p className="text-base leading-relaxed text-white/90">{featured.summary}</p>
+              <Tags work={featured} dark />
+              <span className="bg-paper text-ink mt-2 inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold uppercase transition-transform group-hover:translate-x-1">
+                Read the case study →
+              </span>
+            </div>
+          </NextLink>
+        </article>
+
+        {/* The rest */}
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          {rest.map((work, i) => (
+            <article key={work.slug} className="work-card">
               <NextLink
-                className="group block"
                 href={`/work/${work.slug}`}
                 aria-label={`${work.name} — read the case study`}
+                className="group block"
               >
-                <div className="flex-center bg-night-raised group-hover:bg-red relative aspect-[5/4] overflow-clip rounded-[var(--radius-card)] p-[7%] transition-colors duration-500">
+                <div className="bg-tone-200 group-hover:bg-ink rounded-[var(--radius-cam)] p-[6%] transition-colors duration-500">
                   <ScreenCard
                     url={work.url}
                     video={work.video}
                     label={`${work.name} preview`}
                     videoRef={(el) => {
-                      videoRefs.current[i] = el;
+                      videoRefs.current[i + 1] = el;
                     }}
-                    className="w-full transition-transform duration-500 group-hover:-rotate-1 group-hover:scale-[1.02]"
+                    className="w-full transition-transform duration-700 group-hover:-rotate-1 group-hover:scale-[1.02]"
                   />
                 </div>
-                <div>
-                  <p className="text-tone-400 mt-[2%] mb-[1%] font-mono text-sm leading-none uppercase">
-                    {work.category}
-                  </p>
-                  <div className="items-center justify-between sm:flex">
-                    <h3 className="heading-3 font-semibold">{work.name}</h3>
-                    <ul className="flex flex-wrap gap-1.5 select-none">
-                      {work.tags.map((tag) => (
-                        <li
-                          key={tag}
-                          className="border-tone-300 hover:bg-tone-300 hover:text-tone-900 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out"
-                        >
-                          {tag}
-                        </li>
-                      ))}
-                      <li className="border-tone-300 bg-tone-300 text-tone-900 hover:text-tone-300 rounded-full border px-4 py-2 transition-[background-color,color] duration-500 ease-in-out hover:bg-transparent">
-                        {work.year}
-                      </li>
-                    </ul>
+                <div className="mt-5 flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-ink-muted font-mono text-xs tracking-wider uppercase">
+                      {pad(i + 2)} · {work.category}
+                    </p>
+                    <h3 className="heading-3 mt-1 leading-tight font-semibold">
+                      {work.name}
+                      <span className="text-red ml-2 inline-block transition-transform group-hover:translate-x-1">
+                        →
+                      </span>
+                    </h3>
                   </div>
+                  <span className="text-ink-muted font-mono text-sm">{work.year}</span>
+                </div>
+                <div className="mt-3">
+                  <Tags work={work} />
                 </div>
               </NextLink>
             </article>
           ))}
-        </aside>
+        </div>
       </div>
     </section>
   );
