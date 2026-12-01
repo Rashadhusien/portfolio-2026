@@ -187,6 +187,7 @@ export function Nav({ onScrollLock }: NavProps) {
                   tag="li"
                   label={l.label + (index !== navLinks.length - 1 ? ',' : '')}
                   url={l.url}
+                  className={l.url === '/content' ? 'text-teal-ink' : undefined}
                 />
               ))}
             </ul>

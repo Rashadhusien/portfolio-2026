@@ -31,21 +31,24 @@ export const site = {
   youtube: 'https://www.youtube.com/@code-with-rashad',
 } as const;
 
-// Nav
+// Nav — header links (kept short) and the full menu
 export const navLinks: navLinkType[] = [
   { label: 'Services', url: '#services' },
   { label: 'Projects', url: '#works' },
   { label: 'About', url: '#about-me-section' },
-  { label: 'Testimonials', url: '#testimonials-section' },
+  { label: 'Content', url: '/content' },
   { label: 'Contact', url: '#contact-section' },
 ];
 
 export const navbarLinks: navLinkType[] = [
   { label: 'Home', url: '#app' },
-  ...navLinks.slice(0, 3),
+  { label: 'Services', url: '#services' },
+  { label: 'Projects', url: '#works' },
+  { label: 'About', url: '#about-me-section' },
   { label: 'Experience', url: '#experience' },
-  ...navLinks.slice(3),
+  { label: 'Testimonials', url: '#testimonials-section' },
   { label: 'Content', url: '/content' },
+  { label: 'Contact', url: '#contact-section' },
 ];
 
 export const socialLinks: navLinkType[] = [
@@ -55,6 +58,13 @@ export const socialLinks: navLinkType[] = [
   { label: 'Instagram', url: 'https://www.instagram.com/rashadhussein.dev/' },
   { label: 'TikTok', url: 'https://www.tiktok.com/@rashadhussein.dev' },
   { label: 'WhatsApp', url: site.whatsapp },
+];
+
+// "Currently" card in the hero
+export const now: { label: string; text: string; href?: string }[] = [
+  { label: 'Working', text: 'Front-end developer (part-time) at 3D Diagnostix' },
+  { label: 'Learning', text: 'Bioinformatics — code × biology' },
+  { label: 'Teaching', text: 'Perl & BioPerl from zero, in Arabic', href: '/content' },
 ];
 
 // Tech stack shown in the About section (from the CV)
@@ -72,13 +82,15 @@ export type Experience = {
   type: string;
   period: string;
   points: string[];
+  current?: boolean;
 };
 
 export const experience: Experience[] = [
   {
-    role: 'Front-End Developer Intern',
+    role: 'Front-End Developer',
     company: '3D Diagnostix Inc.',
-    type: 'Remote',
+    type: 'Part-time · Remote',
+    current: true,
     period: 'Jul 2026 — Present',
     points: [
       'Develop responsive web applications with Next.js, React and TypeScript.',

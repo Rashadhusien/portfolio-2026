@@ -299,7 +299,7 @@ const animateHeroNav = () => {
     ease: 'power4.inOut',
   });
 
-  gsap.to(['#down-arrow', '#contact-btn', '#available-for-work'], {
+  gsap.to(['#down-arrow', '#contact-btn', '#available-for-work', '#now-card'], {
     x: 0,
     y: 0,
     delay: 0.4,

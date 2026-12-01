@@ -43,20 +43,29 @@ export function Contact() {
           loop
           playsInline
         />
-        <div id="contact-burst" className="absolute top-[8%] left-[6%] z-20 hidden md:block">
-          <ComicBurst text={site.availableFrom === 'Now' ? 'Open for work!' : `From ${site.availableFrom}!`} className="h-36 w-44 lg:h-44 lg:w-56" />
-        </div>
         <div className="flex-center z-10 flex-col gap-y-10">
           <p className="heading-4 text-tone-300 max-w-[30ch] text-center font-mono">
             Your design is a masterpiece waiting to become alive.
           </p>
           <h2 className="sr-only">Let&apos;s make it happen</h2>
-          <SplitText
-            id="make-it-happen"
-            ariaHidden
-            text="Let's Make it happen"
-            className="heading-1 text-tone-200 max-w-[10ch] text-center leading-none"
-          />
+          <div className="relative">
+            <SplitText
+              id="make-it-happen"
+              ariaHidden
+              text="Let's make it happen"
+              className="heading-1 text-paper max-w-[10ch] text-center leading-none"
+            />
+            {/* One comic burst per page: a sticker on the headline */}
+            <div
+              id="contact-burst"
+              className="absolute -top-14 -right-24 z-20 hidden rotate-6 md:block lg:-top-20 lg:-right-36"
+            >
+              <ComicBurst
+                text={site.availableFrom === 'Now' ? 'Hire me!' : `From ${site.availableFrom}!`}
+                className="h-32 w-40 lg:h-40 lg:w-48"
+              />
+            </div>
+          </div>
           <div className="mt-[5%] flex scale-150 items-center lg:scale-[1.5] xl:scale-[3] 2xl:scale-[3.5]">
             <Button label="Get in touch" url={site.whatsapp} variant="red" />
           </div>
