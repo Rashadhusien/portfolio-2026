@@ -38,7 +38,7 @@ export const navLinks: navLinkType[] = [
   { label: 'شغلي', url: '#works' },
   { label: 'مين أنا', url: '#about-me-section' },
   { label: 'المحتوى', url: '/content' },
-  { label: 'كلّمني', url: '#contact-section' },
+  { label: 'كلّمني', url: '/contact' },
 ];
 
 export const navbarLinks: navLinkType[] = [
@@ -49,7 +49,7 @@ export const navbarLinks: navLinkType[] = [
   { label: 'الخبرة', url: '#experience' },
   { label: 'قالوا عني', url: '#testimonials-section' },
   { label: 'المحتوى', url: '/content' },
-  { label: 'كلّمني', url: '#contact-section' },
+  { label: 'كلّمني', url: '/contact' },
 ];
 
 // أسامي المنصات بتفضل زي ما هي
@@ -348,6 +348,49 @@ export const ui: UI = {
     playlist: 'اتفرج على البلاي ليست',
     soon: 'أول الحلقات نازلة قريب',
     follow: 'تابعني',
+  },
+  contactPage: {
+    metaTitle: `كلّمني — اشتغل مع ${site.name}`,
+    metaDescription: 'احكيلي عن مشروعك: موقع، أو web app، أو تسريع موقع موجود. بقرا كل رسالة بنفسي.',
+    label: 'كلّمني',
+    title: 'يلا نبني حاجة حقيقية.',
+    intro:
+      'احكيلي محتاج إيه: موقع، أو أبلكيشن ويب، أو تسريع موقع موجود. شوية تفاصيل هيساعدوني أرد عليك صح.',
+    form: {
+      name: 'اسمك',
+      email: 'الإيميل',
+      type: 'محتاج إيه؟',
+      types: ['موقع', 'أبلكيشن ويب', 'Landing page', 'سرعة و SEO', 'حاجة تانية'],
+      budget: 'الميزانية (بالدولار)',
+      budgets: ['أقل من $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000+', 'لسه مش عارف'],
+      timeline: 'محتاجه إمتى؟',
+      timelines: ['في أسرع وقت', 'خلال شهر', 'مفيش استعجال'],
+      message: 'احكيلي عن المشروع',
+      messageHint: 'هو إيه، ولمين، وأي حاجة مهم أعرفها.',
+      send: 'ابعت الرسالة',
+      sending: 'بيتبعت…',
+    },
+    success: {
+      title: 'وصلت — شكرًا!',
+      text: 'رسالتك وصلت عندي، وهرد عليك على الإيميل قريب.',
+      again: 'ابعت رسالة تانية',
+    },
+    errors: {
+      invalid: 'راجع الخانات المعلّمة.',
+      name: 'اكتب اسمك.',
+      email: 'اكتب إيميل صحيح.',
+      message: 'كمان كلمتين لو سمحت (20 حرف على الأقل).',
+      failed: 'حصلت مشكلة والرسالة متبعتتش. جرّب واتساب أو الإيميل.',
+      tooFast: 'بسرعة أوي :) جرّب تاني بعد ثواني.',
+    },
+    other: 'عايز حاجة أسرع؟',
+    whatsapp: 'واتساب',
+    whatsappNote: 'أسرع رد',
+    whatsappText: 'أهلًا رشاد! شفت البورتفوليو بتاعك، وعندي مشروع عايز أتكلم معاك فيه.',
+    emailNote: 'للتفاصيل الكتير والملفات',
+    call: 'احجز مكالمة 30 دقيقة',
+    callNote: 'اختار الميعاد اللي يناسبك',
+    location: 'في القاهرة (GMT+2) · وبشتغل مع عملاء من أي حتة',
   },
   notFound: {
     label: 'خطأ 404',

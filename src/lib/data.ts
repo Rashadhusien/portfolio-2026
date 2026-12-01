@@ -28,6 +28,7 @@ export type Site = {
   availableFrom: string;
   cvUrl: string;
   youtube: string;
+  calUrl: string;
 };
 
 export const site: Site = {
@@ -37,7 +38,8 @@ export const site: Site = {
   role: 'Front-End Developer',
   roleAr: 'مطور واجهات ويب',
   tagline: 'A developer who ships real projects, and is learning code × biology in public.',
-  url: 'https://www.rashadhussein.com',
+  // Temporary address until the domain (rashadhussein.com) is bought — then change it back here only.
+  url: 'https://rashad-hussein.vercel.app',
   email: 'rashadelrifai@gmail.com',
   whatsapp: 'https://wa.me/201036566152',
   country: 'Egypt',
@@ -50,6 +52,8 @@ export const site: Site = {
   // PDF in public/ — leave '' to hide the "Download CV" buttons.
   cvUrl: '/cv.pdf',
   youtube: 'https://www.youtube.com/@code-with-rashad',
+  // Booking link, e.g. 'https://cal.com/<username>/30min' — leave '' to hide the "Book a call" option.
+  calUrl: '',
 };
 
 // Nav — header links (kept short) and the full menu
@@ -58,7 +62,7 @@ export const navLinks: navLinkType[] = [
   { label: 'Projects', url: '#works' },
   { label: 'About', url: '#about-me-section' },
   { label: 'Content', url: '/content' },
-  { label: 'Contact', url: '#contact-section' },
+  { label: 'Contact', url: '/contact' },
 ];
 
 export const navbarLinks: navLinkType[] = [
@@ -69,7 +73,7 @@ export const navbarLinks: navLinkType[] = [
   { label: 'Experience', url: '#experience' },
   { label: 'Testimonials', url: '#testimonials-section' },
   { label: 'Content', url: '/content' },
-  { label: 'Contact', url: '#contact-section' },
+  { label: 'Contact', url: '/contact' },
 ];
 
 export const socialLinks: navLinkType[] = [
@@ -490,6 +494,50 @@ export const ui = {
     playlist: 'watch the playlist',
     soon: 'first episodes coming soon',
     follow: 'Follow along',
+  },
+  contactPage: {
+    metaTitle: `Contact — work with ${site.name}`,
+    metaDescription:
+      'Tell me about your project: a website, a web app or a speed-up. I read every message myself.',
+    label: 'Contact',
+    title: 'Let’s build something real.',
+    intro:
+      'Tell me what you need — a website, a web app, or making an existing one faster. A few details help me answer properly.',
+    form: {
+      name: 'Your name',
+      email: 'Email',
+      type: 'What do you need?',
+      types: ['Website', 'Web app', 'Landing page', 'Speed & SEO', 'Something else'],
+      budget: 'Budget (USD)',
+      budgets: ['Under $500', '$500 – $1,500', '$1,500 – $5,000', '$5,000+', 'Not sure yet'],
+      timeline: 'When do you need it?',
+      timelines: ['As soon as possible', 'Within a month', 'Flexible'],
+      message: 'Tell me about the project',
+      messageHint: 'What is it, who is it for, and anything I should know.',
+      send: 'Send message',
+      sending: 'Sending…',
+    },
+    success: {
+      title: 'Got it — thank you!',
+      text: 'Your message is in my inbox. I’ll reply to your email soon.',
+      again: 'Send another message',
+    },
+    errors: {
+      invalid: 'Please check the highlighted fields.',
+      name: 'Please write your name.',
+      email: 'Please write a valid email.',
+      message: 'A few more words please (at least 20 characters).',
+      failed: 'Something went wrong sending your message. Please try WhatsApp or email instead.',
+      tooFast: 'That was fast — please try again in a few seconds.',
+    },
+    other: 'Prefer something faster?',
+    whatsapp: 'WhatsApp',
+    whatsappNote: 'Quickest reply',
+    whatsappText: 'Hi Rashad! I found your portfolio and I have a project I’d like to talk about.',
+    emailNote: 'For longer briefs and files',
+    call: 'Book a 30-min call',
+    callNote: 'Pick a time that suits you',
+    location: 'Based in Cairo (GMT+2) · working with clients anywhere',
   },
   notFound: {
     label: 'Error 404',

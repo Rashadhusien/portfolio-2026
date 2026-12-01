@@ -8,7 +8,7 @@ import { useDict } from '@/lib/i18n-client';
 
 export function People() {
   const ref = useRef<HTMLElement>(null);
-  const { site, testimonials, ui } = useDict();
+  const { testimonials, ui, href } = useDict();
   const t = ui.testimonials;
 
   useGSAP(
@@ -114,9 +114,7 @@ export function People() {
             {t.invite}
           </p>
           <a
-            href={site.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={href('/contact')}
             className="bg-ink text-paper hover:bg-red shrink-0 self-start rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors lg:self-center"
           >
             {t.inviteCta} ↗

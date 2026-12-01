@@ -9,7 +9,7 @@ import { Globe } from '@/components/design/Globe';
 import { useDict } from '@/lib/i18n-client';
 
 export function Contact() {
-  const { site, ui } = useDict();
+  const { site, ui, href } = useDict();
   const t = ui.contact;
   useGSAP(() => {
     animateSplitText(
@@ -50,7 +50,7 @@ export function Contact() {
             />
           </div>
           <div className="mt-[5%] flex scale-150 items-center lg:scale-[1.5] xl:scale-[3] 2xl:scale-[3.5]">
-            <Button label={t.cta} url={site.whatsapp} variant="red" />
+            <Button label={t.cta} url={href('/contact')} variant="red" />
           </div>
         </div>
         <div className="absolute bottom-5 flex w-full items-center justify-center px-5 md:justify-between">

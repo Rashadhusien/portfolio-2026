@@ -2,7 +2,7 @@
 
 Personal portfolio of **Rashad Hussein**, a full-stack developer from Egypt building fast, animated websites and web apps with Next.js.
 
-🌐 **Live:** [rashadhussein.com](https://www.rashadhussein.com)
+🌐 **Live:** [rashad-hussein.vercel.app](https://rashad-hussein.vercel.app) (custom domain coming)
 
 ## Tech stack
 
