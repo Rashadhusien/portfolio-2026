@@ -30,10 +30,11 @@ export function Button({ label, url, onClick, className, variant = 'ink' }: Butt
   if (url && !url.startsWith('#')) {
     return (
       <a
-          href={url}
+        href={url}
         className={`${sharedClass} ${className ?? ''}`}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...(url.startsWith('/') && !url.endsWith('.pdf')
+          ? {}
+          : { target: '_blank', rel: 'noopener noreferrer' })}
       >
         <span aria-hidden="true" className={`ease-expo flex-center absolute bottom-0 left-0 z-10 my-auto size-full w-full will-change-auto translate-y-full text-nowrap rounded-t-[15rem] ${fillClass} transition-all duration-700 group-hover:translate-y-0 group-hover:rounded-none`}>
           {label}
