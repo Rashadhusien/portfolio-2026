@@ -195,7 +195,8 @@ const animateLoadingPath = (
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
     delay: reduceMotion ? 0.2 : 1.8,
-    bottom: '100%',
+    // transform (not `bottom`) so leaving the screen causes no layout shift
+    yPercent: -115,
     duration: 1,
     ease: 'power2.inOut',
     onStart: () => {

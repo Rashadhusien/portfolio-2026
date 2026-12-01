@@ -7,7 +7,6 @@ import {
   animateLoadingText,
   animateLoadingTextContainer,
 } from '@/lib/animations';
-import { useWindowSize } from '@/hooks/useWindowSize';
 import gsap from 'gsap';
 import { LifeGrid } from './LifeGrid';
 import { RHMark } from './RHMark';
@@ -17,26 +16,14 @@ export function LoadingScreen() {
   const pathRef = useRef<SVGPathElement>(null);
   const { site, ui } = useDict();
   const animatedRef = useRef(false);
-  const { width, height } = useWindowSize();
 
-  const getCurveHeight = () => {
-    let multiplier = 0.3;
-    if (width < 600) multiplier = 0.15;
-    else if (width < 900) multiplier = 0.2;
-    return height + height * multiplier;
-  };
-
-  const initialPath =
-    width > 0 && height > 0
-      ? `M0 0 L${width} 0 L${width} ${height} Q${width / 2} ${getCurveHeight()} 0 ${height}  L0 0`
-      : '';
-  const targetPath =
-    width > 0 && height > 0
-      ? `M0 0 L${width} 0 L${width} ${height} Q${width / 2} ${height} 0 ${height}  L0 0`
-      : '';
+  // Drawn in a fixed 100×115 viewBox so the screen renders in the first HTML
+  // (no measuring the window first → no pop-in / layout shift).
+  const initialPath = 'M0 0 H100 V100 Q50 115 0 100 Z';
+  const targetPath = 'M0 0 H100 V100 Q50 100 0 100 Z';
 
   useGSAP(() => {
-    if (!pathRef.current || width === 0 || height === 0 || animatedRef.current) return;
+    if (!pathRef.current || animatedRef.current) return;
     animatedRef.current = true;
 
     animateLoadingTextContainer();
@@ -51,21 +38,20 @@ export function LoadingScreen() {
     });
     animateLoadingText('span.loading-text');
     animateLoadingPath(pathRef.current, targetPath);
-  }, [width, height, targetPath]);
+  }, []);
 
-  if (width === 0 || height === 0) return null;
 
   return (
     <div
       id="loading-screen"
       aria-hidden="true"
-      className="flex-center fixed bottom-0 z-99999 size-full cursor-wait"
+      className="flex-center fixed inset-0 z-99999 size-full cursor-wait will-change-transform"
     >
-      <div className="size-full flex-col">
+      <div className="relative size-full flex-col">
         <svg
-          width={width}
-          height={height * 2}
-          className="fill-night absolute top-0 z-0 h-[calc(100%_+_300px)]"
+          viewBox="0 0 100 115"
+          preserveAspectRatio="none"
+          className="fill-night absolute top-0 left-0 z-0 h-[115%] w-full"
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>

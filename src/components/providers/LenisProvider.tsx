@@ -2,6 +2,8 @@
 
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { clearLenis, getLenis, setLenis, subscribeLenis } from '@/lib/lenis-store';
 
 export function useLenis() {
@@ -22,15 +24,16 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     instance.stop();
     setLenis(instance);
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      instance.raf(time);
-      rafId = requestAnimationFrame(raf);
-    };
-    rafId = requestAnimationFrame(raf);
+    // One animation loop for everything: Lenis runs on GSAP's ticker (instead of
+    // its own requestAnimationFrame loop) and keeps ScrollTrigger in sync.
+    gsap.registerPlugin(ScrollTrigger);
+    instance.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => instance.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       instance.destroy();
       clearLenis();
     };
