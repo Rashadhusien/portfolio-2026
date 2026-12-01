@@ -315,3 +315,9 @@ body.stop-scrolling {
 @media (prefers-reduced-motion: reduce) {
   .line-boil > g:not(:first-child) { display: none; }
 }
+
+/* Footer Life grid fades from the bottom up */
+.footer-grid {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+}

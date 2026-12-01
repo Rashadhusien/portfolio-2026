@@ -7,7 +7,8 @@ import { MyName, RHMark } from '@/components/design';
 import { HandNote } from '@/components/design/HandNote';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
-import { site } from '@/lib/data';
+import { now, site } from '@/lib/data';
+import { LifeGrid } from '@/components/design/LifeGrid';
 
 const heroIntro =
   'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.';
@@ -96,6 +97,41 @@ export function Hero() {
             </div>
 
             <div className="relative col-span-8 size-full overflow-clip text-end sm:col-span-4">
+              <aside
+                id="now-card"
+                aria-label="What I'm doing now"
+                className="bg-teal absolute top-0 right-0 hidden w-full max-w-sm translate-x-[110%] flex-col overflow-hidden rounded-[var(--radius-card)] text-start text-white shadow-[var(--shadow-card)] lg:flex"
+              >
+                <LifeGrid
+                  theme="ink"
+                  liveOpacity={0.35}
+                  density={0.2}
+                  fps={5}
+                  className="pointer-events-none absolute inset-0 size-full opacity-60"
+                />
+                <div className="relative p-6">
+                  <p className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase">
+                    <span className="bg-mustard rh-cursor-blink inline-block size-2.5 rounded-[var(--radius-cell)]" />
+                    Currently
+                  </p>
+                  <ul className="mt-4 space-y-3">
+                    {now.map((item) => (
+                      <li key={item.label} className="border-t border-white/25 pt-3">
+                        <span className="block font-mono text-[0.7rem] tracking-wider text-white/70 uppercase">
+                          {item.label}
+                        </span>
+                        {item.href ? (
+                          <a href={item.href} className="font-display text-lg leading-snug font-semibold underline-offset-4 hover:underline">
+                            {item.text} →
+                          </a>
+                        ) : (
+                          <span className="font-display text-lg leading-snug font-semibold">{item.text}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </aside>
               <div
                 id="available-for-work"
                 className="absolute right-0 bottom-0 flex translate-y-full flex-col items-end"

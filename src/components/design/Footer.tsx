@@ -42,7 +42,14 @@ export function Footer() {
   const userLocalTime = useClock();
 
   return (
-    <footer className="relative flex flex-col items-center justify-center gap-20 p-[2%]">
+    <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
+      {/* Life grid living in the footer: strongest at the bottom, fading upwards */}
+      <LifeGrid
+        liveOpacity={0.45}
+        density={0.24}
+        fps={6}
+        className="footer-grid pointer-events-none absolute inset-0 -z-10 size-full"
+      />
       <div className="grid w-full grid-cols-2 gap-y-10 text-base sm:gap-x-6 md:grid-cols-12">
         {footerSections.map((section) => (
           <nav
@@ -114,7 +121,6 @@ export function Footer() {
         </div>
       </div>
 
-      <LifeGrid liveOpacity={0.5} density={0.22} fps={6} className="h-28 w-full md:h-36" />
     </footer>
   );
 }
