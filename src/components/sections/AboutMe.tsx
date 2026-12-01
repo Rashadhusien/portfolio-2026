@@ -73,9 +73,9 @@ export function AboutMe() {
         </div>
         <div className="col-span-11 mt-10 md:col-span-8 md:col-start-6">
           <p className="heading-4 relative w-full max-w-[40ch] leading-snug font-medium text-balance">
-            I&apos;m Rashad, a full-stack developer from Egypt. I take projects
-            from idea to launch — design, frontend, backend and deployment — and
-            I care a lot about how a product feels, not only how it works.
+            I&apos;m Rashad, a front-end developer from Cairo. I take projects
+            from idea to launch, and I care a lot about how a product feels, not
+            only how it works.
           </p>
 
           <div className="text-tone-300 mt-[5%] flex justify-start gap-10 sm:gap-20">
@@ -83,13 +83,16 @@ export function AboutMe() {
               ( ABOUT ME )
             </p>
             <p className="heading-6 w-full text-balance sm:max-w-[40ch]">
-              I build with Next.js, React, TypeScript, PostgreSQL and GSAP. I&apos;ve
-              shipped event platforms, learning systems, content platforms and
-              business websites for clients and teams. <br />
+              Right now I&apos;m a front-end intern at 3D Diagnostix, and before that I
+              led IT for TEDx New Cairo STEM Youth. I&apos;ve shipped event platforms,
+              personal brand sites and learning tools for clients and teams. <br />
               <br />
-              When I&apos;m not coding, I share what I learn about web development
-              and freelancing on Instagram and TikTok as{' '}
-              <span className="font-bold">@rashadhussein.dev</span>.
+              I&apos;m also studying science and learning bioinformatics, and I teach
+              what I learn on YouTube as{' '}
+              <a href={site.youtube} target="_blank" rel="noopener noreferrer" className="decoration-red font-bold underline underline-offset-4">
+                Code with Rashad
+              </a>
+              .
             </p>
           </div>
 
@@ -105,15 +108,6 @@ export function AboutMe() {
             </dl>
           </div>
 
-          {site.cvUrl && (
-            <a
-              href={site.cvUrl}
-              download
-              className="bg-tone-200 text-tone-950 hover:bg-tone-400 mt-10 inline-block rounded-full px-6 py-3 text-sm font-bold uppercase transition-colors"
-            >
-              Download CV ↓
-            </a>
-          )}
         </div>
       </div>
     </section>
