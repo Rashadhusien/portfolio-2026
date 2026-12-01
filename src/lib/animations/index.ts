@@ -194,7 +194,8 @@ const animateLoadingPath = (
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
-    delay: reduceMotion ? 0.2 : 1.8,
+    // Shorter on phones: the intro shouldn't hold back the first interaction.
+    delay: reduceMotion ? 0.2 : window.innerWidth < 768 ? 1.2 : 1.8,
     // transform (not `bottom`) so leaving the screen causes no layout shift
     yPercent: -115,
     duration: 1,

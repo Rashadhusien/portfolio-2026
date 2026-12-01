@@ -3,12 +3,20 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AppShell } from '@/components/AppShell';
 import { LenisProvider } from '@/components/providers/LenisProvider';
-import { fontVariables } from '@/app/fonts';
 import { getDict, type Locale } from '@/lib/dict';
 import { LocaleProvider } from '@/lib/i18n-client';
 
 /** The <html> document shared by the English and Arabic root layouts. */
-export function RootDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
+/** `fonts` comes from the layout (src/fonts/en|ar) so each language preloads only its own fonts. */
+export function RootDocument({
+  locale,
+  fonts,
+  children,
+}: {
+  locale: Locale;
+  fonts: string;
+  children: ReactNode;
+}) {
   const { site, socialLinks } = getDict('en');
   const personJsonLd = {
     '@context': 'https://schema.org',
@@ -30,7 +38,7 @@ export function RootDocument({ locale, children }: { locale: Locale; children: R
     <html
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className={fontVariables}
+      className={fonts}
       suppressHydrationWarning
     >
       <body>
