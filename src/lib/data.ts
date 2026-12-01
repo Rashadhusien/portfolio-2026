@@ -45,6 +45,7 @@ export const navbarLinks: navLinkType[] = [
   ...navLinks.slice(0, 3),
   { label: 'Experience', url: '#experience' },
   ...navLinks.slice(3),
+  { label: 'Content', url: '/content' },
 ];
 
 export const socialLinks: navLinkType[] = [
@@ -267,3 +268,56 @@ export const testimonials: Testimonial[] = [
     profile: '/images/reda.webp',
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Content hub (/content) — from rashad-brand-system/README.md and course/PLAN.md
+// ---------------------------------------------------------------------------
+export type Pillar = {
+  key: 'build' | 'bio' | 'shorts';
+  title: string;
+  titleAr: string;
+  body: string;
+  color: 'red' | 'teal' | 'mustard';
+};
+
+export const pillars: Pillar[] = [
+  {
+    key: 'build',
+    title: 'Build in public',
+    titleAr: 'ببني قدامكم',
+    body: 'Real projects — freelance, products and work — and how they were built, step by step. Bugs included.',
+    color: 'red',
+  },
+  {
+    key: 'bio',
+    title: 'Code × Biology',
+    titleAr: 'كود × بيولوجي',
+    body: 'Perl and Python for biology and bioinformatics, from someone studying it right now.',
+    color: 'teal',
+  },
+  {
+    key: 'shorts',
+    title: 'Cody in a minute',
+    titleAr: 'كودي في دقيقة',
+    body: '1–2 minute shorts on design patterns, system design and AI.',
+    color: 'mustard',
+  },
+];
+
+export const course = {
+  title: 'Perl و BioPerl من الصفر',
+  titleEn: 'Perl & BioPerl from zero',
+  summary:
+    'A free Arabic course for biologists and anyone starting to code: 27 videos in 7 sections, each idea explained with an example from biology.',
+  // Set to the playlist URL once the first episode is published.
+  playlistUrl: '',
+  sections: [
+    { name: 'التفكير قبل الكود', en: 'Thinking before code', videos: 3 },
+    { name: 'أساسيات Perl', en: 'Perl basics', videos: 6 },
+    { name: 'المجموعات واللوب', en: 'Collections & loops', videos: 6 },
+    { name: 'النصوص والـ regex', en: 'Strings & regex', videos: 3 },
+    { name: 'ملفات ودوال', en: 'Files & subroutines', videos: 3 },
+    { name: 'BioPerl', en: 'BioPerl', videos: 4 },
+    { name: 'تطبيق', en: 'Practice programs', videos: 2 },
+  ],
+};
