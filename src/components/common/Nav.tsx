@@ -110,6 +110,8 @@ export function Nav({ onScrollLock }: NavProps) {
                   <a
                     href={l.url}
                     onClick={(e) => {
+                      // Page links ("/content") navigate normally; section links scroll.
+                      if (!l.url.startsWith('#')) return;
                       e.preventDefault();
                       handleGotoSection(l.url);
                     }}
@@ -149,7 +151,7 @@ export function Nav({ onScrollLock }: NavProps) {
       </div>
 
       <header className="padding-x! absolute inset-0 z-20 h-fit -translate-y-full pt-6 will-change-auto">
-        <nav className="flex justify-between">
+        <nav className="flex justify-between pr-16 lg:pr-24">
           <MagneticEffect
             divId="name-container"
             textId="name"
