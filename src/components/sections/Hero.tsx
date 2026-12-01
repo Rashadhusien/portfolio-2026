@@ -24,7 +24,7 @@ export function Hero() {
     <section className="padding-x! mb-[-100svh] py-0">
       <div
         id="hero"
-        className="sticky top-0 flex min-h-svh w-full items-end pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)]"
+        className="sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
       >
         <div className="relative flex w-full flex-col items-center">
           <div className="w-full items-end overflow-clip">
@@ -96,7 +96,7 @@ export function Hero() {
               />
             </div>
 
-            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-6 overflow-clip text-end sm:col-span-4">
+            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-4 overflow-clip text-end sm:col-span-4 md:h-[50vh]">
               <aside
                 id="now-card"
                 aria-label="What I'm doing now"
@@ -139,7 +139,7 @@ export function Hero() {
                 <p className="3xl:text-base block leading-snug font-medium -tracking-tight uppercase">
                   Available for freelance work
                 </p>
-                <h3 className="3xl:heading-1 heading-1-alt block leading-none font-bold -tracking-tight">
+                <h3 className="heading-2 block leading-none font-bold -tracking-tight">
                   {site.availableFrom}
                 </h3>
               </div>

@@ -88,11 +88,11 @@ export function Works() {
           text="Selected Works /"
           isFancyFont
           ariaHidden
-          className="heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-7"
+          className="font-display col-span-full text-[clamp(3rem,6.2vw,7.5rem)] leading-[0.95] font-semibold tracking-[-0.02em] lg:col-span-8"
         />
         <div
           id="selected-works-text"
-          className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-5"
+          className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-4"
         >
           <p className="heading-6 text-ink-muted uppercase">
             ( <span className="text-red-ink">{pad(works.length)}</span> Projects )
