@@ -21,10 +21,18 @@ type RHMarkProps = {
   variant?: 'ink' | 'paper';
   blink?: boolean;
   className?: string;
+  /** Class added to every cell (e.g. to animate the cells in). */
+  cellClassName?: string;
   title?: string;
 };
 
-export function RHMark({ variant = 'ink', blink = false, className, title }: RHMarkProps) {
+export function RHMark({
+  variant = 'ink',
+  blink = false,
+  className,
+  cellClassName,
+  title,
+}: RHMarkProps) {
   const cell = variant === 'ink' ? '#1B1A18' : '#F3EEE4';
   const cursor = variant === 'ink' ? '#DB3A2B' : '#F0503F';
   return (
@@ -37,7 +45,15 @@ export function RHMark({ variant = 'ink', blink = false, className, title }: RHM
     >
       <g fill={cell}>
         {RH_CELLS.map(([c, r]) => (
-          <rect key={`${c}-${r}`} x={c * 12} y={r * 12} width="10" height="10" rx="1" />
+          <rect
+            key={`${c}-${r}`}
+            x={c * 12}
+            y={r * 12}
+            width="10"
+            height="10"
+            rx="1"
+            className={cellClassName}
+          />
         ))}
       </g>
       <rect
@@ -47,7 +63,7 @@ export function RHMark({ variant = 'ink', blink = false, className, title }: RHM
         height="10"
         rx="1"
         fill={cursor}
-        className={blink ? 'rh-cursor-blink' : undefined}
+        className={[blink ? 'rh-cursor-blink' : '', cellClassName ?? ''].join(' ').trim() || undefined}
       />
     </svg>
   );

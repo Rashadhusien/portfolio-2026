@@ -6,6 +6,8 @@ import { Link } from '@/components/common/Link';
 import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
 import { Globe } from '@/components/design/Globe';
+import { ComicBurst } from '@/components/design/ComicBurst';
+import gsap from 'gsap';
 import { site } from '@/lib/data';
 
 export function Contact() {
@@ -17,6 +19,13 @@ export function Contact() {
       0.01,
       0,
     );
+    gsap.from('#contact-burst', {
+      scale: 0,
+      rotate: -20,
+      duration: 0.5,
+      ease: 'back.out(2.5)',
+      scrollTrigger: { trigger: '#contact-burst', start: 'top 85%', toggleActions: 'play none none reverse' },
+    });
   });
 
   return (
@@ -34,6 +43,9 @@ export function Contact() {
           loop
           playsInline
         />
+        <div id="contact-burst" className="absolute top-[8%] left-[6%] z-20 hidden md:block">
+          <ComicBurst text={site.availableFrom === 'Now' ? 'Open for work!' : `From ${site.availableFrom}!`} className="h-36 w-44 lg:h-44 lg:w-56" />
+        </div>
         <div className="flex-center z-10 flex-col gap-y-10">
           <p className="heading-4 text-tone-300 max-w-[30ch] text-center font-mono">
             Your design is a masterpiece waiting to become alive.

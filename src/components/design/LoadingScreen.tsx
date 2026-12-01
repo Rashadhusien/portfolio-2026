@@ -8,6 +8,9 @@ import {
   animateLoadingTextContainer,
 } from '@/lib/animations';
 import { useWindowSize } from '@/hooks/useWindowSize';
+import gsap from 'gsap';
+import { LifeGrid } from './LifeGrid';
+import { RHMark } from './RHMark';
 
 export function LoadingScreen() {
   const pathRef = useRef<SVGPathElement>(null);
@@ -35,6 +38,15 @@ export function LoadingScreen() {
     animatedRef.current = true;
 
     animateLoadingTextContainer();
+    // The R mark assembles cell by cell, like cells coming alive.
+    gsap.from('.loading-cell', {
+      opacity: 0,
+      scale: 0,
+      transformOrigin: 'center',
+      duration: 0.35,
+      ease: 'back.out(2)',
+      stagger: { each: 0.04, from: 'random' },
+    });
     animateLoadingText('span.loading-text');
     animateLoadingPath(pathRef.current, targetPath);
   }, [width, height, targetPath]);
@@ -55,24 +67,26 @@ export function LoadingScreen() {
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>
+        <LifeGrid theme="ink" liveOpacity={0.35} className="absolute inset-0 z-[1] size-full" />
         <div
           id="text"
           style={{ transform: 'translateZ(0px)' }}
           className="text-paper z-1 font-display flex size-full flex-col items-center justify-center text-center text-4xl font-semibold opacity-0 md:text-6xl"
         >
-          <h3 className="overflow-clip">
-            <span className="loading-text inline-block translate-y-full will-change-auto">
-              Rashad
-            </span>
-          </h3>
+          <RHMark variant="paper" blink cellClassName="loading-cell" className="mb-8 size-20 md:size-28" />
           <p className="overflow-clip">
-            <span className="loading-text inline-block translate-y-full opacity-70 will-change-auto">
-              &copy; Portfolio {new Date().getFullYear()}
+            <span className="loading-text inline-block translate-y-full will-change-auto">
+              Rashad Hussein
+            </span>
+          </p>
+          <p className="overflow-clip font-mono text-base md:text-lg">
+            <span className="loading-text text-night-muted inline-block translate-y-full font-normal will-change-auto">
+              code × biology · {new Date().getFullYear()}
             </span>
           </p>
           <p className="heading-6 overflow-clip font-normal">
             <span className="loading-text absolute bottom-10 left-5 inline-block font-mono sm:left-14">
-              v2.0
+              v3.0
             </span>
             <span className="loading-text absolute right-5 bottom-10 inline-block animate-pulse font-mono sm:right-14">
               Loading...

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { Footer } from '@/components/design/Footer';
+import { ScreenCard } from '@/components/design/ScreenCard';
 import { site, works } from '@/lib/data';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -73,27 +73,14 @@ export default async function WorkPage({ params }: Props) {
         </header>
 
         <section aria-label="Project preview" className="mt-10">
-          <div className="flex-center relative aspect-video overflow-clip rounded-lg">
-            <Image
-              alt=""
-              src={work.imageBg}
-              fill
-              sizes="100vw"
-              className="object-cover"
-              priority
-            />
-            <video
+          <div className="flex-center bg-red relative overflow-clip rounded-[var(--radius-cam)] p-[6%]">
+            <ScreenCard
+              url={work.url}
+              video={work.video}
+              label={`${work.name} preview`}
               autoPlay
-              muted
-              loop
-              playsInline
-              poster={`${work.video}-poster.webp`}
-              aria-label={`${work.name} preview`}
-              className="relative z-10 w-[85%] rounded-md shadow-2xl"
-            >
-              <source src={`${work.video}.webm`} type="video/webm" />
-              <source src={`${work.video}.mp4`} type="video/mp4" />
-            </video>
+              className="w-full max-w-5xl"
+            />
           </div>
         </section>
 

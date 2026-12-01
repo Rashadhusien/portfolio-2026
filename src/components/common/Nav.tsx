@@ -172,7 +172,7 @@ export function Nav({ onScrollLock }: NavProps) {
           </MagneticEffect>
 
           <div className="flex justify-start">
-            <p className="heading-6 text-3xl text-tone-400 hidden font-bold uppercase select-none lg:block">
+            <p className="heading-6 text-3xl text-tone-400 hidden font-bold uppercase select-none xl:block">
               available for freelance <br />
               work and collaboration
             </p>

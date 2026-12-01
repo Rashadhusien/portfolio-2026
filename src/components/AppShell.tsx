@@ -34,7 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="1" stitchTiles="stitch" />
             <feBlend mode="screen" />
           </filter>
-          <rect width="100%" height="100%" filter="url(#noise)" opacity="0.15" />
+          <rect width="100%" height="100%" filter="url(#noise)" opacity="0.08" />
         </svg>
       </div>
 

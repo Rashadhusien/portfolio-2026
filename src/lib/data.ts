@@ -60,7 +60,8 @@ export type Service = {
   title: string;
   body: string;
   headings: string[];
-  shape: 'star' | 'blob' | 'octagon';
+  /** Game of Life pattern shown next to the service */
+  shape: 'glider' | 'beacon' | 'blinker';
 };
 
 export const services: Service[] = [
@@ -68,19 +69,19 @@ export const services: Service[] = [
     title: 'Web Development',
     body: 'I build custom-coded websites for your brand — scalable, fast, accessible, and with engaging animations that give users a memorable experience.',
     headings: ['Modern Websites', 'Motion & Animations', 'Scalability'],
-    shape: 'star',
+    shape: 'glider',
   },
   {
     title: 'Full-Stack Apps',
     body: 'I develop complete web applications — from database and API to dashboard and UI — like event management systems, learning platforms and content platforms.',
     headings: ['Next.js & PostgreSQL', 'Dashboards & Auth', 'Complex Integrations'],
-    shape: 'blob',
+    shape: 'beacon',
   },
   {
     title: 'Optimization',
     body: 'Your website deserves to be seen. I improve load times, SEO and responsiveness so your site runs smoothly on every device.',
     headings: ['Performance', 'Responsive Design', 'SEO'],
-    shape: 'octagon',
+    shape: 'blinker',
   },
 ];
 
@@ -91,7 +92,6 @@ export type Work = {
   category: string;
   tags: string[];
   video: string; // path without extension; .webm (and optional .mp4) are looked up
-  imageBg: string;
   url: string;
   year: string;
   /** One-paragraph overview shown on the case-study page. */
@@ -111,7 +111,6 @@ export const works: Work[] = [
     category: 'Frontend & Backend',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'TEDx'],
     video: '/videos/work4',
-    imageBg: '/images/4.webp',
     url: 'https://www.tedxnewcairostemyouth.org/',
     year: '2026',
     summary:
@@ -124,7 +123,6 @@ export const works: Work[] = [
     category: 'Business Website',
     tags: ['WordPress', 'WooCommerce', 'Elementor'],
     video: '/videos/work1',
-    imageBg: '/images/1.webp',
     url: 'https://linkdesign.site/',
     year: '2025',
     summary:
@@ -137,7 +135,6 @@ export const works: Work[] = [
     category: 'Full Stack & Content Management',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'GSAP'],
     video: '/videos/work5',
-    imageBg: '/images/5.webp',
     url: 'https://portfolio-arwa.vercel.app/',
     year: '2025',
     summary:
@@ -150,7 +147,6 @@ export const works: Work[] = [
     category: 'Full Stack & Animation & LMS',
     tags: ['Next.js', 'Animation', 'SQL', 'shadcn/ui'],
     video: '/videos/work2',
-    imageBg: '/images/2.webp',
     url: 'https://cody-nine-iota.vercel.app/',
     year: '2024',
     summary:
@@ -163,7 +159,6 @@ export const works: Work[] = [
     category: 'Full Stack & Storage',
     tags: ['Next.js', 'Tailwind', 'AI'],
     video: '/videos/work3',
-    imageBg: '/images/3.webp',
     url: 'https://storage-managment-indol.vercel.app/',
     year: '2024',
     summary:

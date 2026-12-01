@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useGSAP } from '@gsap/react';
 import { animateHeroNav, hasIntroPlayed } from '@/lib/animations';
 import { MyName, RHMark } from '@/components/design';
+import { HandNote } from '@/components/design/HandNote';
 import { Button } from '@/components/common/Button';
 import { SplitText } from '@/components/SplitText';
 import { site } from '@/lib/data';
@@ -75,6 +76,11 @@ export function Hero() {
               id="profile-container"
               className="relative col-span-4 mt-10 h-[20vh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50vh]"
             >
+              <HandNote
+                text="that's me"
+                className="absolute -top-12 -left-28 z-3 hidden lg:flex"
+                arrowClassName="rotate-[25deg]"
+              />
               <div className="overlay bg-tone-50 absolute inset-0 z-2" />
               <Image
                 id="profile-img"
