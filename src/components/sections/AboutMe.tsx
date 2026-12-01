@@ -63,7 +63,7 @@ export function AboutMe() {
       <div className="padding-y! md:column-gap! mt-6 grid grid-cols-12">
         <div className="pointer-events-none col-span-full content-end rounded-lg select-none md:col-span-4">
           <Image
-            src="/images/profile2.webp"
+            src="/images/profile.webp"
             alt="Rashad Hussein"
             sizes="(min-width: 768px) 33vw, 100vw"
             width={600}
