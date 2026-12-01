@@ -333,7 +333,7 @@ html[lang='ar'] {
 html[lang='ar'] :is(h1, h2, h3, h4, p, span, em, a, li, dd, dt, blockquote) {
   letter-spacing: 0 !important;
 }
-html[lang='ar'] :is(.heading-1, .heading-1-alt, .heading-2, .heading-3, #hero-name) {
+html[lang='ar'] :is(.heading-1, .heading-1-alt, .heading-2, .heading-3) {
   line-height: 1.25 !important;
 }
 html[lang='ar'] .heading-4,
@@ -347,4 +347,8 @@ html[lang='ar'] .heading-6 {
 html[lang='ar'] .font-display:not(h1, h2, h3, #hero-name, .letters) {
   font-family: var(--font-sans);
   font-weight: 600;
+}
+
+html[lang='ar'] #hero-name {
+  line-height: 1.15;
 }

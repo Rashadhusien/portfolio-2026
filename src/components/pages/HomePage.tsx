@@ -13,7 +13,7 @@ export function HomePage() {
     <div id="app" className="relative min-h-full">
       <main className="relative min-h-full">
         <Hero />
-        <div className="bg-paper relative">
+        <div className="bg-paper-raised relative z-10 rounded-t-[2.5rem] shadow-[0_-30px_60px_-10px_rgba(27,26,24,0.18)] ring-1 ring-black/5">
           <Services />
           <Marquee />
           <Works />

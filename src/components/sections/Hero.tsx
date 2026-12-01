@@ -79,8 +79,8 @@ export function Hero() {
             >
               <HandNote
                 text={t.handNote}
-                className="absolute -top-12 -left-28 z-3 hidden lg:flex"
-                arrowClassName="rotate-[25deg]"
+                className="absolute -top-12 -start-28 z-3 hidden lg:flex"
+                arrowClassName="rotate-[25deg] rtl:-scale-x-100 rtl:-rotate-[25deg]"
               />
               <div className="overlay bg-tone-50 absolute inset-0 z-2" />
               <Image

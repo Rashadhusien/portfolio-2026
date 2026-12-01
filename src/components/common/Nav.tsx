@@ -183,10 +183,16 @@ export function Nav({ onScrollLock }: NavProps) {
           </MagneticEffect>
 
           <div className="flex justify-start">
-            <p className="heading-6 text-3xl text-tone-400 hidden font-bold uppercase select-none xl:block">
-              {t.tagline[0]} <br />
-              {t.tagline[1]}
-            </p>
+            {locale === 'ar' ? (
+              <p className="text-tone-400 hidden self-center text-base font-bold whitespace-nowrap select-none xl:block">
+                {t.tagline.join(' ')}
+              </p>
+            ) : (
+              <p className="heading-6 text-tone-400 hidden text-3xl font-bold uppercase select-none xl:block">
+                {t.tagline[0]} <br />
+                {t.tagline[1]}
+              </p>
+            )}
           </div>
           <div className="flex">
             <ul className="w-full flex-1 gap-1 overflow-y-hidden text-lg font-medium md:flex md:gap-2 md:text-xl lg:gap-4 lg:text-2xl xl:text-3xl">
