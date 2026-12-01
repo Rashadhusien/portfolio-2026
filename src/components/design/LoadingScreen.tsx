@@ -15,7 +15,6 @@ import { useDict } from '@/lib/i18n-client';
 export function LoadingScreen() {
   const pathRef = useRef<SVGPathElement>(null);
   const { site, ui } = useDict();
-  const animatedRef = useRef(false);
 
   // Drawn in a fixed 100×115 viewBox so the screen renders in the first HTML
   // (no measuring the window first → no pop-in / layout shift).
@@ -23,8 +22,8 @@ export function LoadingScreen() {
   const targetPath = 'M0 0 H100 V100 Q50 100 0 100 Z';
 
   useGSAP(() => {
-    if (!pathRef.current || animatedRef.current) return;
-    animatedRef.current = true;
+    // useGSAP reverts everything on cleanup, so a second run (React StrictMode) starts clean.
+    if (!pathRef.current) return;
 
     animateLoadingTextContainer();
     // The R mark assembles cell by cell, like cells coming alive.

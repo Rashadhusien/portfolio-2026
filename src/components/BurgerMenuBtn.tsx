@@ -14,7 +14,7 @@ export function BurgerMenuBtn({ onClick, isOpen, className, id }: BurgerMenuBtnP
   const { ui } = useDict();
   return (
     <MagneticEffect divId="magneto" textId="magnetoText">
-      <div id={id} className={`fixed top-7 right-7 z-20 ${className ?? ''}`}>
+      <div id={id} className={`fixed top-7 end-7 z-20 ${className ?? ''}`}>
         <button
           type="button"
           id="magneto"
