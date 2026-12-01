@@ -68,7 +68,7 @@ export function Hero() {
 
               <div className="relative origin-left overflow-hidden sm:scale-150">
                 <div id="contact-btn" className="flex -translate-y-full">
-                  <Button label={t.cta} url={site.whatsapp} variant="red" />
+                  <Button label={t.cta} url={href('/contact')} variant="red" />
                 </div>
               </div>
             </div>
