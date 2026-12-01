@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AppShell } from '@/components/AppShell';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { fontVariables } from '@/app/fonts';
@@ -38,6 +40,9 @@ export function RootDocument({ locale, children }: { locale: Locale; children: R
             <AppShell>{children}</AppShell>
           </LenisProvider>
         </LocaleProvider>
+        {/* Vercel Web Analytics + Speed Insights (no cookies; only active on Vercel) */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
