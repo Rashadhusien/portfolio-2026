@@ -113,7 +113,7 @@
 - [ ] ⏸️ **Cache Components + Partial Prefetching + `<Activity>`** — جربناه ووقفناه. السبب: كل صفحات الموقع static أصلًا، فمفيش مكسب في الـ rendering. والـ Partial Prefetching بيجيب صفحات المشاريع والبوستات *بعد* الضغطة بدل قبلها (أبطأ). والـ Activity بيسيب الصفحة القديمة مستخبية في الـ DOM، وده هيبوّظ كود GSAP اللي بيدوّر على `#hero` وأخواتها. هنرجعله لما Next 17 يخليه default. اللي لازم يتغير ساعتها: نشيل `dynamicParams` (4 صفحات) و `dynamic = 'force-static'` (2 rss)، و `new Date()` في LoadingScreen / Footer / ContactForm / LifeGrid.
 - [ ] ➡️ **Server Components أكتر** — اتنقلت لـ Phase 19 (تحت).
 - [ ] **فورم التواصل بـ `useActionState` و `useOptimistic`**: رسالة "اتبعت ✓" فورًا، و validation من غير JS زيادة.
-- [ ] **Node 22** محليًا (الـ CI عليه أصلًا؛ الجهاز لسه على 20.15، ومحتاج تنزّله انت) ← بعدها نحدّث **shiki 4** ونشيل تثبيت **Tailwind 4.3.3**.
+- [x] **Node** اتحدث على الجهاز (26) ← **shiki 4.6** و **Tailwind 4.3.5** (اتشال التثبيت على 4.3.3).
 
 ---
 
