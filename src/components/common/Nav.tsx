@@ -16,7 +16,7 @@ import {
   navbarScale,
 } from '@/lib/animations';
 import { useDict } from '@/lib/i18n-client';
-import { switchLocalePath } from '@/lib/dict';
+import { switchLocalePath } from '@/lib/locale';
 import { gotoSection } from '@/lib/functions';
 import { MEDIA, matches } from '@/lib/media';
 import { useSwipe } from '@/lib/swipe';
@@ -28,6 +28,7 @@ type NavProps = {
 };
 
 export function Nav({ onScrollLock }: NavProps) {
+  'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();

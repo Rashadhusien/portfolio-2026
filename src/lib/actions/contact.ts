@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { Resend } from 'resend';
 import { getDict, type Locale } from '@/lib/dict';
+import { validateContact, type ContactErrors, type ContactValues } from '@/lib/contact-rules';
 
 export type ContactState =
   | { status: 'idle' }
@@ -10,7 +11,9 @@ export type ContactState =
   | {
       status: 'error';
       code: 'invalid' | 'failed' | 'tooFast';
-      fields?: Partial<Record<'name' | 'email' | 'message', true>>;
+      fields?: ContactErrors;
+      /** React resets the form after an action, so the typed values come back to refill it. */
+      values?: ContactValues;
     };
 
 // Best-effort limit per IP (instances are reused on Fluid Compute, so this catches bursts).
@@ -42,8 +45,6 @@ export async function sendContactMessage(
 
   // Spam guards: hidden honeypot field + a minimum time on the page.
   if (clean(formData.get('website'), 200)) return { status: 'ok' };
-  const startedAt = Number(formData.get('startedAt') ?? 0);
-  if (!startedAt || Date.now() - startedAt < 3000) return { status: 'error', code: 'tooFast' };
 
   const name = clean(formData.get('name'), 80);
   const email = clean(formData.get('email'), 120);
@@ -55,21 +56,22 @@ export async function sendContactMessage(
   const type = pick('type', f.types);
   const budget = pick('budget', f.budgets);
   const timeline = pick('timeline', f.timelines);
+  const values: ContactValues = { name, email, message, type, budget, timeline };
 
-  const fields: Partial<Record<'name' | 'email' | 'message', true>> = {};
-  if (name.length < 2) fields.name = true;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) fields.email = true;
-  if (message.length < 20) fields.message = true;
-  if (Object.keys(fields).length) return { status: 'error', code: 'invalid', fields };
+  const startedAt = Number(formData.get('startedAt') ?? 0);
+  if (!startedAt || Date.now() - startedAt < 3000) return { status: 'error', code: 'tooFast', values };
+
+  const fields = validateContact({ name, email, message });
+  if (Object.keys(fields).length) return { status: 'error', code: 'invalid', fields, values };
 
   const h = await headers();
   const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  if (rateLimited(ip)) return { status: 'error', code: 'tooFast' };
+  if (rateLimited(ip)) return { status: 'error', code: 'tooFast', values };
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error('[contact] RESEND_API_KEY is not set');
-    return { status: 'error', code: 'failed' };
+    return { status: 'error', code: 'failed', values };
   }
 
   const lines = [
@@ -95,11 +97,11 @@ export async function sendContactMessage(
     });
     if (error) {
       console.error('[contact] Resend error', error.name);
-      return { status: 'error', code: 'failed' };
+      return { status: 'error', code: 'failed', values };
     }
     return { status: 'ok' };
   } catch (err) {
     console.error('[contact] send failed', err instanceof Error ? err.message : err);
-    return { status: 'error', code: 'failed' };
+    return { status: 'error', code: 'failed', values };
   }
 }

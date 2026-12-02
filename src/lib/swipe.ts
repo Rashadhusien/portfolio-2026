@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useEffectEvent, type RefObject } from 'react';
 
 type SwipeHandlers = {
   /** Finger moved towards the left / right edge of the screen (physical directions). */
@@ -17,10 +17,10 @@ const MAX_TIME = 600; // ms: slower drags are scrolling or reading, not a swipe
  * inside the element keeps working; a swipe only counts when it is clearly one direction.
  */
 export function useSwipe(ref: RefObject<HTMLElement | null>, handlers: SwipeHandlers) {
-  const latest = useRef(handlers);
-  useEffect(() => {
-    latest.current = handlers;
-  });
+  // Always calls the latest handlers without re-adding the touch listeners.
+  const swipe = useEffectEvent((dir: 'left' | 'right' | 'down') =>
+    (dir === 'left' ? handlers.onLeft : dir === 'right' ? handlers.onRight : handlers.onDown)?.(),
+  );
 
   useEffect(() => {
     const el = ref.current;
@@ -41,9 +41,9 @@ export function useSwipe(ref: RefObject<HTMLElement | null>, handlers: SwipeHand
       start = null;
       if (!quick) return;
       if (Math.abs(dx) > MIN_DISTANCE && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        (dx > 0 ? latest.current.onRight : latest.current.onLeft)?.();
+        swipe(dx > 0 ? 'right' : 'left');
       } else if (dy > MIN_DISTANCE && dy > Math.abs(dx) * 1.5) {
-        latest.current.onDown?.();
+        swipe('down');
       }
     };
 

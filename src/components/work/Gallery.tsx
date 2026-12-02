@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useDict } from '@/lib/i18n-client';
 import { useSwipe } from '@/lib/swipe';
 
@@ -9,6 +9,7 @@ type Shot = { src: string; kind: 'desktop' | 'mobile' };
 
 /** Real screenshots of a project: desktop shots in a browser frame, phone shots in a phone frame, with a lightbox. */
 export function Gallery({ name, url, shots }: { name: string; url: string; shots: Shot[] }) {
+  'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const { ui } = useDict();
   const t = ui.work;
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -16,23 +17,22 @@ export function Gallery({ name, url, shots }: { name: string; url: string; shots
   const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   const alt = (s: Shot) => `${name} — ${s.kind === 'mobile' ? t.shotMobile : t.shotDesktop}`;
 
-  const show = useCallback((i: number) => {
+  const show = (i: number) => {
     setOpen(i);
     dialogRef.current?.showModal();
-  }, []);
-  const close = useCallback(() => dialogRef.current?.close(), []);
-  const step = useCallback(
-    (d: number) => setOpen((i) => (i === null ? i : (i + d + shots.length) % shots.length)),
-    [shots.length],
-  );
+  };
+  const close = () => dialogRef.current?.close();
+  const step = (d: number) => setOpen((i) => (i === null ? i : (i + d + shots.length) % shots.length));
+
+  // Reads the latest `step` without re-subscribing the listeners.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') step(document.dir === 'rtl' ? -1 : 1);
+    if (e.key === 'ArrowLeft') step(document.dir === 'rtl' ? 1 : -1);
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') step(document.dir === 'rtl' ? -1 : 1);
-      if (e.key === 'ArrowLeft') step(document.dir === 'rtl' ? 1 : -1);
-    };
     const onClose = () => setOpen(null);
     dialog.addEventListener('keydown', onKey);
     dialog.addEventListener('close', onClose);
@@ -40,7 +40,7 @@ export function Gallery({ name, url, shots }: { name: string; url: string; shots
       dialog.removeEventListener('keydown', onKey);
       dialog.removeEventListener('close', onClose);
     };
-  }, [step]);
+  }, []);
 
   // Phones: swipe to the next shot (towards the reading direction), swipe down to close.
   useSwipe(dialogRef, {

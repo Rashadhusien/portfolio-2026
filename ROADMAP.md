@@ -1,6 +1,6 @@
 # خطة الموقع لقدام — Roadmap
 
-> آخر تحديث: 2 ديسمبر 2026 · production: **v2.6.1** على `main` ← https://rashad-hussein.vercel.app
+> آخر تحديث: 3 ديسمبر 2026 · production: **v2.7.0** على `main` ← https://rashad-hussein.vercel.app
 > اللي اتعمل في الأول (Phases 1–10) مكتوب في [PORTFOLIO-ANALYSIS.md](PORTFOLIO-ANALYSIS.md) و [BRAND-PLAN.md](BRAND-PLAN.md).
 
 ## الوضع دلوقتي
@@ -9,7 +9,7 @@
 |---|---|
 | الموقع | ✅ live على Vercel، إنجليزي `/` وعربي `/ar`، فيه مدونة وصفحة تواصل و case studies |
 | الفروع | `main` = production (أي push بيعمل deploy) · `develop` = preview · branch لكل phase |
-| الإصدارات | v2.0 البراند · v2.1–2.2 سرعة الموبايل · v2.3 التواصل · v2.4 case studies · v2.5 المدونة · v2.6 اللمسات (dark mode، Ctrl+K، Life grid) · v2.6.1 إصلاحات PageSpeed |
+| الإصدارات | v2.0 البراند · v2.1–2.2 سرعة الموبايل · v2.3 التواصل · v2.4 case studies · v2.5 المدونة · v2.6 اللمسات (dark mode، Ctrl+K، Life grid) · v2.6.1 إصلاحات PageSpeed · v2.7 mobile first |
 | PageSpeed (قبل v2.6.1) | موبايل: EN 89 · AR 77 · ديسكتوب: EN 95 · AR 90 · SEO 100 · Best Practices 100 · Accessibility 97–100 |
 | الدومين | ⏸️ لسه (العنوان دلوقتي `rashad-hussein.vercel.app` في الـ canonical والـ sitemap) |
 
@@ -105,15 +105,15 @@
 
 **الهدف:** نستخدم المزايا الجديدة اللي بتخلي الموقع أسرع وأخف من غير ما شكله يتغير.
 
-- [ ] **React Compiler** (`reactCompiler: true`): بيعمل memo لوحده، فنشيل `useCallback` و`useMemo` اللي بإيدينا، والـ re-renders تقل.
-- [ ] **Cache Components** (`cacheComponents: true`) + `'use cache'` للداتا (البوستات، المشاريع، فيديوهات اليوتيوب): الصفحة بتطلع static shell فورًا والباقي بيكمل.
-- [ ] **Partial Prefetching + Instant navigation**: الـ Link بيجيب "هيكل" الصفحة مرة واحدة، فالتنقل بين المشاريع والبوستات يبقى لحظي.
-- [ ] **`<Activity>`** (بييجي مع Cache Components): لما ترجع لصفحة، الـ scroll والفيديو اللي كان شغال والفلتر بيفضلوا زي ما هم.
-- [ ] **Server Components أكتر**: السكشنز اللي من غير حركة (Services، Experience، People) تبقى server، والحركة بس في client جزء صغير. الهدف: الـ JS الأولاني يقل 20–30%.
+- [x] **كل لغة بتنزّل نصوصها بس**: الـ client كان بينزّل القاموسين (EN + AR) في كل صفحة. دلوقتي كل layout ليه provider بلغته (`i18n-en` / `i18n-ar`) والداتا المشتركة في `data.common.ts`.
+- [x] **React Compiler** بس على الـ components التفاعلية (`'use memo'`: الـ palette، الجاليري، المنيو، فورم التواصل). تشغيله على كل حاجة زوّد ~13 KB gz في كل صفحة من غير فايدة، لأن أغلب السكشنز بتترسم مرة واحدة والحركة كلها GSAP.
+- [x] **`useEffectEvent`** في الـ swipe والجاليري بدل الـ refs، وشيلنا `useCallback` / `useMemo` اليدوي.
+- [x] **فورم التواصل**: كان بيمسح كل اللي اتكتب لو فيه غلطة (React بيعمل reset للفورم بعد الـ action). دلوقتي القيم بترجع، ونفس القواعد بتتشيك في المتصفح الأول (من غير ما يروح للسيرفر، والـ focus بيروح لأول خانة غلط). `useOptimistic` مش مناسب هنا: "اتبعت ✓" قبل ما نتأكد إن الإيميل وصل يبقى كدب.
+- [x] **Next.js MCP**: `.mcp.json` فيه `next-devtools-mcp` (Claude Code هيسألك توافق عليه أول مرة).
+- [ ] ⏸️ **Cache Components + Partial Prefetching + `<Activity>`** — جربناه ووقفناه. السبب: كل صفحات الموقع static أصلًا، فمفيش مكسب في الـ rendering. والـ Partial Prefetching بيجيب صفحات المشاريع والبوستات *بعد* الضغطة بدل قبلها (أبطأ). والـ Activity بيسيب الصفحة القديمة مستخبية في الـ DOM، وده هيبوّظ كود GSAP اللي بيدوّر على `#hero` وأخواتها. هنرجعله لما Next 17 يخليه default. اللي لازم يتغير ساعتها: نشيل `dynamicParams` (4 صفحات) و `dynamic = 'force-static'` (2 rss)، و `new Date()` في LoadingScreen / Footer / ContactForm / LifeGrid.
+- [ ] ➡️ **Server Components أكتر** — اتنقلت لـ Phase 19 (تحت).
 - [ ] **فورم التواصل بـ `useActionState` و `useOptimistic`**: رسالة "اتبعت ✓" فورًا، و validation من غير JS زيادة.
-- [ ] **`useEffectEvent`** في الأماكن اللي فيها listeners (Lenis، الـ palette، الـ Life grid) بدل الـ refs.
-- [ ] **Node 22** محليًا (الـ CI عليه أصلًا) ← بعدها نحدّث **shiki 4** ونشيل تثبيت **Tailwind 4.3.3**.
-- [ ] **Next.js MCP** (`/_next/mcp`) في الـ dev: أي agent يشوف الأخطاء والـ routes والـ logs مباشرة.
+- [ ] **Node 22** محليًا (الـ CI عليه أصلًا؛ الجهاز لسه على 20.15، ومحتاج تنزّله انت) ← بعدها نحدّث **shiki 4** ونشيل تثبيت **Tailwind 4.3.3**.
 
 ---
 
@@ -122,6 +122,7 @@
 **الهدف:** حركة أنعم وأخف، وستايل بيكمّل البراند (code × biology).
 
 **أنيميشن أخف:**
+- [ ] **Server Components أكتر** (جاية من Phase 18): السكشنز (Services، Experience، People، AboutMe) client بس عشان `useGSAP`. لما الحركات البسيطة تتنقل لـ CSS، السكشن يبقى server وجزء صغير بس يفضل client. لوحدها كانت هتوفر ~3% بس (5–8 KB من 227 KB gz)، لكن مع شيل GSAP من السكشنز دي المكسب أكبر بكتير.
 - [ ] **CSS scroll-driven animations** (`animation-timeline: view()`): الحركات البسيطة وقت الـ scroll (fade، slide) تتنقل من ScrollTrigger لـ CSS بتشتغل على الـ compositor. بيحل جزء كبير من الـ "forced reflow" اللي في PageSpeed.
 - [ ] **GSAP SplitText** (بقى مجاني) بدل الـ SplitText بتاعنا: تقسيم أدق للعربي، و`autoSplit` لما الخط يتغير، و DOM أصغر.
 - [ ] تحميل **ScrollTrigger** للسكشنز اللي تحت بعد أول scroll بس.
@@ -207,8 +208,8 @@
 
 | الترتيب | Phase | ليه | الوقت |
 |---|---|---|---|
-| **1 ← الجاي** | 23 · Mobile first | أغلب الزوار من الموبايل، والقاعدة لازم تبقى موجودة قبل أي شغل جديد | 3–4 أيام |
-| 2 | 18 · Next 16 و React 19 | أساس لكل اللي بعده، وبيرفع السرعة | 2–3 أيام |
+| ✅ | 23 · Mobile first | أغلب الزوار من الموبايل، والقاعدة لازم تبقى موجودة قبل أي شغل جديد | 3–4 أيام |
+| **2 ← شغالين فيه** | 18 · Next 16 و React 19 | أساس لكل اللي بعده، وبيرفع السرعة | 2–3 أيام |
 | 3 | 22 · الاختبارات (Playwright + Lighthouse CI) | قبل ما نغيّر أنيميشن كتير، نتأكد إن مفيش حاجة بتبوظ | 1–2 يوم |
 | 4 | 19 · أنيميشن وستايل | أخف وأحلى، وبيصلح الـ forced reflow | 3–4 أيام |
 | 5 | 21 · SEO | أول ما الدومين يتشترى | 2 أيام |

@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { Cursor } from '@/components/design/Cursor';
@@ -18,14 +17,14 @@ if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
   (window as unknown as { gsap: typeof gsap }).gsap = gsap;
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const handleScrollLock = useCallback((isLocked: boolean) => {
-    const lenis = getLenis();
-    if (!lenis) return;
-    if (isLocked) lenis.stop();
-    else lenis.start();
-  }, []);
+function handleScrollLock(isLocked: boolean) {
+  const lenis = getLenis();
+  if (!lenis) return;
+  if (isLocked) lenis.stop();
+  else lenis.start();
+}
 
+export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <LoadingScreen />
