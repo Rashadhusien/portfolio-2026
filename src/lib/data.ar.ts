@@ -6,18 +6,14 @@ import { visiblePosts } from '@/content/blog/posts';
 import {
   site as siteEn,
   socialLinks as socialEn,
-  type Course,
-  type Experience,
-  type navLinkType,
-  type Pillar,
-  type Service,
-  type Site,
-  type Testimonial,
-  type UI,
-  type Work,
   works as worksEn,
   course as courseEn,
-} from './data';
+  type Course,
+  type navLinkType,
+  type Site,
+  type Work,
+} from './data.common';
+import type { Experience, Pillar, Service, Testimonial, UI } from './data';
 
 export const site: Site = {
   ...siteEn,

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { RootDocument } from '@/components/RootDocument';
+import { ArabicProvider } from '@/lib/i18n-ar';
 import { buildMetadata } from '@/lib/metadata';
 import { fontsAr } from '@/fonts/ar';
 import '../globals.css';
@@ -18,5 +19,5 @@ export const viewport: Viewport = {
 };
 
 export default function ArabicLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <RootDocument locale="ar" fonts={fontsAr}>{children}</RootDocument>;
+  return <RootDocument locale="ar" fonts={fontsAr} Strings={ArabicProvider}>{children}</RootDocument>;
 }

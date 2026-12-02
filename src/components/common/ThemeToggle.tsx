@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { registerPaletteCommand } from '@/components/common/CommandPalette';
-import { getDict } from '@/lib/dict';
 import { useDict } from '@/lib/i18n-client';
 import { toggleTheme, useSiteTheme } from '@/lib/theme';
 
@@ -39,14 +38,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 
 /** Adds "switch theme" to the command palette (mounted once, in AppShell). */
 export function ThemeCommand() {
-  useEffect(
-    () =>
-      registerPaletteCommand('theme', (locale) => ({
-        id: 'theme',
-        label: getDict(locale).ui.theme.command,
-        run: toggleTheme,
-      })),
-    [],
-  );
+  const label = useDict().ui.theme.command;
+  useEffect(() => registerPaletteCommand({ id: 'theme', label, run: toggleTheme }), [label]);
   return null;
 }

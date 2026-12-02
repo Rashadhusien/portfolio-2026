@@ -16,7 +16,7 @@ import {
   navbarScale,
 } from '@/lib/animations';
 import { useDict } from '@/lib/i18n-client';
-import { switchLocalePath } from '@/lib/dict';
+import { switchLocalePath } from '@/lib/locale';
 import { gotoSection } from '@/lib/functions';
 import { MEDIA, matches } from '@/lib/media';
 import { useSwipe } from '@/lib/swipe';

@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { AppShell } from '@/components/AppShell';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { getDict, type Locale } from '@/lib/dict';
-import { LocaleProvider } from '@/lib/i18n-client';
 import { themeInitScript } from '@/lib/theme';
 
 /** The <html> document shared by the English and Arabic root layouts. */
@@ -12,10 +11,13 @@ import { themeInitScript } from '@/lib/theme';
 export function RootDocument({
   locale,
   fonts,
+  Strings,
   children,
 }: {
   locale: Locale;
   fonts: string;
+  /** The layout's own language provider (i18n-en / i18n-ar), so the other language's data stays out of its bundle. */
+  Strings: ComponentType<{ children: ReactNode }>;
   children: ReactNode;
 }) {
   const { site, socialLinks } = getDict('en');
@@ -46,11 +48,11 @@ export function RootDocument({
         {/* First thing in <body>: sets light/dark before anything paints, so there's no flash. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
-        <LocaleProvider locale={locale}>
+        <Strings>
           <LenisProvider>
             <AppShell>{children}</AppShell>
           </LenisProvider>
-        </LocaleProvider>
+        </Strings>
         {/* Vercel Web Analytics + Speed Insights (no cookies; only active on Vercel) */}
         <Analytics />
         <SpeedInsights />
