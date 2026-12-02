@@ -2,6 +2,7 @@
 // النسخة العربي (مصري) — نفس شكل data.ts بالظبط.
 // القاعدة: مصري بسيط وصادق، والمصطلحات التقنية تفضل بالإنجليزي زي ما هي.
 // ---------------------------------------------------------------------------
+import { visiblePosts } from '@/content/blog/posts';
 import {
   site as siteEn,
   socialLinks as socialEn,
@@ -49,6 +50,8 @@ export const navbarLinks: navLinkType[] = [
   { label: 'الخبرة', url: '#experience' },
   { label: 'قالوا عني', url: '#testimonials-section' },
   { label: 'المحتوى', url: '/content' },
+  // Only once there's something to read (drafts are hidden in production).
+  ...(visiblePosts().length ? [{ label: 'المدونة', url: '/blog' }] : []),
   { label: 'كلّمني', url: '/contact' },
 ];
 
@@ -490,6 +493,23 @@ export const ui: UI = {
     call: 'احجز مكالمة 30 دقيقة',
     callNote: 'اختار الميعاد اللي يناسبك',
     location: 'في القاهرة (GMT+2) · وبشتغل مع عملاء من أي حتة',
+  },
+  blog: {
+    metaTitle: `ببني قدامكم — المدونة | ${site.name}`,
+    metaDescription: 'ملاحظات من مشاريع حقيقية: بنيت إيه، وإيه اللي باظ، واتعلمت إيه — بالمصري والإنجليزي.',
+    label: 'المدونة',
+    title: 'ببني قدامكم.',
+    intro: 'ملاحظات من مشاريع حقيقية — بنيت إيه، وإيه اللي باظ، واتعلمت إيه في السكة.',
+    read: 'اقرا',
+    minutes: (n: number) => `${n} دقايق قراية`,
+    empty: 'أول البوستات جاية في السكة.',
+    draft: 'مسودة',
+    back: 'كل البوستات',
+    rss: 'RSS',
+    otherLang: 'Read it in English',
+    next: 'اقرا كمان',
+    cta: 'عندك مشروع زي ده؟',
+    ctaButton: 'يلا نتكلم',
   },
   notFound: {
     label: 'خطأ 404',
