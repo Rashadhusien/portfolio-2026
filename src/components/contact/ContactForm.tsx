@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useState, type FormEvent } from 'react';
 import { sendContactMessage, type ContactState } from '@/lib/actions/contact';
+import { validateContact, type ContactErrors } from '@/lib/contact-rules';
 import { useDict } from '@/lib/i18n-client';
 
-function Chips({ name, label, options }: { name: string; label: string; options: string[] }) {
+function Chips({ name, label, options, value }: { name: string; label: string; options: string[]; value?: string }) {
   return (
     <fieldset>
       <legend className="text-ink-muted mb-3 font-mono text-xs tracking-wider uppercase">{label}</legend>
@@ -15,7 +16,7 @@ function Chips({ name, label, options }: { name: string; label: string; options:
               type="radio"
               name={name}
               value={o}
-              defaultChecked={i === 0 && name === 'type'}
+              defaultChecked={value ? o === value : i === 0 && name === 'type'}
               className="peer sr-only"
             />
             <span className="border-line peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-red hover:border-ink inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
@@ -43,6 +44,23 @@ export function ContactForm() {
   const [startedAt, setStartedAt] = useState('');
   const [formKey, setFormKey] = useState(0);
   const [dismissed, setDismissed] = useState<ContactState | null>(null);
+  // Errors found in the browser before sending (same rules as the server), so there's no round trip.
+  // They apply until the server answers again (`after` is the state they were found on).
+  const [local, setLocal] = useState<{ errors: ContactErrors; after: ContactState } | null>(null);
+
+  const checkFirst = (e: FormEvent<HTMLFormElement>) => {
+    const data = new FormData(e.currentTarget);
+    const errors = validateContact({
+      name: String(data.get('name') ?? ''),
+      email: String(data.get('email') ?? ''),
+      message: String(data.get('message') ?? ''),
+    });
+    const first = Object.keys(errors)[0];
+    if (!first) return setLocal(null);
+    e.preventDefault(); // not sent, so nothing is reset; the server checks again on the real send
+    setLocal({ errors, after: state });
+    e.currentTarget.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+  };
 
   useEffect(() => {
     // When the form was shown — used server-side to drop instant bot submissions.
@@ -72,9 +90,12 @@ export function ContactForm() {
     );
   }
 
-  const fields = state.status === 'error' ? state.fields ?? {} : {};
-  const errorText =
-    state.status === 'error'
+  const localErrors = local && local.after === state ? local.errors : null;
+  const fields = localErrors ?? (state.status === 'error' ? state.fields ?? {} : {});
+  const values = state.status === 'error' ? state.values ?? {} : {};
+  const errorText = localErrors
+    ? t.errors.invalid
+    : state.status === 'error'
       ? state.code === 'invalid'
         ? t.errors.invalid
         : state.code === 'tooFast'
@@ -86,6 +107,7 @@ export function ContactForm() {
     <form
       key={formKey}
       action={action}
+      onSubmit={checkFirst}
       noValidate
       className="bg-paper border-line space-y-8 rounded-[var(--radius-cam)] border p-6 md:p-10"
     >
@@ -107,6 +129,7 @@ export function ContactForm() {
           <input
             name="name"
             autoComplete="name"
+            defaultValue={values.name}
             required
             maxLength={80}
             aria-invalid={fields.name || undefined}
@@ -123,6 +146,7 @@ export function ContactForm() {
             type="email"
             dir="ltr"
             autoComplete="email"
+            defaultValue={values.email}
             required
             maxLength={120}
             aria-invalid={fields.email || undefined}
@@ -132,9 +156,9 @@ export function ContactForm() {
         </label>
       </div>
 
-      <Chips name="type" label={t.form.type} options={t.form.types} />
-      <Chips name="budget" label={t.form.budget} options={t.form.budgets} />
-      <Chips name="timeline" label={t.form.timeline} options={t.form.timelines} />
+      <Chips name="type" label={t.form.type} options={t.form.types} value={values.type} />
+      <Chips name="budget" label={t.form.budget} options={t.form.budgets} value={values.budget} />
+      <Chips name="timeline" label={t.form.timeline} options={t.form.timelines} value={values.timeline} />
 
       <label className="block">
         <span className="text-ink-muted mb-2 block font-mono text-xs tracking-wider uppercase">
@@ -145,6 +169,7 @@ export function ContactForm() {
           required
           rows={6}
           maxLength={4000}
+          defaultValue={values.message}
           placeholder={t.form.messageHint}
           aria-invalid={fields.message || undefined}
           className={`${inputClass(fields.message)} resize-y`}
