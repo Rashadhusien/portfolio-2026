@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
+import { ViewTransition } from 'react';
 import { Footer } from '@/components/design/Footer';
 import { ScreenCard } from '@/components/design/ScreenCard';
 import { Gallery } from '@/components/work/Gallery';
@@ -50,9 +51,11 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
               <bdi dir="ltr">( {String(index + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')} )</bdi> —{' '}
               {t.caseStudy}
             </p>
-            <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
-              {work.name}
-            </h1>
+            <ViewTransition name={`work-title-${work.slug}`} share="morph" default="none">
+              <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
+                {work.name}
+              </h1>
+            </ViewTransition>
           </div>
           <div className="col-span-full flex flex-wrap items-end gap-2 lg:col-span-4 lg:justify-end">
             {work.repo && (
@@ -78,13 +81,15 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
 
         <section aria-label={t.preview} className="mt-10">
           <div className="flex-center bg-red relative overflow-clip rounded-[var(--radius-cam)] p-[6%]">
-            <ScreenCard
-              url={work.url}
-              video={work.video}
-              label={`${work.name} — ${t.preview}`}
-              autoPlay
-              className="w-full max-w-5xl"
-            />
+            <ViewTransition name={`work-screen-${work.slug}`} share="morph" default="none">
+              <ScreenCard
+                url={work.url}
+                video={work.video}
+                label={`${work.name} — ${t.preview}`}
+                autoPlay
+                className="w-full max-w-5xl"
+              />
+            </ViewTransition>
           </div>
         </section>
 

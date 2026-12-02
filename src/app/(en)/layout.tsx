@@ -6,7 +6,14 @@ import '../globals.css';
 
 export const metadata: Metadata = buildMetadata('en', '/');
 
-export const viewport: Viewport = { colorScheme: 'only light', themeColor: '#F3EEE4' };
+// Light by default; dark (the ink theme) when the visitor's system or toggle asks for it.
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F3EEE4' },
+    { media: '(prefers-color-scheme: dark)', color: '#161513' },
+  ],
+};
 
 export default function EnglishLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <RootDocument locale="en" fonts={fontsEn}>{children}</RootDocument>;

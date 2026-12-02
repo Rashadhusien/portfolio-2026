@@ -11,6 +11,8 @@ export function buildMetadata(
   const title = overrides.title ?? ui.meta.title;
   const description = overrides.description ?? ui.meta.description;
   const url = localePath(locale, path);
+  // Arabic share image is a static PNG (npm run og:ar); next/og can't shape Arabic.
+  const image = locale === 'ar' ? '/og/ar/site.png' : '/opengraph-image';
   return {
     metadataBase: new URL(site.url),
     title,
@@ -44,8 +46,8 @@ export function buildMetadata(
       type: 'website',
       locale: locale === 'ar' ? 'ar_EG' : 'en_US',
       alternateLocale: locale === 'ar' ? 'en_US' : 'ar_EG',
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: site.name }],
+      images: [{ url: image, width: 1200, height: 630, alt: site.name }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: ['/opengraph-image'] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
