@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ViewTransition } from 'react';
 import NextLink from 'next/link';
 import { visiblePosts } from '@/content/blog/posts';
 import { Footer } from '@/components/design/Footer';
@@ -65,7 +66,9 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
               />
               <div className="relative max-w-3xl">
                 <PostMeta locale={locale} slug={first.slug} date={first.date} draft={first.draft} dark />
-                <h2 className="heading-2 mt-4 leading-tight font-semibold">{first.title[locale]}</h2>
+                <ViewTransition name={`post-title-${first.slug}`} share="morph" default="none">
+                  <h2 className="heading-2 mt-4 leading-tight font-semibold">{first.title[locale]}</h2>
+                </ViewTransition>
                 <p className="text-tone-300 mt-4 text-lg leading-relaxed">{first.description[locale]}</p>
                 <span className="bg-red text-on-red mt-8 inline-block rounded-full px-5 py-2.5 text-sm font-semibold uppercase transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
                   {t.read} {ui.arrow}
@@ -83,7 +86,9 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                     >
                       <div>
                         <PostMeta locale={locale} slug={p.slug} date={p.date} draft={p.draft} />
-                        <h2 className="heading-4 font-display mt-3 leading-snug font-semibold">{p.title[locale]}</h2>
+                        <ViewTransition name={`post-title-${p.slug}`} share="morph" default="none">
+                          <h2 className="heading-4 font-display mt-3 leading-snug font-semibold">{p.title[locale]}</h2>
+                        </ViewTransition>
                         <p className="text-ink-muted mt-3 leading-relaxed">{p.description[locale]}</p>
                       </div>
                       <ul className="flex flex-wrap gap-1.5">

@@ -5,6 +5,7 @@ import { AppShell } from '@/components/AppShell';
 import { LenisProvider } from '@/components/providers/LenisProvider';
 import { getDict, type Locale } from '@/lib/dict';
 import { LocaleProvider } from '@/lib/i18n-client';
+import { themeInitScript } from '@/lib/theme';
 
 /** The <html> document shared by the English and Arabic root layouts. */
 /** `fonts` comes from the layout (src/fonts/en|ar) so each language preloads only its own fonts. */
@@ -42,6 +43,8 @@ export function RootDocument({
       suppressHydrationWarning
     >
       <body>
+        {/* First thing in <body>: sets light/dark before anything paints, so there's no flash. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />
         <LocaleProvider locale={locale}>
           <LenisProvider>

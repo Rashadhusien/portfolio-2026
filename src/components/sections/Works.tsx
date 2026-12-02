@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, ViewTransition } from 'react';
 import NextLink from 'next/link';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
@@ -115,6 +115,7 @@ export function Works() {
             className="group bg-red text-on-red grid grid-cols-12 items-center gap-y-8 overflow-hidden rounded-[var(--radius-cam)] p-6 md:p-10 lg:gap-x-10"
           >
             <div className="col-span-full lg:col-span-7">
+              <ViewTransition name={`work-screen-${featured.slug}`} share="morph" default="none">
               <ScreenCard
                 url={featured.url}
                 video={featured.video}
@@ -124,6 +125,7 @@ export function Works() {
                 }}
                 className="w-full transition-transform duration-700 group-hover:-rotate-1 group-hover:scale-[1.02]"
               />
+              </ViewTransition>
             </div>
             <div className="col-span-full flex flex-col gap-5 lg:col-span-5">
               <p className="flex items-center gap-3 font-mono text-sm text-white/80 uppercase">
@@ -131,7 +133,9 @@ export function Works() {
                 <span className="h-px flex-1 bg-white/30" />
                 <span>{featured.year}</span>
               </p>
-              <h3 className="heading-2 leading-[1.02] font-semibold">{featured.name}</h3>
+              <ViewTransition name={`work-title-${featured.slug}`} share="morph" default="none">
+                <h3 className="heading-2 leading-[1.02] font-semibold">{featured.name}</h3>
+              </ViewTransition>
               <p className="font-mono text-xs tracking-wider text-white/80 uppercase">{featured.category}</p>
               <p className="text-base leading-relaxed text-white/90">{featured.summary}</p>
               <Tags work={featured} dark />
@@ -152,6 +156,7 @@ export function Works() {
                 className="group block"
               >
                 <div className="bg-tone-200 group-hover:bg-ink rounded-[var(--radius-cam)] p-[6%] transition-colors duration-500">
+                  <ViewTransition name={`work-screen-${work.slug}`} share="morph" default="none">
                   <ScreenCard
                     url={work.url}
                     video={work.video}
@@ -161,6 +166,7 @@ export function Works() {
                     }}
                     className="w-full transition-transform duration-700 group-hover:-rotate-1 group-hover:scale-[1.02]"
                   />
+                  </ViewTransition>
                 </div>
                 <div className="mt-5 flex items-start justify-between gap-4">
                   <div>

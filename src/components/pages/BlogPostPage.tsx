@@ -1,6 +1,9 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
+import { ViewTransition } from 'react';
 import { getPost, visiblePosts } from '@/content/blog/posts';
 import { Footer } from '@/components/design/Footer';
 import { formatDate, readingMinutes } from '@/lib/blog';
@@ -18,10 +21,14 @@ export function postMetadata(locale: Locale, slug: string): Metadata {
     description: post.description[locale],
   });
   // English posts use their own generated image (blog/[slug]/opengraph-image.tsx), so drop the
-  // site image there; Arabic keeps it because the OG renderer can't shape Arabic text.
+  // site image there. Arabic posts use the PNG from `npm run og:ar`, or the Arabic site image.
   const ownImage = locale === 'en';
-  const { images: siteImages, ...og } = meta.openGraph ?? {};
-  const { images: twitterImages, ...twitter } = meta.twitter ?? {};
+  const arImage = `/og/ar/blog/${slug}.png`;
+  const hasArImage = existsSync(join(/* turbopackIgnore: true */ process.cwd(), 'public', arImage));
+  const { images: siteImages0, ...og } = meta.openGraph ?? {};
+  const { images: twitterImages0, ...twitter } = meta.twitter ?? {};
+  const siteImages = hasArImage ? [{ url: arImage, width: 1200, height: 630, alt: post.title[locale] }] : siteImages0;
+  const twitterImages = hasArImage ? [arImage] : twitterImages0;
   return {
     ...meta,
     robots: post.draft ? { index: false, follow: false } : meta.robots,
@@ -74,7 +81,9 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
               <span>{t.minutes(readingMinutes(slug, locale))}</span>
               {post.draft && <span className="bg-mustard text-ink rounded-full px-2 py-0.5">{t.draft}</span>}
             </p>
-            <h1 className="heading-2 mt-4 leading-[1.05] font-semibold">{post.title[locale]}</h1>
+            <ViewTransition name={`post-title-${slug}`} share="morph" default="none">
+              <h1 className="heading-2 mt-4 leading-[1.05] font-semibold">{post.title[locale]}</h1>
+            </ViewTransition>
             <p className="text-ink-muted mt-5 text-xl leading-relaxed">{post.description[locale]}</p>
             <div className="mt-6 flex flex-wrap items-center gap-2">
               {post.tags.map((tag) => (

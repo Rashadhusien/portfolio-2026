@@ -8,6 +8,8 @@ import { MagneticEffect } from '@/components/MagneticEffect';
 import { Button } from '@/components/common/Button';
 import { Link } from '@/components/common/Link';
 import { RHMark } from '@/components/design/RHMark';
+import { PaletteButton } from '@/components/common/PaletteButton';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import {
   animateNavbarEnter,
   animateNavbarLeave,
@@ -152,6 +154,8 @@ export function Nav({ onScrollLock }: NavProps) {
               >
                 {ui.langSwitch.label}
               </a>
+              <ThemeToggle className="border-tone-600 hover:border-tone-50 ms-2 inline-grid align-middle" />
+              <PaletteButton className="border-tone-600! text-tone-300! hover:text-tone-50! ms-2 inline-flex align-middle" />
               <div className="mt-4 flex flex-wrap justify-start gap-1">
                 {socialLinks.map((social) => (
                   <Button
@@ -211,15 +215,22 @@ export function Nav({ onScrollLock }: NavProps) {
                 />
               ))}
             </ul>
-            <a
-              href={switchLocalePath(locale, pathname)}
-              hrefLang={locale === 'ar' ? 'en' : 'ar'}
-              lang={locale === 'ar' ? 'en' : 'ar'}
-              aria-label={ui.langSwitch.aria}
-              className="border-ink hover:bg-ink hover:text-paper ms-4 hidden h-fit self-center rounded-full border px-3 py-1 text-sm font-semibold transition-colors md:block lg:text-base"
-            >
-              {ui.langSwitch.label}
-            </a>
+            {/* Language on top, theme + search below: stacked so the header stays as wide as before. */}
+            <div className="ms-4 hidden flex-col items-center gap-1.5 self-center md:flex">
+              <a
+                href={switchLocalePath(locale, pathname)}
+                hrefLang={locale === 'ar' ? 'en' : 'ar'}
+                lang={locale === 'ar' ? 'en' : 'ar'}
+                aria-label={ui.langSwitch.aria}
+                className="border-ink hover:bg-ink hover:text-paper h-fit rounded-full border px-3 py-1 text-sm font-semibold transition-colors lg:text-base"
+              >
+                {ui.langSwitch.label}
+              </a>
+              <div className="flex items-center gap-1.5">
+                <ThemeToggle className="border-ink/30 hover:border-ink grid size-7!" />
+                <PaletteButton className="hidden size-7 justify-center px-0! py-0! 2xl:flex [&_kbd]:hidden" />
+              </div>
+            </div>
           </div>
         </nav>
       </header>
