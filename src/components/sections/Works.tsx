@@ -143,7 +143,7 @@ export function Works() {
         </article>
 
         {/* The rest */}
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className={`mt-6 grid gap-6 md:grid-cols-2 ${rest.length === 3 ? "lg:grid-cols-3" : ""}`}>
           {rest.map((work, i) => (
             <article key={work.slug} className="work-card">
               <NextLink

@@ -88,6 +88,24 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
           </div>
         </section>
 
+        {work.results && work.results.length > 0 && (
+          <section aria-labelledby="results" className="bg-ink text-paper mt-6 rounded-[var(--radius-cam)] p-8 md:p-12">
+            <h2 id="results" className="text-night-muted font-mono text-sm uppercase">
+              ( {t.results} )
+            </h2>
+            <dl className="mt-6 grid gap-8 sm:grid-cols-3">
+              {work.results.map((r) => (
+                <div key={r.label} className="border-night-line border-t pt-4">
+                  <dd dir="ltr" className="font-display text-mustard text-start text-5xl leading-none font-semibold md:text-7xl">
+                    {r.value}
+                  </dd>
+                  <dt className="text-tone-300 mt-3 text-base">{r.label}</dt>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
         <section className="mt-16 grid grid-cols-12 gap-y-12 md:gap-x-10">
           <dl className="col-span-full space-y-6 md:col-span-4">
             {details.map((d) => (
