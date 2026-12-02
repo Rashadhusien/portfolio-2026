@@ -602,6 +602,7 @@ export const ui = {
       pause: 'Pause',
       step: 'Step',
       random: 'Shuffle',
+      next: 'Next word',
       clear: 'Clear',
     },
   },

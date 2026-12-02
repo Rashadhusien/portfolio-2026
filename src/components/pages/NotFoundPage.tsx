@@ -25,7 +25,7 @@ export function NotFoundPage({ locale, bilingual = false }: { locale: Locale; bi
       </p>
       <NextLink
         href={localePath(locale, '/')}
-        className="bg-tone-950 text-tone-100 hover:bg-tone-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
+        className="bg-tone-950 text-tone-100 hover:bg-tone-700 dark:bg-tone-50 dark:text-tone-900 dark:hover:bg-red dark:hover:text-white rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
       >
         {ui.arrow === '→' ? '←' : '→'} {t.back}
       </NextLink>

@@ -46,6 +46,9 @@ function Clock({ locale, timeZone }: { locale: string; timeZone?: string }) {
   );
 }
 
+// Words the footer grid writes, one after another (both languages on both sites).
+const FOOTER_WORDS = ['RASHAD', 'رشاد حسين', '</code>', 'كود', 'code × bio', 'أهلاً', 'HELLO'];
+
 const toolBtn =
   'border-ink/25 bg-paper/80 hover:bg-ink hover:text-paper rounded-full border px-3 py-1 font-mono text-xs uppercase backdrop-blur-sm transition-colors';
 
@@ -71,9 +74,10 @@ export function Footer() {
       {/* Life grid living in the footer: strongest at the bottom, fading upwards. Click to draw. */}
       <LifeGrid
         palette={FOOTER_PALETTE}
-        liveOpacity={0.6}
+        liveOpacity={0.85}
         density={0.24}
-        fps={6}
+        fps={4}
+        words={FOOTER_WORDS}
         interactive
         paused={paused}
         controllerRef={life}
@@ -154,8 +158,8 @@ export function Footer() {
         <button type="button" className={toolBtn} onClick={() => life.current?.step()}>
           {t.life.step}
         </button>
-        <button type="button" className={toolBtn} onClick={() => life.current?.randomize()}>
-          {t.life.random}
+        <button type="button" className={toolBtn} onClick={() => life.current?.next()}>
+          {t.life.next}
         </button>
         <button
           type="button"

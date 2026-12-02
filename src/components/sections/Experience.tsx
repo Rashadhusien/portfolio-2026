@@ -123,7 +123,7 @@ export function Experience() {
               >
                 {job.points.map((point) => (
                   <li key={point} className="xp-point flex gap-3">
-                    <span aria-hidden="true" className="text-red font-mono">
+                    <span aria-hidden="true" className="text-red inline-block font-mono rtl:-scale-x-100">
                       →
                     </span>
                     {point}
