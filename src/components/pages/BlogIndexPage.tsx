@@ -64,7 +64,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                 className="pointer-events-none absolute inset-0 size-full opacity-50"
               />
               <div className="relative max-w-3xl">
-                <Meta locale={locale} slug={first.slug} date={first.date} draft={first.draft} dark />
+                <PostMeta locale={locale} slug={first.slug} date={first.date} draft={first.draft} dark />
                 <h2 className="heading-2 mt-4 leading-tight font-semibold">{first.title[locale]}</h2>
                 <p className="text-tone-300 mt-4 text-lg leading-relaxed">{first.description[locale]}</p>
                 <span className="bg-red text-on-red mt-8 inline-block rounded-full px-5 py-2.5 text-sm font-semibold uppercase transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
@@ -82,7 +82,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                       className="group bg-paper-raised border-line hover:border-ink flex h-full flex-col justify-between gap-8 rounded-[var(--radius-card)] border p-7 transition-colors"
                     >
                       <div>
-                        <Meta locale={locale} slug={p.slug} date={p.date} draft={p.draft} />
+                        <PostMeta locale={locale} slug={p.slug} date={p.date} draft={p.draft} />
                         <h2 className="heading-4 font-display mt-3 leading-snug font-semibold">{p.title[locale]}</h2>
                         <p className="text-ink-muted mt-3 leading-relaxed">{p.description[locale]}</p>
                       </div>
@@ -106,7 +106,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
   );
 }
 
-function Meta({
+export function PostMeta({
   locale,
   slug,
   date,

@@ -63,6 +63,7 @@ export const navLinks: navLinkType[] = [
   { label: 'Projects', url: '#works' },
   { label: 'About', url: '#about-me-section' },
   { label: 'Content', url: '/content' },
+  ...(visiblePosts().length ? [{ label: 'Blog', url: '/blog' }] : []),
   { label: 'Contact', url: '/contact' },
 ];
 

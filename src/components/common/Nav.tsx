@@ -106,9 +106,14 @@ export function Nav({ onScrollLock }: NavProps) {
           variant="paper"
           className="pointer-events-none absolute end-8 bottom-8 size-40 opacity-10 md:size-56"
         />
-        <div className="flex h-full flex-col items-center justify-between">
-          <div className="relative z-19 w-full">
-            <ul className="heading-2 text-tone-50 mt-12! font-bold md:mt-24!" id="navLinks">
+        <div className="flex h-full flex-col items-center justify-between gap-6">
+          {/* Scrolls on its own if a short screen can't fit every link. */}
+          <div className="relative z-19 min-h-0 w-full flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none]">
+            {/* Size follows the screen height so all links fit: ~4.6dvh per line, capped at heading-2. */}
+            <ul
+              className="text-tone-50 mt-10! text-[clamp(1.5rem,4.6dvh,3.5rem)] font-bold md:mt-16!"
+              id="navLinks"
+            >
               {navbarLinks.map((l) => (
                 <li key={l.label} id={l.label} className="overflow-y-clip">
                   <a
@@ -119,7 +124,7 @@ export function Nav({ onScrollLock }: NavProps) {
                       e.preventDefault();
                       handleGotoSection(l.url);
                     }}
-                    className="group my-2 flex h-full w-fit translate-y-full cursor-pointer items-center justify-start leading-none will-change-auto"
+                    className="group my-[0.12em] flex h-full w-fit translate-y-full cursor-pointer items-center justify-start leading-none will-change-auto"
                   >
                     <span className="bg-tone-50 h-4 w-4 scale-0 rounded-full opacity-0 transition-all duration-300 ease-in-out group-hover:scale-100 group-hover:opacity-100" />
                     <p className="-translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5 rtl:translate-x-5 rtl:group-hover:-translate-x-5">
@@ -131,8 +136,8 @@ export function Nav({ onScrollLock }: NavProps) {
             </ul>
           </div>
 
-          <div className="w-full">
-            <div className="text-tone-50 mt-2 h-full font-normal">
+          <div className="w-full shrink-0">
+            <div className="text-tone-50 h-full font-normal">
               <div className="text-start text-sm font-bold uppercase">{t.email}</div>
               <Link
                 className="font-medium tracking-wider"
@@ -143,11 +148,11 @@ export function Nav({ onScrollLock }: NavProps) {
                 href={switchLocalePath(locale, pathname)}
                 hrefLang={locale === 'ar' ? 'en' : 'ar'}
                 lang={locale === 'ar' ? 'en' : 'ar'}
-                className="bg-red text-on-red mt-6 inline-block rounded-full px-4 py-1.5 text-sm font-semibold"
+                className="bg-red text-on-red mt-4 inline-block rounded-full px-4 py-1.5 text-sm font-semibold"
               >
                 {ui.langSwitch.label}
               </a>
-              <div className="mt-6 flex flex-wrap justify-start gap-1">
+              <div className="mt-4 flex flex-wrap justify-start gap-1">
                 {socialLinks.map((social) => (
                   <Button
                     key={social.label}

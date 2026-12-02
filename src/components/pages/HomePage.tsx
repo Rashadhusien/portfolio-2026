@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Footer } from '@/components/design/Footer';
 import { Marquee } from '@/components/design/Marquee';
+import { BlogTeaser } from '@/components/sections/BlogTeaser';
 import { AboutMe } from '@/components/sections/AboutMe';
 import { Contact } from '@/components/sections/Contact';
 import { Experience } from '@/components/sections/Experience';
@@ -8,6 +9,7 @@ import { Hero } from '@/components/sections/Hero';
 import { People } from '@/components/sections/People';
 import { Services } from '@/components/sections/Services';
 import { Works } from '@/components/sections/Works';
+import type { Locale } from '@/lib/dict';
 
 /**
  * Each section sits in its own Suspense boundary. The HTML is still rendered on
@@ -18,7 +20,7 @@ function Chunk({ children }: { children: ReactNode }) {
   return <Suspense>{children}</Suspense>;
 }
 
-export function HomePage() {
+export function HomePage({ locale }: { locale: Locale }) {
   return (
     <div id="app" className="relative min-h-full">
       <main className="relative min-h-full">
@@ -43,6 +45,7 @@ export function HomePage() {
         <Chunk>
           <People />
         </Chunk>
+        <BlogTeaser locale={locale} />
         <Chunk>
           <Contact />
         </Chunk>
