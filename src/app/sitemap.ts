@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { visiblePosts } from '@/content/blog/posts';
 import { getDict, localePath, locales } from '@/lib/dict';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -7,6 +8,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/', priority: 1, changeFrequency: 'monthly' },
     { path: '/content', priority: 0.9, changeFrequency: 'weekly' },
     { path: '/contact', priority: 0.9, changeFrequency: 'monthly' },
+    ...(visiblePosts().length ? [{ path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const }] : []),
+    ...visiblePosts()
+      .filter((p) => !p.draft)
+      .map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changeFrequency: 'yearly' as const })),
     ...works.map((w) => ({ path: `/work/${w.slug}`, priority: 0.8, changeFrequency: 'yearly' as const })),
   ];
 

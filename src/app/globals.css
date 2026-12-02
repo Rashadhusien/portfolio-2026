@@ -359,3 +359,14 @@ html[lang='ar'] #hero-name {
 html[lang='ar'] #little-bit-about-me {
   font-size: clamp(2.25rem, 4.6vw, 6rem);
 }
+
+/* Blog: inline code (not inside highlighted blocks) */
+:not(pre) > code {
+  background: var(--color-mustard-soft);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+/* rehype-pretty-code: use the light theme colours */
+[data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-light);
+}
