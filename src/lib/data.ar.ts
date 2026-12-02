@@ -39,6 +39,7 @@ export const navLinks: navLinkType[] = [
   { label: 'شغلي', url: '#works' },
   { label: 'مين أنا', url: '#about-me-section' },
   { label: 'المحتوى', url: '/content' },
+  ...(visiblePosts().length ? [{ label: 'المدونة', url: '/blog' }] : []),
   { label: 'كلّمني', url: '/contact' },
 ];
 
