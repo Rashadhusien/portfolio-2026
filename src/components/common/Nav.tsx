@@ -201,7 +201,7 @@ export function Nav({ onScrollLock }: NavProps) {
                 {t.tagline.join(' ')}
               </p>
             ) : (
-              <p className="heading-6 text-tone-400 hidden text-3xl font-bold uppercase select-none xl:block">
+              <p className="heading-6 text-tone-500 hidden text-3xl font-bold uppercase select-none xl:block">
                 {t.tagline[0]} <br />
                 {t.tagline[1]}
               </p>

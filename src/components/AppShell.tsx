@@ -30,11 +30,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <>
       <LoadingScreen />
 
-      {/* Film-grain overlay: a tiny tiled PNG (an SVG turbulence filter was too costly on mobile) */}
+      {/* Film-grain overlay: a tiny tiled WebP (an SVG turbulence filter was too costly on mobile) */}
       <div
         aria-hidden="true"
         className="grain pointer-events-none fixed inset-0 z-50 opacity-60"
-        style={{ backgroundImage: 'url(/images/grain.png)', backgroundSize: '96px 96px' }}
+        style={{ backgroundImage: 'url(/images/grain.webp)', backgroundSize: '96px 96px' }}
       />
 
       <Cursor />

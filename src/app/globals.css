@@ -237,6 +237,12 @@
   }
 }
 
+/* Keep room for the scrollbar while the intro locks scrolling, so unlocking it doesn't
+   narrow the page (that moved the loading screen's content: a layout shift). */
+html {
+  scrollbar-gutter: stable;
+}
+
 body.stop-scrolling {
   max-height: 100svh !important;
   overflow: hidden !important;
@@ -289,10 +295,10 @@ body.stop-scrolling {
 }
 
 /* Contact globe */
+/* Meridians are HTML rings squeezed with scaleX: a transform runs on the compositor (animating rx did not). */
 @keyframes globe-spin {
-  0% { rx: 40px; }
-  50% { rx: 0px; }
-  100% { rx: 40px; }
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0); }
 }
 .globe-meridian {
   animation: globe-spin 6s linear infinite;

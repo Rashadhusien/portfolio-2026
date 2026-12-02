@@ -154,7 +154,7 @@ export function AboutMe() {
               <div className="mt-4 space-y-5">
                 {stack.map((g) => (
                   <div key={g.group}>
-                    <p className="text-tone-500 text-xs font-bold tracking-wider uppercase">{g.group}</p>
+                    <p className="text-ink-muted text-xs font-bold tracking-wider uppercase">{g.group}</p>
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {g.items.map((item) => (
                         <li
