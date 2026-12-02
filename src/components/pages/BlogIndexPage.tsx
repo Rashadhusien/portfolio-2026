@@ -38,7 +38,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
             <p className="heading-6 leading-relaxed">{t.intro}</p>
             <a
               href={localePath(locale, '/rss.xml')}
-              className="border-ink hover:bg-ink hover:text-paper w-fit rounded-full border px-4 py-1.5 font-mono text-xs uppercase transition-colors"
+              className="tap border-ink hover:bg-ink hover:text-paper w-fit justify-center rounded-full border px-4 py-1.5 font-mono text-xs uppercase transition-colors"
             >
               {t.rss} ↗
             </a>

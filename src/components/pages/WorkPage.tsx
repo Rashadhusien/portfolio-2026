@@ -40,7 +40,7 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
       <main className="common-padding! pt-28! md:pt-36!">
         <NextLink
           href={localePath(locale, '/#works')}
-          className="heading-6 text-tone-500 hover:text-ink font-medium uppercase transition-colors"
+          className="tap heading-6 text-tone-500 hover:text-ink font-medium uppercase transition-colors"
         >
           {ui.arrow === '→' ? '←' : '→'} {t.back}
         </NextLink>

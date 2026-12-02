@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import { getLenis } from '@/lib/lenis-store';
+import { MEDIA, matches } from '@/lib/media';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -191,11 +192,11 @@ const animateLoadingPath = (
   path: SVGPathElement,
   targetPath: string,
 ) => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = matches(MEDIA.reducedMotion);
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
     // Shorter on phones: the intro shouldn't hold back the first interaction.
-    delay: reduceMotion ? 0.2 : window.innerWidth < 768 ? 1.2 : 1.8,
+    delay: reduceMotion ? 0.2 : matches(MEDIA.desktop) ? 1.8 : 1.2,
     // transform (not `bottom`) so leaving the screen causes no layout shift
     yPercent: -115,
     duration: 1,

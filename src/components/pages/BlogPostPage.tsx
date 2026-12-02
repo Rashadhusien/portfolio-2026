@@ -69,7 +69,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
         <article className="mx-auto max-w-3xl">
           <NextLink
             href={localePath(locale, '/blog')}
-            className="text-ink-muted hover:text-ink font-mono text-sm uppercase transition-colors"
+            className="tap text-ink-muted hover:text-ink font-mono text-sm uppercase transition-colors"
           >
             {ui.arrow === '→' ? '←' : '→'} {t.back}
           </NextLink>
@@ -95,7 +95,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
                 href={localePath(otherLocale, `/blog/${slug}`)}
                 hrefLang={otherLocale}
                 lang={otherLocale}
-                className="text-red-ink ms-auto text-sm font-semibold underline underline-offset-4"
+                className="tap text-red-ink ms-auto text-sm font-semibold underline underline-offset-4"
               >
                 {t.otherLang}
               </a>

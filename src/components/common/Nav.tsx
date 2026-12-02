@@ -18,6 +18,8 @@ import {
 import { useDict } from '@/lib/i18n-client';
 import { switchLocalePath } from '@/lib/dict';
 import { gotoSection } from '@/lib/functions';
+import { MEDIA, matches } from '@/lib/media';
+import { useSwipe } from '@/lib/swipe';
 import NextLink from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -62,7 +64,7 @@ export function Nav({ onScrollLock }: NavProps) {
   useGSAP(
     () => {
       // On inner pages (no hero) and on phones (no header links) the menu button is always visible.
-      if (!document.querySelector('#hero') || window.innerWidth < 768) {
+      if (!document.querySelector('#hero') || !matches(MEDIA.desktop)) {
         gsap.set('#burger', { scale: 1 });
         return;
       }
@@ -71,6 +73,9 @@ export function Nav({ onScrollLock }: NavProps) {
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );
+
+  // The menu slides in from the right edge (both languages): swiping right closes it.
+  useSwipe(navRef, { onRight: () => isNavbarOpen && setIsNavbarOpen(false) });
 
   const handleGotoSection = (url: string) => {
     toggleBtnClickAnimation();
@@ -103,7 +108,7 @@ export function Nav({ onScrollLock }: NavProps) {
         onKeyDown={(e) => {
           if (e.key === 'Escape') toggleBtnClickAnimation();
         }}
-        className="bg-tone-950 fixed top-[1dvh] right-0 z-9998 h-[98dvh] w-full translate-x-full rounded-s-lg p-5! will-change-auto select-none focus:outline-hidden max-md:w-[98%] sm:p-10! md:w-3/5 md:px-20! lg:w-2/5"
+        className="bg-tone-950 fixed top-[1dvh] right-0 z-9998 h-[98dvh] w-[98%] translate-x-full rounded-s-lg p-5! will-change-auto select-none focus:outline-hidden sm:p-10! md:w-3/5 md:px-20! lg:w-2/5"
       >
         <RHMark
           variant="paper"
@@ -175,7 +180,7 @@ export function Nav({ onScrollLock }: NavProps) {
         </div>
       </div>
 
-      <header className="padding-x! absolute inset-0 z-20 h-fit -translate-y-full pt-6 will-change-auto">
+      <header className="padding-x! absolute inset-0 z-20 h-fit -translate-y-full pt-[calc(1.5rem+env(safe-area-inset-top))] will-change-auto">
         <nav className="flex justify-between pe-16 lg:pe-24">
           <MagneticEffect
             divId="name-container"

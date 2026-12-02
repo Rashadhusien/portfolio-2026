@@ -162,7 +162,7 @@ export function CommandPalette() {
         onClick={(e) => {
           if (e.target === dialogRef.current) close(); // backdrop click
         }}
-        className="bg-paper-raised text-ink border-line fixed inset-x-0 top-[12vh] mx-auto w-[min(92vw,38rem)] overflow-hidden rounded-[var(--radius-card)] border p-0 shadow-[var(--shadow-card)] backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
+        className="bg-paper-raised text-ink border-line fixed inset-x-0 top-[12dvh] mx-auto w-[min(92vw,38rem)] overflow-hidden rounded-[var(--radius-card)] border p-0 shadow-[var(--shadow-card)] backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
       >
         <div className="border-line flex items-center gap-3 border-b px-5">
           <span aria-hidden="true" className="text-ink-muted font-mono">
@@ -186,7 +186,7 @@ export function CommandPalette() {
           />
           <kbd className="border-line text-ink-muted rounded border px-1.5 py-0.5 font-mono text-[10px]">ESC</kbd>
         </div>
-        <ul id="palette-list" ref={listRef} role="listbox" className="max-h-[min(60vh,26rem)] overflow-y-auto p-2">
+        <ul id="palette-list" ref={listRef} role="listbox" className="max-h-[min(60dvh,26rem)] overflow-y-auto p-2">
           {items.length === 0 && <li className="text-ink-muted px-3 py-6 text-center">{t.empty}</li>}
           {items.map((item, i) => (
             <li key={item.id} role="presentation">
