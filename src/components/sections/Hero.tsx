@@ -20,17 +20,19 @@ export function Hero() {
     if (hasIntroPlayed()) animateHeroNav();
   }, []);
 
+  // Pinned under the next section only on tall screens: on a phone in landscape the hero
+  // is taller than the screen, so it scrolls normally (otherwise its CTA would be covered).
   return (
-    <section className="padding-x! mb-[-100svh] py-0">
+    <section className="padding-x! tall:mb-[-100svh] py-0">
       <div
         id="hero"
-        className="sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
+        className="tall:sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
       >
         <div className="relative flex w-full flex-col items-center">
           <div className="w-full items-end overflow-clip">
             <div className="flex w-full items-start justify-between gap-6">
               <MyName />
-              <div id="star" className="hide-on-mobile! mt-[2vw] translate-x-full">
+              <div id="star" className="hidden! sm:block! mt-[2vw] translate-x-full">
                 <RHMark blink title={`${site.name} logo`} className="size-[clamp(3.5rem,8vw,9rem)]" />
               </div>
             </div>
@@ -47,7 +49,7 @@ export function Hero() {
                   viewBox="6 6 12 12"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="hide-on-mobile! text-red m-0 size-4 -translate-x-full p-0 md:size-6"
+                  className="hidden! sm:block! text-red m-0 size-4 -translate-x-full p-0 md:size-6"
                   height="1em"
                   width="1em"
                   xmlns="http://www.w3.org/2000/svg"
@@ -75,7 +77,7 @@ export function Hero() {
 
             <div
               id="profile-container"
-              className="relative col-span-4 mt-10 h-[20vh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50vh]"
+              className="relative col-span-4 mt-10 h-[20svh] max-w-lg flex-col rounded-lg select-none sm:mt-0 sm:h-full md:flex md:h-[50svh]"
             >
               <HandNote
                 text={t.handNote}
@@ -96,7 +98,7 @@ export function Hero() {
               />
             </div>
 
-            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-4 overflow-clip text-end sm:col-span-4 md:h-[50vh]">
+            <div className="relative col-span-8 flex size-full flex-col items-end justify-between gap-4 overflow-clip text-end sm:col-span-4 md:h-[50svh]">
               <aside
                 id="now-card"
                 aria-label={t.nowAria}

@@ -10,7 +10,7 @@ function Chips({ name, label, options }: { name: string; label: string; options:
       <legend className="text-ink-muted mb-3 font-mono text-xs tracking-wider uppercase">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((o, i) => (
-          <label key={o} className="cursor-pointer">
+          <label key={o} className="flex cursor-pointer">
             <input
               type="radio"
               name={name}
@@ -18,7 +18,7 @@ function Chips({ name, label, options }: { name: string; label: string; options:
               defaultChecked={i === 0 && name === 'type'}
               className="peer sr-only"
             />
-            <span className="border-line peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-red hover:border-ink inline-block rounded-full border px-4 py-2 text-sm font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
+            <span className="border-line peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-red hover:border-ink inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
               {o}
             </span>
           </label>

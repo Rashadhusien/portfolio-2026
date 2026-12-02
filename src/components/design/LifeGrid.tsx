@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSiteTheme } from '@/lib/theme';
+import { MEDIA, matches } from '@/lib/media';
 
 /**
  * Conway's Game of Life — the brand's "code × biology" motif
@@ -163,7 +164,7 @@ export function LifeGrid({
 
     const setup = () => {
       // Phones: a lower pixel density is plenty for 10px cells and much cheaper to paint.
-      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, matches(MEDIA.desktop) ? 2 : 1.5);
       const nextCols = fixedCols ?? Math.max(1, Math.floor(canvas.clientWidth / PITCH));
       const nextRows = fixedRows ?? Math.max(1, Math.floor(canvas.clientHeight / PITCH));
       const sameSize = nextCols === cols && nextRows === rows && grid.length > 0;

@@ -9,6 +9,7 @@ import { ScreenCard } from '@/components/design/ScreenCard';
 import { animateSplitText } from '@/lib/animations';
 import type { Work } from '@/lib/data';
 import { useDict } from '@/lib/i18n-client';
+import { saveData } from '@/lib/media';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -68,6 +69,8 @@ export function Works() {
 
   // Play videos only while visible; pause them when off-screen.
   useEffect(() => {
+    // Data saver: keep the posters, don't stream the previews.
+    if (saveData()) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {

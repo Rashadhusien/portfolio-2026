@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDict } from '@/lib/i18n-client';
+import { useSwipe } from '@/lib/swipe';
 
 type Shot = { src: string; kind: 'desktop' | 'mobile' };
 
@@ -40,6 +41,13 @@ export function Gallery({ name, url, shots }: { name: string; url: string; shots
       dialog.removeEventListener('close', onClose);
     };
   }, [step]);
+
+  // Phones: swipe to the next shot (towards the reading direction), swipe down to close.
+  useSwipe(dialogRef, {
+    onLeft: () => step(document.dir === 'rtl' ? -1 : 1),
+    onRight: () => step(document.dir === 'rtl' ? 1 : -1),
+    onDown: close,
+  });
 
   const desktop = shots.map((s, i) => ({ ...s, i })).filter((s) => s.kind === 'desktop');
   const mobile = shots.map((s, i) => ({ ...s, i })).filter((s) => s.kind === 'mobile');
@@ -114,20 +122,20 @@ export function Gallery({ name, url, shots }: { name: string; url: string; shots
                 width={current.kind === 'mobile' ? 585 : 1440}
                 height={current.kind === 'mobile' ? 1266 : 900}
                 sizes="100vw"
-                className="max-h-full w-auto max-w-full rounded-[var(--radius-card)] object-contain"
+                className="max-h-full w-auto max-w-full touch-pinch-zoom rounded-[var(--radius-card)] object-contain"
               />
             </div>
             <div className="text-paper flex items-center gap-3">
-              <button type="button" onClick={() => step(-1)} className="border-night-line hover:bg-night-raised rounded-full border px-4 py-2 text-sm">
+              <button type="button" onClick={() => step(-1)} className="border-night-line hover:bg-night-raised min-h-11 rounded-full border px-4 py-2 text-sm">
                 {t.prev}
               </button>
               <span className="font-mono text-sm" dir="ltr">
                 {(open ?? 0) + 1} / {shots.length}
               </span>
-              <button type="button" onClick={() => step(1)} className="border-night-line hover:bg-night-raised rounded-full border px-4 py-2 text-sm">
+              <button type="button" onClick={() => step(1)} className="border-night-line hover:bg-night-raised min-h-11 rounded-full border px-4 py-2 text-sm">
                 {t.nextShot}
               </button>
-              <button type="button" onClick={close} className="bg-red text-on-red ms-4 rounded-full px-4 py-2 text-sm font-semibold" autoFocus>
+              <button type="button" onClick={close} className="bg-red text-on-red ms-4 min-h-11 rounded-full px-4 py-2 text-sm font-semibold" autoFocus>
                 {t.close} ✕
               </button>
             </div>

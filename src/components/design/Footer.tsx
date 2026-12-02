@@ -50,7 +50,7 @@ function Clock({ locale, timeZone }: { locale: string; timeZone?: string }) {
 const FOOTER_WORDS = ['RASHAD', 'رشاد حسين', '</code>', 'كود', 'code × bio', 'أهلاً', 'HELLO'];
 
 const toolBtn =
-  'border-ink/25 bg-paper/80 hover:bg-ink hover:text-paper rounded-full border px-3 py-1 font-mono text-xs uppercase backdrop-blur-sm transition-colors';
+  'border-ink/25 bg-paper/80 hover:bg-ink hover:text-paper tap justify-center rounded-full border px-4 py-1 font-mono text-xs uppercase backdrop-blur-sm transition-colors';
 
 export function Footer() {
   const { navbarLinks, site, socialLinks, works, ui, href } = useDict();
@@ -69,8 +69,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
-      {/* Life grid living in the footer: strongest at the bottom, fading upwards */}
+    <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-[calc(10rem+env(safe-area-inset-bottom))] md:pb-56">
       {/* Life grid living in the footer: strongest at the bottom, fading upwards. Click to draw. */}
       <LifeGrid
         palette={FOOTER_PALETTE}
@@ -117,7 +116,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="col-span-5 place-content-center max-sm:place-content-end md:col-span-3">
+        <div className="col-span-5 place-content-end sm:place-content-center md:col-span-3">
           <p className="heading-6 font-bold uppercase">{t.myTime}</p>
           <Clock locale={ui.dateLocale} timeZone={site.timeZone} />
           <p className="heading-6 font-bold uppercase">{t.yourTime}</p>
@@ -171,7 +170,7 @@ export function Footer() {
         >
           {t.life.clear}
         </button>
-        <p className="text-ink-muted bg-paper/70 ms-1 rounded px-1 font-mono text-xs backdrop-blur-sm max-sm:basis-full">
+        <p className="text-ink-muted bg-paper/70 ms-1 rounded px-1 font-mono text-xs backdrop-blur-sm basis-full sm:basis-auto">
           {t.life.hint}
         </p>
       </div>

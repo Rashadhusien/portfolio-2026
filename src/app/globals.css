@@ -4,6 +4,10 @@
 
 /* `dark:` follows the site theme (html[data-theme]), not only the system setting. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* `mouse:` = a real mouse or trackpad (hover + fine pointer), whatever the screen size. */
+@custom-variant mouse (@media (hover: hover) and (pointer: fine));
+/* `tall:` = the screen is tall enough for a full-height pinned hero (not a phone in landscape). */
+@custom-variant tall (@media (min-height: 40rem));
 
 @theme {
   /* ---- Rashad Hussein brand tokens (rashad-brand-system/tokens.css) ---- */
@@ -90,7 +94,9 @@
 }
 
 @utility padding-x {
-  padding-inline: 3%;
+  /* 3%, or more in landscape on a notched phone */
+  padding-left: max(3%, env(safe-area-inset-left));
+  padding-right: max(3%, env(safe-area-inset-right));
 }
 
 @utility padding-y {
@@ -98,7 +104,8 @@
 }
 
 @utility common-padding {
-  padding-inline: 3%;
+  padding-left: max(3%, env(safe-area-inset-left));
+  padding-right: max(3%, env(safe-area-inset-right));
   padding-block: 2%;
 }
 
@@ -106,13 +113,18 @@
   @apply pt-5 sm:pt-12 lg:pt-14;
 }
 
-@utility hide-on-mobile {
-  @apply hidden sm:block;
+/* Touch target: at least 44×44px on touch screens; mouse users keep the compact size. */
+@utility tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  @media (pointer: fine) {
+    min-height: 0;
+    min-width: 0;
+  }
 }
 
-@utility only-on-mobile {
-  @apply flex lg:hidden;
-}
 
 @utility leading-base {
   line-height: 130%;
@@ -483,6 +495,13 @@ html[data-theme='dark'] :not(pre) > code {
 /* Rolling text links (Link): one line tall, with room for descenders and Arabic glyphs. */
 .link-roll {
   --lh: 1.3em;
+  /* Touch screens: pad the link up to a 44px target. */
+  --tap-pad: max(0px, calc((2.75rem - var(--lh)) / 2));
+}
+@media (pointer: fine) {
+  .link-roll {
+    --tap-pad: 0px;
+  }
 }
 html[lang='ar'] .link-roll {
   --lh: 1.75em;
