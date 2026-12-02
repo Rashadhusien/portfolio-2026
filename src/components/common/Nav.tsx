@@ -70,7 +70,16 @@ export function Nav({ onScrollLock }: NavProps) {
         return;
       }
       gsap.set('#burger', { scale: 0 });
-      navbarScale('#burger', '#hero');
+      // Show the button once the hero is half scrolled: the hero itself is sticky, so watch
+      // the spacer after it reaching the middle of the screen (or already above it).
+      const end = document.getElementById('hero-end');
+      if (!end) return;
+      const io = new IntersectionObserver(
+        ([entry]) => navbarScale('#burger', entry.isIntersecting || entry.boundingClientRect.top < 0),
+        { rootMargin: '0px 0px -50% 0px' },
+      );
+      io.observe(end);
+      return () => io.disconnect();
     },
     { dependencies: [pathname], revertOnUpdate: true },
   );

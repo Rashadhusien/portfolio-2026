@@ -306,6 +306,131 @@ body.stop-scrolling {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Scroll reveals. RevealObserver adds .is-revealed once an element with
+   [data-reveal] scrolls into view; a CSS animation does the motion on the
+   compositor. Animations (not transitions) so the elements keep their own hover
+   transitions, and `backwards` fill so nothing lingers after the reveal.
+   Hidden only when <html> has .reveal-on (set before paint, not when the
+   visitor chose less motion) and the OS allows motion: otherwise everything
+   simply shows. Phones move less; tablets and up a little more.
+--------------------------------------------------------------------------- */
+:root {
+  --reveal-y: 1.5rem;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+@media (min-width: 48rem) {
+  :root {
+    --reveal-y: 3rem;
+  }
+}
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, 0), var(--reveal-y), 0) rotate(var(--reveal-rotate, 0deg));
+  }
+}
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes reveal-letter {
+  from {
+    translate: 0 120%;
+  }
+}
+@keyframes reveal-slide {
+  from {
+    translate: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on [data-reveal]:not(.is-revealed, [data-reveal='letters'], [data-reveal='slide']) {
+    opacity: 0;
+  }
+  .reveal-on [data-reveal='letters']:not(.is-revealed) .letters {
+    translate: 0 120%;
+  }
+  .reveal-on [data-reveal='slide']:not(.is-revealed) {
+    translate: -100% 0;
+  }
+
+  .reveal-on [data-reveal].is-revealed {
+    animation: reveal-up 0.8s var(--ease-out-quint) backwards;
+    animation-delay: calc(var(--i, 0) * var(--stagger, 90ms) + var(--delay, 0ms));
+  }
+  .reveal-on [data-reveal='x'] {
+    --reveal-x: -1rem;
+    --reveal-y: 0;
+  }
+  .reveal-on[dir='rtl'] [data-reveal='x'] {
+    --reveal-x: 1rem;
+  }
+  .reveal-on [data-reveal='fade'].is-revealed {
+    animation-name: reveal-fade;
+    animation-duration: 1.6s;
+  }
+  .reveal-on [data-reveal='slide'].is-revealed {
+    animation-name: reveal-slide;
+    animation-duration: 0.6s;
+  }
+  /* Split headings: the block stays put, each letter (or Arabic word) rises out of its clip. */
+  .reveal-on [data-reveal='letters'].is-revealed {
+    animation: none;
+  }
+  .reveal-on [data-reveal='letters'].is-revealed .letters {
+    animation: reveal-letter 0.9s var(--ease-in-out-quart) backwards;
+    animation-delay: calc(var(--i, 0) * 12ms);
+  }
+}
+
+/* Scroll-linked effects, pure CSS (no ScrollTrigger). Browsers without
+   scroll-driven animations show the finished state. */
+@keyframes xp-draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes section-leave {
+  to {
+    transform: translateY(-10%) scale(0.95);
+  }
+}
+@keyframes hero-scroll-fade {
+  to {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The hero sinks back over the first screen of scrolling, under the next section. */
+    :root:not(.less-motion) .hero-scroll-fade {
+      animation: hero-scroll-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100svh;
+    }
+    :root:not(.less-motion) .xp-list {
+      view-timeline: --xp block;
+    }
+    /* The timeline rail draws itself from when the list's top is 70% down the screen
+       until its bottom is 60% down. */
+    :root:not(.less-motion) .xp-line {
+      animation: xp-draw linear both;
+      animation-timeline: --xp;
+      animation-range: cover 30svh cover calc(100% - 60svh);
+    }
+    /* A section shrinks back slightly as the next one slides over it. */
+    :root:not(.less-motion) .section-leave {
+      animation: section-leave linear both;
+      animation-timeline: view();
+      animation-range: entry 75% exit 100%;
+    }
+  }
+}
+
 /* Contact globe */
 /* Meridians are HTML rings squeezed with scaleX: a transform runs on the compositor (animating rx did not). */
 @keyframes globe-spin {

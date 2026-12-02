@@ -3,7 +3,6 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { clearLenis, getLenis, setLenis, subscribeLenis } from '@/lib/lenis-store';
 
 export function useLenis() {
@@ -25,9 +24,8 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     setLenis(instance);
 
     // One animation loop for everything: Lenis runs on GSAP's ticker (instead of
-    // its own requestAnimationFrame loop) and keeps ScrollTrigger in sync.
-    gsap.registerPlugin(ScrollTrigger);
-    instance.on('scroll', ScrollTrigger.update);
+    // its own requestAnimationFrame loop). Lenis moves the real scroll position, so
+    // CSS scroll-driven animations and IntersectionObservers follow it as is.
     const tick = (time: number) => instance.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);

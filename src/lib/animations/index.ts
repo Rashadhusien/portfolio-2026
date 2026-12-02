@@ -1,10 +1,9 @@
 import gsap from 'gsap';
-import ScrollTrigger from 'gsap/ScrollTrigger';
 import { getLenis } from '@/lib/lenis-store';
 import { MEDIA, matches } from '@/lib/media';
 
-gsap.registerPlugin(ScrollTrigger);
-
+// No ScrollTrigger: scroll reveals are CSS + one IntersectionObserver (RevealObserver),
+// and scroll-linked effects are CSS scroll-driven animations (globals.css).
 
 const animateSplitText = (
   id: string | string[],
@@ -19,12 +18,6 @@ const animateSplitText = (
       fadeIn(textId, 100, 2);
       onStartFn();
     },
-
-    scrollTrigger: {
-      trigger: id,
-      toggleActions: 'play none none reverse',
-      start: 'top bottom',
-    },
     delay: delay,
     duration: duration,
     y: 0,
@@ -33,17 +26,9 @@ const animateSplitText = (
     ease: 'power4.inOut',
   });
 };
-const navbarScale = (selector: string, trigger: string) => {
-  gsap.to(selector, {
-    scrollTrigger: {
-      trigger: trigger,
-      start: 'bottom center',
-      toggleActions: 'play none none reverse',
-    },
-    duration: 0.6,
-    scale: 1,
-    ease: 'power1',
-  });
+/** Shows (scale 1) or hides (scale 0) the menu button. */
+const navbarScale = (selector: string, show: boolean) => {
+  gsap.to(selector, { duration: 0.6, scale: show ? 1 : 0, ease: 'power1' });
 };
 
 const yToZero = (id: string) => {
@@ -52,19 +37,6 @@ const yToZero = (id: string) => {
     duration: 0.4,
     ease: 'power1.inOut',
     stagger: 0.1,
-  });
-};
-
-const xToZero = (id: string) => {
-  gsap.to(id, {
-    x: 0,
-    duration: 0.4,
-    ease: 'power1.inOut',
-    stagger: 0.1,
-    scrollTrigger: {
-      trigger: id,
-      toggleActions: 'play none none reverse',
-    },
   });
 };
 
@@ -79,10 +51,6 @@ const fadeIn = (id: string, opacity: number = 1, duration: number = 0.5) => {
     opacity: opacity,
     duration: duration,
     ease: 'power4.inOut',
-    scrollTrigger: {
-      trigger: id,
-      toggleActions: 'play none none reverse',
-    },
     stagger: 0.1,
   });
 };
@@ -311,17 +279,7 @@ const animateHeroNav = () => {
   });
 
   animateSplitText('#whoAmI .letters', '#whoAmI .letters', 1.5, 0.005, 0.4);
-
-  gsap.to('#hero', {
-    scrollTrigger: {
-      trigger: '#hero',
-      start: 'top top',
-      scrub: 1,
-    },
-    opacity: 0.5,
-    scale: 0.9,
-    translateZ: 0,
-  });
+  // The hero fading back while you scroll is CSS now (.hero-scroll-fade in globals.css).
 
   gsap.to('.hero-social-link', {
     opacity: 1,
@@ -331,22 +289,8 @@ const animateHeroNav = () => {
   });
 };
 
-const animateAboutMeSectionLeave = (id: string) => {
-  gsap.to(id, {
-    yPercent: -10,
-    scale: 0.95,
-    ease: 'power1',
-    scrollTrigger: {
-      trigger: id,
-      start: '75% bottom',
-      scrub: 1,
-    },
-  });
-};
-
 export {
   hasIntroPlayed,
-  xToZero,
   navbarScale,
   activateMagneto,
   resetMagneto,
@@ -357,5 +301,4 @@ export {
   animateLoadingTextContainer,
   animateHeroNav,
   animateSplitText,
-  animateAboutMeSectionLeave,
 };

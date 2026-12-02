@@ -6,7 +6,6 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
 import { ScreenCard } from '@/components/design/ScreenCard';
-import { animateSplitText } from '@/lib/animations';
 import type { Work } from '@/lib/data';
 import { useDict } from '@/lib/i18n-client';
 import { saveData } from '@/lib/media';
@@ -49,17 +48,7 @@ export function Works() {
           .paused(true);
       }
 
-      animateSplitText('#selectedWorks .letters', '#selected-works-text', 0.7, 0.01, 0);
-
-      gsap.utils.toArray<HTMLElement>('.work-card').forEach((card) => {
-        gsap.from(card, {
-          y: 70,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 85%', once: true },
-        });
-      });
+      // Heading, intro and cards use the CSS scroll reveal ([data-reveal]).
     },
     { scope: sectionRef },
   );
@@ -91,6 +80,7 @@ export function Works() {
         <h2 className="sr-only">{t.srTitle}</h2>
         <SplitText
           id="selectedWorks"
+          reveal
           text={t.title}
           isFancyFont
           ariaHidden
@@ -98,7 +88,8 @@ export function Works() {
         />
         <div
           id="selected-works-text"
-          className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-4"
+          data-reveal="fade"
+          className="col-span-full flex flex-col justify-end gap-3 lg:col-span-4"
         >
           <p className="heading-6 text-ink-muted uppercase">
             ( <span className="text-red-ink">{pad(works.length)}</span> {t.label} )
@@ -111,7 +102,7 @@ export function Works() {
 
       <div onMouseEnter={showCursor} onMouseLeave={hideCursor}>
         {/* Featured project */}
-        <article className="work-card mt-12">
+        <article data-reveal className="work-card mt-12">
           <NextLink
             href={href(`/work/${featured.slug}`)}
             aria-label={`${featured.name} — ${t.caseAria}`}
@@ -152,7 +143,7 @@ export function Works() {
         {/* The rest */}
         <div className={`mt-6 grid gap-6 md:grid-cols-2 ${rest.length === 3 ? "lg:grid-cols-3" : ""}`}>
           {rest.map((work, i) => (
-            <article key={work.slug} className="work-card">
+            <article key={work.slug} data-reveal className="work-card">
               <NextLink
                 href={href(`/work/${work.slug}`)}
                 aria-label={`${work.name} — ${t.caseAria}`}

@@ -4,9 +4,13 @@ import { useSyncExternalStore } from 'react';
 
 export type Theme = 'light' | 'dark';
 
-/** Runs in <head> before paint: a saved choice wins, otherwise follow the system. */
+/**
+ * Runs before paint. Theme: a saved choice wins, otherwise follow the system.
+ * Motion: .less-motion when the visitor turned motion down on this site,
+ * otherwise .reveal-on so scroll reveals can hide content until it scrolls in.
+ */
 export const themeInitScript =
-  "try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}";
+  "try{var d=document.documentElement,t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.classList.add(localStorage.getItem('motion')==='less'?'less-motion':'reveal-on')}catch(e){}";
 
 export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';

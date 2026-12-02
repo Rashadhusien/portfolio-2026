@@ -27,7 +27,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Hero />
         <div className="bg-paper-raised relative z-10 rounded-t-[2.5rem] shadow-[0_-30px_60px_-10px_rgba(27,26,24,0.18)] ring-1 ring-black/5">
           <Chunk>
-            <Services />
+            <Services locale={locale} />
           </Chunk>
           <Chunk>
             <Marquee />
@@ -37,17 +37,17 @@ export function HomePage({ locale }: { locale: Locale }) {
           </Chunk>
         </div>
         <Chunk>
-          <AboutMe />
+          <AboutMe locale={locale} />
         </Chunk>
         <Chunk>
-          <Experience />
+          <Experience locale={locale} />
         </Chunk>
         <Chunk>
-          <People />
+          <People locale={locale} />
         </Chunk>
         <BlogTeaser locale={locale} />
         <Chunk>
-          <Contact />
+          <Contact locale={locale} />
         </Chunk>
       </main>
       <Chunk>
