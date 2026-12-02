@@ -19,7 +19,6 @@ export const posts: Post[] = [
     slug: 'building-this-portfolio-in-two-languages',
     date: '2026-12-02',
     tags: ['Next.js', 'i18n', 'RTL', 'Performance'],
-    draft: true,
     title: {
       en: 'How I rebuilt my portfolio in English and Arabic',
       ar: 'إزاي بنيت البورتفوليو بتاعي بالعربي والإنجليزي',
@@ -33,7 +32,6 @@ export const posts: Post[] = [
     slug: 'building-tedx-ticketing',
     date: '2026-12-02',
     tags: ['Next.js', 'Neon', 'Resend', 'CMS'],
-    draft: true,
     title: {
       en: 'Building the TEDx ticketing platform: 1,000+ bookings',
       ar: 'بنيت منصة تذاكر TEDx: أكتر من 1,000 حجز',
