@@ -3,6 +3,9 @@ import createMDX from '@next/mdx';
 import path from 'path';
 
 const nextConfig: NextConfig = {
+  // React Compiler, opt-in: only components marked 'use memo' (the interactive ones that re-render)
+  // are compiled. Compiling everything added ~13 KB gz per page for components that render once.
+  reactCompiler: { compilationMode: 'annotation' },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

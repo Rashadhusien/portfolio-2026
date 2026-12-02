@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { registerPaletteCommand } from '@/components/common/CommandPalette';
 import { LifeGrid, type LifeGridController } from '@/components/design/LifeGrid';
-import { getDict } from '@/lib/dict';
 import { useDict } from '@/lib/i18n-client';
 import { getLenis } from '@/lib/lenis-store';
 
@@ -28,16 +27,10 @@ export function EasterEgg() {
       }
     };
     window.addEventListener('keydown', onKey);
-    const unregister = registerPaletteCommand('egg', (locale) => ({
-      id: 'egg',
-      label: getDict(locale).ui.egg.command,
-      run: () => setOpen(true),
-    }));
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      unregister();
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => registerPaletteCommand({ id: 'egg', label: t.command, run: () => setOpen(true) }), [t.command]);
 
   useEffect(() => {
     if (!open) return;

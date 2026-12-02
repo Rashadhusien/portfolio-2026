@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { RootDocument } from '@/components/RootDocument';
+import { EnglishProvider } from '@/lib/i18n-en';
 import { buildMetadata } from '@/lib/metadata';
 import { fontsEn } from '@/fonts/en';
 import '../globals.css';
@@ -18,5 +19,5 @@ export const viewport: Viewport = {
 };
 
 export default function EnglishLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <RootDocument locale="en" fonts={fontsEn}>{children}</RootDocument>;
+  return <RootDocument locale="en" fonts={fontsEn} Strings={EnglishProvider}>{children}</RootDocument>;
 }

@@ -1,19 +1,25 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { getDict, localePath, type Dict, type Locale } from './dict';
+import type { Dict } from './dict-build';
+import { localePath, type Locale } from './locale';
 
-const LocaleContext = createContext<Locale>('en');
+type ClientDict = Dict & { locale: Locale; href: (path: string) => string };
 
-export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
-  return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
+const DictContext = createContext<ClientDict | null>(null);
+
+/** Used by the per-language providers (i18n-en / i18n-ar), so each layout bundles only its own data. */
+export function DictProvider({ dict, locale, children }: { dict: Dict; locale: Locale; children: ReactNode }) {
+  const value: ClientDict = { ...dict, locale, href: (path: string) => localePath(locale, path) };
+  return <DictContext.Provider value={value}>{children}</DictContext.Provider>;
+}
+
+export function useDict(): ClientDict {
+  const value = useContext(DictContext);
+  if (!value) throw new Error('useDict() needs a language provider (src/lib/i18n-en or i18n-ar)');
+  return value;
 }
 
 export function useLocale(): Locale {
-  return useContext(LocaleContext);
-}
-
-export function useDict(): Dict & { locale: Locale; href: (path: string) => string } {
-  const locale = useLocale();
-  return { ...getDict(locale), locale, href: (path: string) => localePath(locale, path) };
+  return useDict().locale;
 }
