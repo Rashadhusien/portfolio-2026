@@ -1,5 +1,10 @@
 import { HomePage } from '@/components/pages/HomePage';
+import { PageTransition } from '@/components/common/PageTransition';
 
 export default function Page() {
-  return <HomePage locale="en" />;
+  return (
+    <PageTransition>
+      <HomePage locale="en" />
+    </PageTransition>
+  );
 }

@@ -1,4 +1,5 @@
 import NextLink from 'next/link';
+import { ViewTransition } from 'react';
 import { visiblePosts } from '@/content/blog/posts';
 import { PostMeta } from '@/components/pages/BlogIndexPage';
 import { getDict, localePath, type Locale } from '@/lib/dict';
@@ -33,9 +34,11 @@ export function BlogTeaser({ locale }: { locale: Locale }) {
                 {String(i + 1).padStart(2, '0')}
               </span>
               <div className="col-span-10 md:col-span-7">
-                <h3 className="heading-3 font-display group-hover:text-red-ink leading-tight font-semibold transition-colors">
-                  {p.title[locale]}
-                </h3>
+                <ViewTransition name={`post-title-${p.slug}`} share="morph" default="none">
+                  <h3 className="heading-3 font-display group-hover:text-red-ink leading-tight font-semibold transition-colors">
+                    {p.title[locale]}
+                  </h3>
+                </ViewTransition>
                 <p className="text-ink-muted mt-3 max-w-2xl leading-relaxed">{p.description[locale]}</p>
               </div>
               <div className="col-span-10 col-start-3 flex items-center justify-between gap-4 md:col-span-4 md:col-start-auto md:flex-col md:items-end">

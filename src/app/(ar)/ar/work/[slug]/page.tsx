@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { WorkPage, workMetadata, workSlugs } from '@/components/pages/WorkPage';
+import { PageTransition } from '@/components/common/PageTransition';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -11,5 +12,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  return <WorkPage locale="ar" slug={(await params).slug} />;
+  return (
+    <PageTransition>
+      <WorkPage locale="ar" slug={(await params).slug} />
+    </PageTransition>
+  );
 }

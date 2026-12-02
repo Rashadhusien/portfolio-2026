@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MagneticEffect } from '@/components/MagneticEffect';
-import { LifeGrid } from '@/components/design/LifeGrid';
+import { LifeGrid, type LifeGridController } from '@/components/design/LifeGrid';
 import { Link } from '@/components/common/Link';
 import { useDict } from '@/lib/i18n-client';
 import { gotoSection } from '@/lib/functions';
@@ -46,9 +46,22 @@ function Clock({ locale, timeZone }: { locale: string; timeZone?: string }) {
   );
 }
 
+// Words the footer grid writes, one after another (both languages on both sites).
+const FOOTER_WORDS = ['RASHAD', 'رشاد حسين', '</code>', 'كود', 'code × bio', 'أهلاً', 'HELLO'];
+
+const toolBtn =
+  'border-ink/25 bg-paper/80 hover:bg-ink hover:text-paper rounded-full border px-3 py-1 font-mono text-xs uppercase backdrop-blur-sm transition-colors';
+
 export function Footer() {
   const { navbarLinks, site, socialLinks, works, ui, href } = useDict();
   const t = ui.footer;
+  const life = useRef<LifeGridController>(null);
+  const [paused, setPaused] = useState(false);
+
+  // Reduced motion: the grid starts still and only moves when someone presses Play.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => setPaused(true), 0);
+  }, []);
   const footerSections = [
     { title: t.menu, links: navbarLinks.map((l) => ({ ...l, url: href(l.url) })) },
     { title: t.socials, links: socialLinks },
@@ -58,14 +71,20 @@ export function Footer() {
   return (
     <footer className="relative isolate flex flex-col items-center justify-center gap-20 overflow-hidden p-[2%] pb-40 md:pb-56">
       {/* Life grid living in the footer: strongest at the bottom, fading upwards */}
+      {/* Life grid living in the footer: strongest at the bottom, fading upwards. Click to draw. */}
       <LifeGrid
         palette={FOOTER_PALETTE}
-        liveOpacity={0.6}
+        liveOpacity={0.85}
         density={0.24}
-        fps={6}
-        className="footer-grid pointer-events-none absolute inset-0 -z-10 size-full"
+        fps={4}
+        words={FOOTER_WORDS}
+        interactive
+        paused={paused}
+        controllerRef={life}
+        className="footer-grid absolute inset-0 -z-10 size-full"
       />
-      <div className="grid w-full grid-cols-2 gap-y-10 text-base sm:gap-x-6 md:grid-cols-12">
+      {/* Content lets clicks through to the grid except on its links and buttons. */}
+      <div className="pointer-events-none grid w-full grid-cols-2 gap-y-10 text-base sm:gap-x-6 md:grid-cols-12 [&_a]:pointer-events-auto">
         {footerSections.map((section) => (
           <nav
             key={section.title}
@@ -90,7 +109,7 @@ export function Footer() {
         ))}
       </div>
 
-      <div className="grid w-full grid-cols-12">
+      <div className="pointer-events-none grid w-full grid-cols-12 [&_a,&_button]:pointer-events-auto [&_p]:pointer-events-auto">
         <div className="col-span-7 place-content-center md:col-span-6">
           <p className="heading-4 sm:heading-2 leading-none font-bold">
             © {new Date().getFullYear()} {site.name} <br />
@@ -132,6 +151,30 @@ export function Footer() {
         </div>
       </div>
 
+      <div className="absolute start-[2%] end-[2%] bottom-5 flex flex-wrap items-center gap-2 md:bottom-8">
+        <button type="button" className={toolBtn} aria-pressed={!paused} onClick={() => setPaused((p) => !p)}>
+          {paused ? `▶ ${t.life.play}` : `❚❚ ${t.life.pause}`}
+        </button>
+        <button type="button" className={toolBtn} onClick={() => life.current?.step()}>
+          {t.life.step}
+        </button>
+        <button type="button" className={toolBtn} onClick={() => life.current?.next()}>
+          {t.life.next}
+        </button>
+        <button
+          type="button"
+          className={toolBtn}
+          onClick={() => {
+            life.current?.clear();
+            setPaused(true);
+          }}
+        >
+          {t.life.clear}
+        </button>
+        <p className="text-ink-muted bg-paper/70 ms-1 rounded px-1 font-mono text-xs backdrop-blur-sm max-sm:basis-full">
+          {t.life.hint}
+        </p>
+      </div>
     </footer>
   );
 }

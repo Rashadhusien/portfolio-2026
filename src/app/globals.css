@@ -2,6 +2,9 @@
 
 @source '../**/*.{js,ts,jsx,tsx}';
 
+/* `dark:` follows the site theme (html[data-theme]), not only the system setting. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
   /* ---- Rashad Hussein brand tokens (rashad-brand-system/tokens.css) ---- */
   /* Type */
@@ -318,8 +321,8 @@ body.stop-scrolling {
 
 /* Footer Life grid fades from the bottom up */
 .footer-grid {
-  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
-  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 30%, transparent 62%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 34%, rgba(0, 0, 0, 0.3) 50%, transparent 68%);
+  mask-image: linear-gradient(to top, #000 0%, #000 34%, rgba(0, 0, 0, 0.3) 50%, transparent 68%);
 }
 
 /* ---------------------------------------------------------------------------
@@ -369,4 +372,112 @@ html[lang='ar'] #little-bit-about-me {
 /* rehype-pretty-code: use the light theme colours */
 [data-rehype-pretty-code-figure] code span {
   color: var(--shiki-light);
+}
+
+/* ---------------------------------------------------------------------------
+   Dark mode: the brand's "ink" theme. html[data-theme] is set before paint by
+   the script in RootDocument. Page tokens flip; surfaces that are dark by design
+   stay dark (a step lighter than the page), and bright cards keep dark text.
+--------------------------------------------------------------------------- */
+html {
+  color-scheme: light;
+}
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #161513;
+  --color-paper-raised: #1d1b19;
+  --color-line: #34312c;
+  --color-ink: #f3eee4;
+  --color-ink-muted: #a8a196;
+  --color-red-ink: #f0503f;
+  --color-teal-ink: #7fd0c3;
+  --color-night: #22201d;
+  --shadow-card: 0 1px 0 rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+/* Dark-by-design surfaces: their own background is a raised dark, text inside stays light. */
+html[data-theme='dark'] :is(.bg-ink, .bg-night, .bg-tone-950, .bg-tone-900) {
+  --color-ink: #22201d;
+  --color-night: #22201d;
+  --color-paper: #f3eee4;
+  --color-paper-raised: #fbf8f2;
+  --color-ink-muted: #a8a196;
+}
+/* Bright surfaces keep the light-theme ink so their text stays readable. */
+html[data-theme='dark'] :is(.bg-mustard, .bg-mustard-soft, .bg-red-soft, .bg-teal-soft) {
+  --color-ink: #1b1a18;
+  --color-ink-muted: #5c564d;
+  --color-paper: #f3eee4;
+}
+html[data-theme='dark'] .grain {
+  opacity: 0.18;
+}
+html[data-theme='dark'] [data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-dark);
+}
+
+/* ---------------------------------------------------------------------------
+   View transitions. Client navigations morph named pairs (project screen and
+   title, blog post title); full page loads (language switch, home) crossfade.
+--------------------------------------------------------------------------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-via-blur;
+}
+@keyframes vt-via-blur {
+  35% {
+    filter: blur(3px);
+  }
+}
+
+/* Page enter / exit for in-app navigations (PageTransition) and full page loads (root). */
+@keyframes vt-lift-out {
+  to {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.985);
+  }
+}
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+::view-transition-old(.page-exit),
+::view-transition-old(root) {
+  animation: 280ms cubic-bezier(0.4, 0, 1, 1) both vt-lift-out;
+}
+::view-transition-new(.page-enter),
+::view-transition-new(root) {
+  animation: 520ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both vt-rise-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Inline code in dark mode: mustard text on a faint mustard wash (the light wash hid the cream text). */
+html[data-theme='dark'] :not(pre) > code {
+  background: rgba(232, 177, 74, 0.16);
+  color: #e8b14a;
+}
+
+/* Rolling text links (Link): one line tall, with room for descenders and Arabic glyphs. */
+.link-roll {
+  --lh: 1.3em;
+}
+html[lang='ar'] .link-roll {
+  --lh: 1.75em;
 }

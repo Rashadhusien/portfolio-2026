@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
+import { useSiteTheme } from '@/lib/theme';
 
 /**
  * Conway's Game of Life — the brand's "code × biology" motif
@@ -14,6 +15,15 @@ const PALETTE = {
   paper: { live: '#1B1A18', dead: '#DDD5C7', red: '#DB3A2B' },
   ink: { live: '#F3EEE4', dead: '#34312C', red: '#F0503F' },
 } as const;
+
+/** Imperative controls for an interactive grid (footer toolbar, easter egg). */
+export type LifeGridController = {
+  step: () => void;
+  randomize: () => void;
+  /** Words mode: jump to the next word. */
+  next: () => void;
+  clear: () => void;
+};
 
 type LifeGridProps = {
   theme?: 'paper' | 'ink';
@@ -33,6 +43,17 @@ type LifeGridProps = {
   /** Paint each living cell with one of these colours (stable per cell) instead of `live`. */
   palette?: string[];
   className?: string;
+  /** Click or drag on the canvas to bring cells to life (or kill them). */
+  interactive?: boolean;
+  /** Stop the generations (drawing still works while paused). */
+  paused?: boolean;
+  /** Receives step / randomize / clear. */
+  controllerRef?: RefObject<LifeGridController | null>;
+  /**
+   * Words mode: write each word in cells near the bottom, hold it, let Life slowly take it
+   * apart, then write the next one. Works for Arabic too (the text is drawn by the browser).
+   */
+  words?: string[];
 };
 
 const PITCH = 12;
@@ -50,8 +71,19 @@ export function LifeGrid({
   colors: colorOverride,
   palette,
   className,
+  interactive = false,
+  paused = false,
+  controllerRef,
+  words,
 }: LifeGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Paper grids switch to the ink palette when the site is in dark mode.
+  const siteTheme = useSiteTheme();
+  const palTheme = theme === 'paper' && siteTheme === 'dark' ? 'ink' : theme;
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,17 +91,67 @@ export function LifeGrid({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const colors = colorOverride ?? PALETTE[theme];
+    const colors = colorOverride ?? PALETTE[palTheme];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cols = 0;
     let rows = 0;
     let grid = new Uint8Array(0);
     let redIndex = -1;
     let generation = 0;
+    let touched = false; // once someone draws or clears, leave their pattern alone
 
     const randomize = () => {
       grid = new Uint8Array(cols * rows);
       for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < density ? 1 : 0;
+    };
+
+    let wordIndex = 0;
+    let phase: 'hold' | 'live' = 'hold';
+    let phaseTicks = 0;
+    const HOLD_TICKS = Math.round(fps * 3.5); // the word stays still ~3.5s
+    const LIVE_TICKS = 26; // then this many generations before the next word
+
+    const writeWord = () => {
+      grid = new Uint8Array(cols * rows);
+      redIndex = -1;
+      if (!words?.length) return;
+      const off = document.createElement('canvas');
+      off.width = cols;
+      off.height = rows;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+      const family = getComputedStyle(document.body).fontFamily;
+      // Try each word from the current one; skip words too long to read on this width.
+      for (let tries = 0; tries < words.length; tries++) {
+        const text = words[wordIndex % words.length];
+        const rtl = /[\u0600-\u06FF]/.test(text);
+        let size = Math.min(rtl ? 17 : 15, Math.floor(rows * 0.34));
+        octx.font = `700 ${size}px ${family}`;
+        while (size > 9 && octx.measureText(text).width > cols * 0.88) {
+          size--;
+          octx.font = `700 ${size}px ${family}`;
+        }
+        if (octx.measureText(text).width <= cols * 0.88) {
+          octx.clearRect(0, 0, cols, rows);
+          octx.direction = rtl ? 'rtl' : 'ltr';
+          octx.textAlign = 'center';
+          octx.textBaseline = 'alphabetic';
+          octx.fillStyle = '#000';
+          // Sit in the strongest (bottom) part of the grid, above the footer toolbar.
+          octx.fillText(text, cols / 2, rows - (rtl ? 7 : 6));
+          const data = octx.getImageData(0, 0, cols, rows).data;
+          for (let i = 0; i < cols * rows; i++) grid[i] = data[i * 4 + 3] > 120 ? 1 : 0;
+          return;
+        }
+        wordIndex++;
+      }
+    };
+
+    const nextWord = () => {
+      wordIndex++;
+      phase = 'hold';
+      phaseTicks = 0;
+      writeWord();
     };
 
     const plant = () => {
@@ -82,13 +164,19 @@ export function LifeGrid({
     const setup = () => {
       // Phones: a lower pixel density is plenty for 10px cells and much cheaper to paint.
       const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2);
-      cols = fixedCols ?? Math.max(1, Math.floor(canvas.clientWidth / PITCH));
-      rows = fixedRows ?? Math.max(1, Math.floor(canvas.clientHeight / PITCH));
+      const nextCols = fixedCols ?? Math.max(1, Math.floor(canvas.clientWidth / PITCH));
+      const nextRows = fixedRows ?? Math.max(1, Math.floor(canvas.clientHeight / PITCH));
+      const sameSize = nextCols === cols && nextRows === rows && grid.length > 0;
+      cols = nextCols;
+      rows = nextRows;
       canvas.width = cols * PITCH * dpr;
       canvas.height = rows * PITCH * dpr;
       if (fixedCols) canvas.style.aspectRatio = `${cols} / ${rows}`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (seed) plant();
+      // Phones fire resize when the URL bar hides; keep the cells (and any drawing) if the grid didn't change.
+      if (sameSize) return;
+      if (words?.length) writeWord();
+      else if (seed) plant();
       else randomize();
     };
 
@@ -115,7 +203,7 @@ export function LifeGrid({
       grid = next;
       generation++;
       // A random field eventually settles; reseed it so the background stays alive.
-      if (!seed && (alive < grid.length * 0.03 || generation % 240 === 0)) randomize();
+      if (!seed && !words && !touched && (alive < grid.length * 0.03 || generation % 240 === 0)) randomize();
       // The "odd one" cell: occasionally move the red cell to a living cell.
       if (generation % 14 === 0 || redIndex < 0 || !grid[redIndex]) {
         const living: number[] = [];
@@ -163,14 +251,98 @@ export function LifeGrid({
 
     setup();
     draw();
-    if (reduceMotion) return;
+
+    if (controllerRef) {
+      controllerRef.current = {
+        step: () => {
+          touched = true;
+          step();
+          draw();
+        },
+        next: () => {
+          touched = false;
+          nextWord();
+          draw();
+        },
+        randomize: () => {
+          touched = false;
+          randomize();
+          draw();
+        },
+        clear: () => {
+          touched = true;
+          grid = new Uint8Array(cols * rows);
+          redIndex = -1;
+          draw();
+        },
+      };
+    }
+
+    // Drawing (taps on phones; vertical drags still scroll the page): the first cell decides whether this stroke paints life or death.
+    let paintValue: 0 | 1 | null = null;
+    const cellAt = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const c = Math.floor((e.clientX - rect.left) / PITCH);
+      const r = Math.floor((e.clientY - rect.top) / PITCH);
+      return c >= 0 && c < cols && r >= 0 && r < rows ? r * cols + c : -1;
+    };
+    const paint = (e: PointerEvent) => {
+      const i = cellAt(e);
+      if (i < 0 || paintValue === null || grid[i] === paintValue) return;
+      grid[i] = paintValue;
+      draw();
+    };
+    const onDown = (e: PointerEvent) => {
+      const i = cellAt(e);
+      if (i < 0) return;
+      touched = true;
+      paintValue = grid[i] ? 0 : 1;
+      canvas.setPointerCapture(e.pointerId);
+      paint(e);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (paintValue !== null) paint(e);
+    };
+    const onUp = () => {
+      paintValue = null;
+    };
+    if (interactive) {
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+    }
+    const removePointer = () => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+    };
+
+    // Background grids hold still for reduced motion; interactive ones only move when asked (Play).
+    if (reduceMotion && !interactive) return removePointer;
 
     let visible = true;
     let timer = 0;
     const tick = () => {
-      if (visible && document.visibilityState === 'visible') {
-        step();
-        draw();
+      if (visible && !pausedRef.current && document.visibilityState === 'visible') {
+        if (words?.length && !touched) {
+          // Words mode: hold the word, then let it live for a while, then the next word.
+          phaseTicks++;
+          if (phase === 'hold') {
+            if (phaseTicks >= HOLD_TICKS) {
+              phase = 'live';
+              phaseTicks = 0;
+            }
+          } else {
+            step();
+            if (phaseTicks >= LIVE_TICKS) nextWord();
+          }
+          draw();
+        } else {
+          step();
+          draw();
+        }
       }
       timer = window.setTimeout(tick, 1000 / fps);
     };
@@ -192,8 +364,17 @@ export function LifeGrid({
       clearTimeout(timer);
       io.disconnect();
       window.removeEventListener('resize', onResize);
+      removePointer();
+      if (controllerRef) controllerRef.current = null;
     };
-  }, [theme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette]);
+  }, [words, palTheme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette, interactive, controllerRef]);
 
-  return <canvas ref={canvasRef} aria-hidden="true" className={className} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={className}
+      style={interactive ? { touchAction: 'pan-y', cursor: 'crosshair' } : undefined}
+    />
+  );
 }

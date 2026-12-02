@@ -1,7 +1,12 @@
 import { BlogIndexPage, blogIndexMetadata } from '@/components/pages/BlogIndexPage';
+import { PageTransition } from '@/components/common/PageTransition';
 
 export const metadata = blogIndexMetadata('ar');
 
 export default function Page() {
-  return <BlogIndexPage locale="ar" />;
+  return (
+    <PageTransition>
+      <BlogIndexPage locale="ar" />
+    </PageTransition>
+  );
 }

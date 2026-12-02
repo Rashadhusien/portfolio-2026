@@ -33,8 +33,9 @@ export function RHMark({
   cellClassName,
   title,
 }: RHMarkProps) {
-  const cell = variant === 'ink' ? '#1B1A18' : '#F3EEE4';
-  const cursor = variant === 'ink' ? '#DB3A2B' : '#F0503F';
+  // 'ink' follows the theme (dark cells on paper, light cells in dark mode).
+  const cell = variant === 'ink' ? 'var(--color-ink)' : '#F3EEE4';
+  const cursor = variant === 'ink' ? 'var(--color-red)' : '#F0503F';
   return (
     <svg
       viewBox="0 0 82 82"

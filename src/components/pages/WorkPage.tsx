@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
+import { ViewTransition } from 'react';
 import { Footer } from '@/components/design/Footer';
 import { ScreenCard } from '@/components/design/ScreenCard';
 import { Gallery } from '@/components/work/Gallery';
@@ -39,20 +40,22 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
       <main className="common-padding! pt-28! md:pt-36!">
         <NextLink
           href={localePath(locale, '/#works')}
-          className="heading-6 text-tone-500 hover:text-tone-900 font-medium uppercase transition-colors"
+          className="heading-6 text-tone-500 hover:text-ink font-medium uppercase transition-colors"
         >
           {ui.arrow === '→' ? '←' : '→'} {t.back}
         </NextLink>
 
-        <header className="border-tone-300 mt-8 grid grid-cols-12 gap-y-8 border-b pb-10">
+        <header className="border-line mt-8 grid grid-cols-12 gap-y-8 border-b pb-10">
           <div className="col-span-full lg:col-span-8">
             <p className="heading-6 text-tone-500 font-mono uppercase">
               <bdi dir="ltr">( {String(index + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')} )</bdi> —{' '}
               {t.caseStudy}
             </p>
-            <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
-              {work.name}
-            </h1>
+            <ViewTransition name={`work-title-${work.slug}`} share="morph" default="none">
+              <h1 className="heading-1-alt lg:heading-1 mt-4 leading-[0.9] font-semibold">
+                {work.name}
+              </h1>
+            </ViewTransition>
           </div>
           <div className="col-span-full flex flex-wrap items-end gap-2 lg:col-span-4 lg:justify-end">
             {work.repo && (
@@ -69,7 +72,7 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
               href={work.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-tone-950 text-tone-100 hover:bg-tone-700 rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
+              className="bg-tone-950 text-tone-100 hover:bg-tone-700 dark:bg-tone-50 dark:text-tone-900 dark:hover:bg-red dark:hover:text-white rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors"
             >
               {t.visit} ↗
             </a>
@@ -78,13 +81,15 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
 
         <section aria-label={t.preview} className="mt-10">
           <div className="flex-center bg-red relative overflow-clip rounded-[var(--radius-cam)] p-[6%]">
-            <ScreenCard
-              url={work.url}
-              video={work.video}
-              label={`${work.name} — ${t.preview}`}
-              autoPlay
-              className="w-full max-w-5xl"
-            />
+            <ViewTransition name={`work-screen-${work.slug}`} share="morph" default="none">
+              <ScreenCard
+                url={work.url}
+                video={work.video}
+                label={`${work.name} — ${t.preview}`}
+                autoPlay
+                className="w-full max-w-5xl"
+              />
+            </ViewTransition>
           </div>
         </section>
 
@@ -109,12 +114,12 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
         <section className="mt-16 grid grid-cols-12 gap-y-12 md:gap-x-10">
           <dl className="col-span-full space-y-6 md:col-span-4">
             {details.map((d) => (
-              <div key={d.label} className="border-tone-300 border-t pt-3">
+              <div key={d.label} className="border-line border-t pt-3">
                 <dt className="text-tone-500 text-sm font-bold uppercase">{d.label}</dt>
                 <dd className="heading-6 mt-1 font-medium">{d.value}</dd>
               </div>
             ))}
-            <div className="border-tone-300 border-t pt-3">
+            <div className="border-line border-t pt-3">
               <dt className="text-tone-500 text-sm font-bold uppercase">{t.stack}</dt>
               <dd className="mt-2 flex flex-wrap gap-2">
                 {work.tags.map((tag) => (
@@ -170,7 +175,7 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
                 <h2 className="heading-6 text-tone-500 font-bold uppercase">( {t.highlights} )</h2>
                 <ul className="mt-3 space-y-2">
                   {work.highlights.map((h) => (
-                    <li key={h} className="heading-6 border-tone-300 border-b pb-2">
+                    <li key={h} className="heading-6 border-line border-b pb-2">
                       {h}
                     </li>
                   ))}
@@ -206,12 +211,12 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
 
         <NextLink
           href={localePath(locale, `/work/${next.slug}`)}
-          className="group bg-tone-950 text-tone-100 mt-24 mb-10 block rounded-2xl p-8 md:p-14"
+          className="group bg-tone-950 text-tone-100 dark:bg-red mt-24 mb-10 block rounded-2xl p-8 transition-colors md:p-14 dark:text-white dark:hover:bg-red-glow"
         >
-          <p className="heading-6 text-tone-400 font-mono uppercase">
+          <p className="heading-6 text-tone-400 font-mono uppercase dark:text-white/80">
             {t.next} {ui.arrow}
           </p>
-          <p className="heading-1-alt mt-3 leading-none font-semibold transition-transform duration-500 group-hover:translate-x-4">
+          <p className="heading-1-alt mt-3 leading-none font-semibold transition-transform duration-500 group-hover:translate-x-4 rtl:group-hover:-translate-x-4">
             {next.name}
           </p>
         </NextLink>

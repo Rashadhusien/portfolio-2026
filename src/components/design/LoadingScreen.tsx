@@ -54,11 +54,17 @@ export function LoadingScreen() {
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>
-        <LifeGrid theme="ink" liveOpacity={0.35} fps={5} className="absolute inset-0 z-[1] size-full" />
+        {/* Cells live around the edges only: the name and mark in the middle stay still. */}
+        <LifeGrid
+          theme="ink"
+          liveOpacity={0.35}
+          fps={5}
+          className="absolute inset-0 z-[1] size-full [mask-image:radial-gradient(ellipse_at_center,transparent_38%,black_78%)]"
+        />
         <div
           id="text"
           style={{ transform: 'translateZ(0px)' }}
-          className="text-paper z-1 font-display flex size-full flex-col items-center justify-center text-center text-4xl font-semibold opacity-0 md:text-6xl"
+          className="text-tone-50 z-1 font-display flex size-full flex-col items-center justify-center text-center text-4xl font-semibold opacity-0 md:text-6xl"
         >
           <RHMark variant="paper" blink cellClassName="loading-cell" className="mb-8 size-20 md:size-28" />
           <p className="overflow-clip">
