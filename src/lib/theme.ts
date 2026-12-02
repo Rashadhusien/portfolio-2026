@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { lessMotion } from '@/lib/media';
 
 export type Theme = 'light' | 'dark';
 
@@ -23,8 +24,27 @@ export function setTheme(theme: Theme) {
   } catch {}
 }
 
-export function toggleTheme() {
-  setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+/**
+ * Switches light/dark. Where View Transitions exist (and motion is on), the new theme opens
+ * as a circle from `origin` (the button that was pressed; the screen centre otherwise).
+ */
+export function toggleTheme(origin?: { x: number; y: number }) {
+  const next: Theme = getTheme() === 'dark' ? 'light' : 'dark';
+  if (!document.startViewTransition || lessMotion()) return setTheme(next);
+
+  const x = origin?.x ?? innerWidth / 2;
+  const y = origin?.y ?? innerHeight / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.classList.add('theme-vt'); // turns off the default cross-fade for this transition only
+  const transition = document.startViewTransition(() => setTheme(next));
+  transition.ready.then(() =>
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+    ),
+  );
+  transition.finished.finally(() => root.classList.remove('theme-vt'));
 }
 
 function subscribe(onChange: () => void) {

@@ -294,7 +294,7 @@ body.stop-scrolling {
 }
 
 
-/* Respect users who ask the OS for less motion */
+/* Respect users who ask the OS for less motion, or turn it down here (command palette) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -304,6 +304,86 @@ body.stop-scrolling {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+.less-motion *,
+.less-motion *::before,
+.less-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Text: no lonely last words in paragraphs, even lines in headings. */
+@layer base {
+  :where(p, li, blockquote, dd, figcaption) {
+    text-wrap: pretty;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+}
+
+/* Dialogs (command palette, project gallery) ease in and out with CSS only:
+   @starting-style gives the "before open" state, allow-discrete keeps them in the
+   top layer while closing. Short, so phones feel snappy. */
+.dialog-pop {
+  opacity: 0;
+  translate: 0 0.75rem;
+  scale: 0.98;
+  transition:
+    opacity 0.2s ease-out,
+    translate 0.25s var(--ease-out-quint),
+    scale 0.25s var(--ease-out-quint),
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+.dialog-pop[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.dialog-pop::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.25s ease-out,
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+.dialog-pop[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .dialog-pop[open] {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+  .dialog-pop[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Page-to-page view transitions for full loads (switching EN ⇄ AR, going home):
+   a short cross-fade instead of a blank flash. Same-page navigation is unaffected. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(root) {
+  animation-duration: 0.35s;
+}
+.less-motion::view-transition-group(*),
+.less-motion::view-transition-old(*),
+.less-motion::view-transition-new(*) {
+  animation: none !important;
+}
+/* Theme switch: the new theme opens as a circle (JS sets the clip-path), no cross-fade. */
+.theme-vt::view-transition-old(root),
+.theme-vt::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* ---------------------------------------------------------------------------

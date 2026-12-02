@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { getLenis } from '@/lib/lenis-store';
-import { MEDIA, matches } from '@/lib/media';
+import { MEDIA, lessMotion, matches } from '@/lib/media';
 
 // No ScrollTrigger: scroll reveals are CSS + one IntersectionObserver (RevealObserver),
 // and scroll-linked effects are CSS scroll-driven animations (globals.css).
@@ -160,7 +160,7 @@ const animateLoadingPath = (
   path: SVGPathElement,
   targetPath: string,
 ) => {
-  const reduceMotion = matches(MEDIA.reducedMotion);
+  const reduceMotion = lessMotion();
   const tl = gsap.timeline({});
   tl.to('#loading-screen', {
     // Shorter on phones: the intro shouldn't hold back the first interaction.

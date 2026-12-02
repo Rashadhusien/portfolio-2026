@@ -32,6 +32,45 @@ export function useMedia(query: string): boolean {
   );
 }
 
+/**
+ * Less motion: the OS asks for it, or the visitor turned animations down on this site
+ * (command palette; saved, and applied before paint as html.less-motion).
+ */
+export function lessMotion(): boolean {
+  return matches(MEDIA.reducedMotion) || (typeof document !== 'undefined' && document.documentElement.classList.contains('less-motion'));
+}
+
+/** Turns animations down (or back on) for this visitor, now and on later visits. */
+export function setLessMotion(on: boolean) {
+  const root = document.documentElement;
+  root.classList.toggle('less-motion', on);
+  // Scroll reveals stop hiding content; anything still waiting just shows.
+  root.classList.toggle('reveal-on', !on);
+  if (on) document.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-revealed'));
+  try {
+    if (on) localStorage.setItem('motion', 'less');
+    else localStorage.removeItem('motion');
+  } catch {}
+  window.dispatchEvent(new Event('motionchange'));
+}
+
+/** Live "less motion" value in a component; false during SSR. */
+export function useLessMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const list = window.matchMedia(MEDIA.reducedMotion);
+      list.addEventListener('change', onChange);
+      window.addEventListener('motionchange', onChange);
+      return () => {
+        list.removeEventListener('change', onChange);
+        window.removeEventListener('motionchange', onChange);
+      };
+    },
+    lessMotion,
+    () => false,
+  );
+}
+
 /** The visitor asked to save data (Android "Data saver", Chrome Lite): no autoplaying video. */
 export function saveData(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -45,7 +84,7 @@ export function saveData(): boolean {
 export function useVisibleAutoplay(ref: RefObject<HTMLVideoElement | null>, enabled = true) {
   useEffect(() => {
     const video = ref.current;
-    if (!enabled || !video || saveData() || matches(MEDIA.reducedMotion)) return;
+    if (!enabled || !video || saveData() || lessMotion()) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

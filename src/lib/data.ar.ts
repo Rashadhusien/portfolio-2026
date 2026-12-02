@@ -330,6 +330,10 @@ export const ui: UI = {
     toLight: 'الوضع الفاتح',
     command: 'بدّل بين الفاتح والغامق',
   },
+  motion: {
+    less: 'قلّل الحركة',
+    more: 'رجّع الحركة',
+  },
   palette: {
     label: 'بحث سريع',
     placeholder: 'اكتب اسم صفحة أو مشروع أو بوست…',

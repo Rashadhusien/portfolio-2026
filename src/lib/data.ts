@@ -271,6 +271,10 @@ export const ui = {
     toLight: 'Switch to light mode',
     command: 'Switch light / dark mode',
   },
+  motion: {
+    less: 'Turn animations down',
+    more: 'Turn animations back on',
+  },
   palette: {
     label: 'Quick search',
     placeholder: 'Type a page, project or post…',

@@ -111,7 +111,7 @@ export function Gallery({ name, url, shots }: { name: string; url: string; shots
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="bg-night/95 m-0 h-dvh max-h-none w-dvw max-w-none p-4 backdrop:bg-black/70 md:p-10"
+        className="dialog-pop bg-night/95 m-0 h-dvh max-h-none w-dvw max-w-none p-4 backdrop:bg-black/70 md:p-10"
       >
         {current && (
           <div className="flex size-full flex-col items-center justify-center gap-4">

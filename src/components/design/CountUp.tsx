@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { MEDIA, matches } from '@/lib/media';
+import { lessMotion } from '@/lib/media';
 
 /**
  * A number that counts up from `from` to `to` the first time it scrolls into view.
@@ -12,7 +12,7 @@ export function CountUp({ from, to, className }: { from: number; to: number; cla
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || matches(MEDIA.reducedMotion) || document.documentElement.classList.contains('less-motion')) return;
+    if (!el || lessMotion()) return;
     el.textContent = String(from);
     let frame = 0;
     const io = new IntersectionObserver(
