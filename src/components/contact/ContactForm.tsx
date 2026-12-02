@@ -34,6 +34,7 @@ const inputClass = (bad?: boolean) =>
   }`;
 
 export function ContactForm() {
+  'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const { ui, locale } = useDict();
   const t = ui.contactPage;
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, {

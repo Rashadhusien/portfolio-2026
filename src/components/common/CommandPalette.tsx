@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { visiblePosts } from '@/content/blog/posts';
 import { switchLocalePath } from '@/lib/locale';
@@ -25,6 +25,7 @@ export function registerPaletteCommand(command: PaletteCommand) {
 }
 
 export function CommandPalette() {
+  'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -37,19 +38,16 @@ export function CommandPalette() {
   const { navbarLinks, works, site, ui, locale, href } = useDict();
   const t = ui.palette;
 
-  const close = useCallback(() => dialogRef.current?.close(), []);
+  const close = () => dialogRef.current?.close();
 
-  const go = useCallback(
-    (url: string) => {
-      close();
-      if (url.startsWith('#')) gotoSection(url);
-      else if (url === href('/')) window.location.href = url; // full load so the home intro runs cleanly
-      else router.push(url);
-    },
-    [close, href, router],
-  );
+  const go = (url: string) => {
+    close();
+    if (url.startsWith('#')) gotoSection(url);
+    else if (url === href('/')) window.location.href = url; // full load so the home intro runs cleanly
+    else router.push(url);
+  };
 
-  const items = useMemo<Item[]>(() => {
+  const items = ((): Item[] => {
     if (!open) return [];
     const list: Item[] = [
       ...navbarLinks.map((l) => ({
@@ -82,7 +80,7 @@ export function CommandPalette() {
     ];
     const q = query.trim().toLowerCase();
     return q ? list.filter((i) => `${i.label} ${i.hint ?? ''} ${i.group}`.toLowerCase().includes(q)) : list;
-  }, [open, query, navbarLinks, works, locale, href, site.email, t]);
+  })();
 
   const run = (item: Item) => {
     const a = item.action;
@@ -105,7 +103,7 @@ export function CommandPalette() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        if (dialogRef.current?.open) close();
+        if (dialogRef.current?.open) dialogRef.current.close();
         else show();
       }
     };
@@ -115,7 +113,7 @@ export function CommandPalette() {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('palette:open', show);
     };
-  }, [close]);
+  }, []);
 
   // Follow the dialog's own open state (Escape and backdrop clicks close it natively).
   useEffect(() => {

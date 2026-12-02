@@ -28,6 +28,7 @@ type NavProps = {
 };
 
 export function Nav({ onScrollLock }: NavProps) {
+  'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
