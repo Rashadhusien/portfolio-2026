@@ -32,7 +32,8 @@ export function ScreenCard({ url, video, label, videoRef, autoPlay = false, clas
         playsInline
         autoPlay={autoPlay}
         preload={autoPlay ? 'auto' : 'none'}
-        poster={`${video}-poster.webp`}
+        // Through the image optimizer: a 640px AVIF/WebP instead of the ~1100px original.
+        poster={`/_next/image?url=${encodeURIComponent(`${video}-poster.webp`)}&w=640&q=75`}
         aria-label={label}
         className="block aspect-video w-full object-cover object-top"
       >

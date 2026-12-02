@@ -44,7 +44,7 @@ export function LoadingScreen() {
     <div
       id="loading-screen"
       aria-hidden="true"
-      className="flex-center fixed inset-0 z-99999 size-full cursor-wait will-change-transform"
+      className="flex-center fixed start-0 top-0 z-99999 h-svh w-full cursor-wait will-change-transform"
     >
       <div className="relative size-full flex-col">
         <svg
@@ -54,12 +54,13 @@ export function LoadingScreen() {
         >
           <path ref={pathRef} className="w-full" d={initialPath} />
         </svg>
-        {/* Cells live around the edges only: the name and mark in the middle stay still. */}
+        {/* Cells live around the edges only: the name and mark in the middle stay still.
+            Desktop only: on phones the intro stays light so the page is ready sooner. */}
         <LifeGrid
           theme="ink"
           liveOpacity={0.35}
           fps={5}
-          className="absolute inset-0 z-[1] size-full [mask-image:radial-gradient(ellipse_at_center,transparent_38%,black_78%)]"
+          className="absolute inset-0 z-[1] hidden size-full md:block [mask-image:radial-gradient(ellipse_at_center,transparent_38%,black_78%)]"
         />
         <div
           id="text"
@@ -67,12 +68,13 @@ export function LoadingScreen() {
           className="text-tone-50 z-1 font-display flex size-full flex-col items-center justify-center text-center text-4xl font-semibold opacity-0 md:text-6xl"
         >
           <RHMark variant="paper" blink cellClassName="loading-cell" className="mb-8 size-20 md:size-28" />
-          <p className="overflow-clip">
+          {/* Fixed line boxes: when the web font swaps in, nothing above or below moves. */}
+          <p className="h-[1.3em] overflow-clip leading-[1.3]">
             <span className="loading-text inline-block translate-y-full will-change-auto">
               {site.name}
             </span>
           </p>
-          <p className="overflow-clip font-mono text-base md:text-lg">
+          <p className="h-[1.6em] overflow-clip font-mono text-base leading-[1.6] md:text-lg">
             <span className="loading-text text-night-muted inline-block translate-y-full font-normal will-change-auto">
               {ui.loading} · {new Date().getFullYear()}
             </span>
