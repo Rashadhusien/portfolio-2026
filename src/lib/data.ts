@@ -2,6 +2,7 @@
 // Single source of truth for all personal content on the site.
 // Edit this file to update the portfolio — components only read from here.
 // ---------------------------------------------------------------------------
+import { visiblePosts } from '@/content/blog/posts';
 
 export type navLinkType = {
   label: string;
@@ -73,6 +74,8 @@ export const navbarLinks: navLinkType[] = [
   { label: 'Experience', url: '#experience' },
   { label: 'Testimonials', url: '#testimonials-section' },
   { label: 'Content', url: '/content' },
+  // Only once there's something to read (drafts are hidden in production).
+  ...(visiblePosts().length ? [{ label: 'Blog', url: '/blog' }] : []),
   { label: 'Contact', url: '/contact' },
 ];
 
@@ -656,6 +659,24 @@ export const ui = {
     call: 'Book a 30-min call',
     callNote: 'Pick a time that suits you',
     location: 'Based in Cairo (GMT+2) · working with clients anywhere',
+  },
+  blog: {
+    metaTitle: `Build in public — blog | ${site.name}`,
+    metaDescription:
+      'Notes from real projects: what I built, what broke and what I learned — in English and Egyptian Arabic.',
+    label: 'Blog',
+    title: 'Build in public.',
+    intro: 'Notes from real projects — what I built, what broke, and what I learned along the way.',
+    read: 'Read',
+    minutes: (n: number) => `${n} min read`,
+    empty: 'The first posts are on their way.',
+    draft: 'Draft',
+    back: 'All posts',
+    rss: 'RSS',
+    otherLang: 'اقرأها بالعربي',
+    next: 'Read next',
+    cta: 'Have a project like this?',
+    ctaButton: 'Let’s talk',
   },
   notFound: {
     label: 'Error 404',
