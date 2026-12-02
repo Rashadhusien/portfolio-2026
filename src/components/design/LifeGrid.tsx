@@ -20,6 +20,8 @@ const PALETTE = {
 export type LifeGridController = {
   step: () => void;
   randomize: () => void;
+  /** Words mode: jump to the next word. */
+  next: () => void;
   clear: () => void;
 };
 
@@ -47,6 +49,11 @@ type LifeGridProps = {
   paused?: boolean;
   /** Receives step / randomize / clear. */
   controllerRef?: RefObject<LifeGridController | null>;
+  /**
+   * Words mode: write each word in cells near the bottom, hold it, let Life slowly take it
+   * apart, then write the next one. Works for Arabic too (the text is drawn by the browser).
+   */
+  words?: string[];
 };
 
 const PITCH = 12;
@@ -67,6 +74,7 @@ export function LifeGrid({
   interactive = false,
   paused = false,
   controllerRef,
+  words,
 }: LifeGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Paper grids switch to the ink palette when the site is in dark mode.
@@ -97,6 +105,55 @@ export function LifeGrid({
       for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < density ? 1 : 0;
     };
 
+    let wordIndex = 0;
+    let phase: 'hold' | 'live' = 'hold';
+    let phaseTicks = 0;
+    const HOLD_TICKS = Math.round(fps * 3.5); // the word stays still ~3.5s
+    const LIVE_TICKS = 26; // then this many generations before the next word
+
+    const writeWord = () => {
+      grid = new Uint8Array(cols * rows);
+      redIndex = -1;
+      if (!words?.length) return;
+      const off = document.createElement('canvas');
+      off.width = cols;
+      off.height = rows;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+      const family = getComputedStyle(document.body).fontFamily;
+      // Try each word from the current one; skip words too long to read on this width.
+      for (let tries = 0; tries < words.length; tries++) {
+        const text = words[wordIndex % words.length];
+        const rtl = /[\u0600-\u06FF]/.test(text);
+        let size = Math.min(rtl ? 17 : 15, Math.floor(rows * 0.34));
+        octx.font = `700 ${size}px ${family}`;
+        while (size > 9 && octx.measureText(text).width > cols * 0.88) {
+          size--;
+          octx.font = `700 ${size}px ${family}`;
+        }
+        if (octx.measureText(text).width <= cols * 0.88) {
+          octx.clearRect(0, 0, cols, rows);
+          octx.direction = rtl ? 'rtl' : 'ltr';
+          octx.textAlign = 'center';
+          octx.textBaseline = 'alphabetic';
+          octx.fillStyle = '#000';
+          // Sit in the strongest (bottom) part of the grid, above the footer toolbar.
+          octx.fillText(text, cols / 2, rows - (rtl ? 7 : 6));
+          const data = octx.getImageData(0, 0, cols, rows).data;
+          for (let i = 0; i < cols * rows; i++) grid[i] = data[i * 4 + 3] > 120 ? 1 : 0;
+          return;
+        }
+        wordIndex++;
+      }
+    };
+
+    const nextWord = () => {
+      wordIndex++;
+      phase = 'hold';
+      phaseTicks = 0;
+      writeWord();
+    };
+
     const plant = () => {
       grid = new Uint8Array(cols * rows);
       seed!.forEach(([c, r]) => {
@@ -118,7 +175,8 @@ export function LifeGrid({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Phones fire resize when the URL bar hides; keep the cells (and any drawing) if the grid didn't change.
       if (sameSize) return;
-      if (seed) plant();
+      if (words?.length) writeWord();
+      else if (seed) plant();
       else randomize();
     };
 
@@ -145,7 +203,7 @@ export function LifeGrid({
       grid = next;
       generation++;
       // A random field eventually settles; reseed it so the background stays alive.
-      if (!seed && !touched && (alive < grid.length * 0.03 || generation % 240 === 0)) randomize();
+      if (!seed && !words && !touched && (alive < grid.length * 0.03 || generation % 240 === 0)) randomize();
       // The "odd one" cell: occasionally move the red cell to a living cell.
       if (generation % 14 === 0 || redIndex < 0 || !grid[redIndex]) {
         const living: number[] = [];
@@ -199,6 +257,11 @@ export function LifeGrid({
         step: () => {
           touched = true;
           step();
+          draw();
+        },
+        next: () => {
+          touched = false;
+          nextWord();
           draw();
         },
         randomize: () => {
@@ -263,8 +326,23 @@ export function LifeGrid({
     let timer = 0;
     const tick = () => {
       if (visible && !pausedRef.current && document.visibilityState === 'visible') {
-        step();
-        draw();
+        if (words?.length && !touched) {
+          // Words mode: hold the word, then let it live for a while, then the next word.
+          phaseTicks++;
+          if (phase === 'hold') {
+            if (phaseTicks >= HOLD_TICKS) {
+              phase = 'live';
+              phaseTicks = 0;
+            }
+          } else {
+            step();
+            if (phaseTicks >= LIVE_TICKS) nextWord();
+          }
+          draw();
+        } else {
+          step();
+          draw();
+        }
       }
       timer = window.setTimeout(tick, 1000 / fps);
     };
@@ -289,7 +367,7 @@ export function LifeGrid({
       removePointer();
       if (controllerRef) controllerRef.current = null;
     };
-  }, [palTheme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette, interactive, controllerRef]);
+  }, [words, palTheme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette, interactive, controllerRef]);
 
   return (
     <canvas

@@ -19,7 +19,7 @@ import { useDict } from '@/lib/i18n-client';
 import { switchLocalePath } from '@/lib/dict';
 import { gotoSection } from '@/lib/functions';
 import NextLink from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 type NavProps = {
   onScrollLock?: (isLocked: boolean) => void;
@@ -29,6 +29,7 @@ export function Nav({ onScrollLock }: NavProps) {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const { navbarLinks, navLinks, site, socialLinks, ui, locale, href } = useDict();
   const t = ui.nav;
   const comma = locale === 'ar' ? '،' : ',';
@@ -110,10 +111,10 @@ export function Nav({ onScrollLock }: NavProps) {
         />
         <div className="flex h-full flex-col items-center justify-between gap-6">
           {/* Scrolls on its own if a short screen can't fit every link. */}
-          <div className="relative z-19 min-h-0 w-full flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none]">
+          <div className="relative z-19 -mx-6 min-h-0 w-[calc(100%+3rem)] flex-1 overflow-y-auto overscroll-contain px-6 [scrollbar-width:none]">
             {/* Size follows the screen height so all links fit: ~4.6dvh per line, capped at heading-2. */}
             <ul
-              className="text-tone-50 mt-10! text-[clamp(1.5rem,4.6dvh,3.5rem)] font-bold md:mt-16!"
+              className="text-tone-50 mt-10! text-[clamp(1.5rem,4.2dvh,3.25rem)] font-bold md:mt-16! rtl:text-[clamp(1.3rem,3.3dvh,2.75rem)]"
               id="navLinks"
             >
               {navbarLinks.map((l) => (
@@ -121,12 +122,15 @@ export function Nav({ onScrollLock }: NavProps) {
                   <a
                     href={href(l.url)}
                     onClick={(e) => {
-                      // Page links ("/content") navigate normally; section links scroll.
-                      if (!l.url.startsWith('#')) return;
+                      // Section links scroll; page links ("/content") navigate in-app so the transition plays.
                       e.preventDefault();
-                      handleGotoSection(l.url);
+                      if (l.url.startsWith('#')) handleGotoSection(l.url);
+                      else {
+                        toggleBtnClickAnimation();
+                        router.push(href(l.url));
+                      }
                     }}
-                    className="group my-[0.12em] flex h-full w-fit translate-y-full cursor-pointer items-center justify-start leading-none will-change-auto"
+                    className="group flex h-full w-fit translate-y-full cursor-pointer items-center justify-start py-[0.06em] leading-[1.2] will-change-auto rtl:leading-[1.45]"
                   >
                     <span className="bg-tone-50 h-4 w-4 scale-0 rounded-full opacity-0 transition-all duration-300 ease-in-out group-hover:scale-100 group-hover:opacity-100" />
                     <p className="-translate-x-5 transition-all duration-300 ease-in-out group-hover:translate-x-5 rtl:translate-x-5 rtl:group-hover:-translate-x-5">

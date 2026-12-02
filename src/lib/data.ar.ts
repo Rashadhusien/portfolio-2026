@@ -437,6 +437,7 @@ export const ui: UI = {
       pause: 'وقّف',
       step: 'خطوة',
       random: 'عشوائي',
+      next: 'الكلمة اللي بعدها',
       clear: 'امسح',
     },
   },

@@ -1,5 +1,6 @@
 'use client';
 
+import NextLink from 'next/link';
 import { gotoSection } from '@/lib/functions';
 
 type LinkProps = {
@@ -19,12 +20,16 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
   };
 
   const lineClass = (hover: boolean) =>
-    ` block transition-all duration-300 ease-in-out will-change-auto ${hover ? 'group-hover:translate-y-[-100%]' : '-translate-y-0'} ${icon ? 'flex' : ''}`;
+    ` block h-(--lh) leading-(--lh) transition-all duration-300 ease-in-out will-change-auto ${hover ? 'group-hover:translate-y-[-100%]' : '-translate-y-0'} ${icon ? 'flex' : ''}`;
 
   const isExternal = /^https?:\/\//.test(url);
 
+  // Internal pages ("/blog", "/ar/contact") navigate in-app so page transitions play.
+  const isPage = url.startsWith('/');
+  const Anchor = isPage ? NextLink : 'a';
+
   const content = (
-    <a
+    <Anchor
       onClick={handleClick}
       href={url}
       className="group block"
@@ -60,10 +65,10 @@ export function Link({ tag = 'div', label, url, icon = false, className }: LinkP
         )}
         {label}
       </span>
-    </a>
+    </Anchor>
   );
 
-  const wrapperClass = `h-[2ch] w-fit overflow-y-hidden select-none max-md:h-5 ${className ?? ''}`;
+  const wrapperClass = `link-roll h-(--lh) w-fit overflow-y-hidden select-none ${className ?? ''}`;
 
   if (tag === 'li') {
     return <li className={wrapperClass}>{content}</li>;
