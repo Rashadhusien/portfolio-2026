@@ -202,79 +202,127 @@ export type Work = {
   challenge?: string;
   solution?: string;
   highlights?: string[];
+  /** What you took away from the project. */
+  learned?: string[];
+  /** Real numbers from the project. */
+  results?: { value: string; label: string }[];
+  /** Real screenshots of the live site (public/images/work/<slug>/). */
+  gallery?: { src: string; kind: 'desktop' | 'mobile' }[];
+  /** Public source code, when the repo is public. */
+  repo?: string;
+  /** Measured with Lighthouse (desktop) on the live site. */
+  lighthouse?: { accessibility: number; bestPractices: number; seo: number; measured: string };
 };
+
+const shots = (slug: string, kinds: ('desktop' | 'mobile')[]) =>
+  kinds.map((kind, i) => ({ src: `/images/work/${slug}/${i + 1}-${kind}.webp`, kind }));
 
 export const works: Work[] = [
   {
     slug: 'tedx-event-management',
+    gallery: shots('tedx-event-management', ['desktop', 'desktop', 'mobile']),
+    lighthouse: { accessibility: 96, bestPractices: 100, seo: 100, measured: '2026-12' },
     name: 'TEDx New Cairo STEM Youth',
-    category: 'Event website & management system',
-    tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'Cloudinary'],
+    category: 'Ticketing platform, landing page & CMS',
+    tags: ['Next.js', 'Neon DB', 'Resend', 'shadcn/ui', 'GSAP'],
     video: '/videos/work4',
     url: 'https://www.tedxnewcairostemyouth.org/',
     year: '2026',
     summary:
-      'The official website and event management system for TEDx New Cairo STEM Youth. I led the IT side of the event and built the site end-to-end with Next.js and PostgreSQL.',
-    role: 'IT Lead — built, maintained and deployed the website',
+      'The official TEDx New Cairo STEM Youth platform: people discover the event, its speakers and its goal, then book their tickets — while the team manages everything from a CMS. I led IT for the event and built it end-to-end.',
+    role: 'IT Lead — designed, built and ran the platform',
+    challenge:
+      'The team needed one place where people could book tickets for the event and learn who the speakers and sponsors are and what the event is about — and where the organisers could manage speakers, sponsors and attendees themselves, without asking a developer.',
+    solution:
+      'I built a ticket system with booking and email notifications (Resend), a GSAP-animated landing page, and a CMS where the team adds and edits speakers, sponsors and attendees. It runs on Next.js and React with a Neon (PostgreSQL) database, styled with Tailwind and shadcn/ui.',
+    results: [
+      { value: '3,000+', label: 'people visited the site' },
+      { value: '1,000+', label: 'registered and booked tickets' },
+      { value: '~7', label: 'speakers presented on the platform' },
+    ],
     highlights: [
-      'User authentication and event registration',
-      'Dynamic content management',
-      'Responsive and accessible on every screen size',
-      'Deployed on Vercel, with media managed on Cloudinary',
+      'Ticket booking with confirmation emails',
+      'CMS for speakers, sponsors and attendees',
+      'Animated landing page that tells the event story',
+      'Responsive and accessible on every screen',
+    ],
+    learned: [
+      'Building admin tools for non-technical people: if the team can update it alone, the site stays alive.',
+      'A real deadline (the event day) forces clear priorities — ship the booking flow first, polish after.',
+      'Email notifications are part of the product: every booking needs a reliable confirmation.',
     ],
   },
   {
-    slug: 'plumbing-services',
-    name: 'Plumbing Services',
-    category: 'Business Website',
-    tags: ['WordPress', 'WooCommerce', 'Elementor'],
-    video: '/videos/work1',
-    url: 'https://linkdesign.site/',
-    year: '2025',
-    summary:
-      'A business website and online store for a plumbing services company, built with WordPress, WooCommerce and Elementor.',
-    role: 'Website design & development',
-  },
-  {
     slug: 'books-with-arwa',
+    gallery: shots('books-with-arwa', ['desktop', 'desktop', 'mobile']),
+    lighthouse: { accessibility: 97, bestPractices: 100, seo: 92, measured: '2026-12' },
     name: 'Books with Arwa',
-    category: 'Personal brand website',
+    category: 'Personal brand website & CMS',
     tags: ['Next.js', 'PostgreSQL', 'shadcn/ui', 'GSAP'],
     video: '/videos/work5',
     url: 'https://portfolio-arwa.vercel.app/',
     year: '2026',
     summary:
-      'A personal brand website for Arwa that shows her services, social media, portfolio and pricing packages, with a dashboard to manage the content.',
+      'A personal brand website for Arwa, a book reviewer and content creator: her reviews, videos and book-marketing price list in one place, with a dashboard to manage all of it.',
     role: 'Design & full-stack development',
+    challenge:
+      'Arwa had no portfolio — when someone asked to work with her, she sent a PowerPoint or a PDF. She needed one place that shows her reviews, videos and prices, and that she can update herself.',
+    solution:
+      'A site that presents everything — reviews, videos and a price list for book marketing — plus a CMS dashboard to control every part of the site, including seasonal themes (Christmas, Ramadan) she switches on by period. Animated with GSAP and tuned for performance.',
     highlights: [
-      'Clear service and pricing presentation built for conversions',
-      'Reusable UI components and responsive layouts for every screen size',
-      'Animated sections with GSAP and easy contact interactions',
+      'CMS dashboard for every section of the site',
+      'Seasonal themes: Christmas, Ramadan and more',
+      'Reviews, videos and a clear price list',
+      'Animations without hurting performance',
+    ],
+    learned: [
+      'A good CMS is invisible: Arwa edits content without thinking about the code behind it.',
+      'Seasonal themes taught me to build the design on tokens, so a whole new look is a data change.',
     ],
   },
   {
     slug: 'cody-lms',
+    gallery: shots('cody-lms', ['desktop', 'desktop', 'mobile']),
+    repo: 'https://github.com/Rashadhusien/learning-management-system',
+    lighthouse: { accessibility: 96, bestPractices: 96, seo: 100, measured: '2026-12' },
     name: 'Cody',
-    category: 'Full Stack & Animation & LMS',
+    category: 'Personal project · Course management (LMS)',
     tags: ['Next.js', 'Animation', 'SQL', 'shadcn/ui'],
     video: '/videos/work2',
     url: 'https://cody-nine-iota.vercel.app/',
     year: '2024',
     summary:
-      'Cody is a learning management system (LMS) with a playful, animated interface, built with Next.js and SQL.',
-    role: 'Full-stack development & animation',
+      'A personal project where I built a course management system (LMS) from scratch: courses, students and progress, with a playful animated interface.',
+    role: 'Personal project — full-stack',
+    challenge:
+      'I wanted to learn how a real LMS works end to end — not just the pages, but who is allowed to do what.',
+    solution:
+      'A dashboard with the core LMS features, sign-in, and authentication plus role-based authorisation on every part of the app.',
+    highlights: [
+      'Admin dashboard with the core LMS features',
+      'Sign-in with authentication and authorisation everywhere',
+      'Animated, playful interface',
+    ],
+    learned: ['Authorisation is a design decision: deciding who can see and do what shapes the whole app.'],
   },
   {
-    slug: 'storeit',
-    name: 'Storeit',
-    category: 'Full Stack & Storage',
-    tags: ['Next.js', 'Tailwind', 'AI'],
-    video: '/videos/work3',
-    url: 'https://storage-managment-indol.vercel.app/',
-    year: '2024',
+    slug: 'plumbing-services',
+    gallery: shots('plumbing-services', ['desktop', 'mobile']),
+    name: 'Plumbing Services',
+    category: 'Business website · WordPress',
+    tags: ['WordPress', 'WooCommerce', 'Elementor'],
+    video: '/videos/work1',
+    url: 'https://linkdesign.site/',
+    year: '2025',
     summary:
-      'Storeit is a file storage and management app built with Next.js, with AI-powered features.',
-    role: 'Full-stack development',
+      'A business website for a plumbing and firefighting company that shows their services and their work, built with WordPress, WooCommerce and Elementor.',
+    role: 'Website design & development',
+    challenge: 'The client needed a website to show their plumbing and firefighting work to new customers.',
+    solution: 'A WordPress site with their services, projects and an online shop, easy for them to update.',
+    learned: [
+      'WordPress, properly — it was the main thing this project taught me.',
+      'Listening closely to what the client asks for, and checking it before building.',
+    ],
   },
 ];
 
@@ -283,16 +331,58 @@ export type Testimonial = {
   quote: string;
   author: string;
   position: string;
+  /** How they know Rashad (shown under the name). */
+  relation?: string;
   tags: string[];
-  profile: string;
+  profile?: string;
+  link?: string;
+  /** Client testimonials are shown first. */
+  client?: boolean;
 };
 
 export const testimonials: Testimonial[] = [
   {
     quote:
+      'The website was amazing. Rashad put a lot of effort into it with us, and so many people asked me about the site.',
+    author: 'Nazan',
+    position: 'TEDx New Cairo STEM Youth',
+    relation: 'Client',
+    tags: ['Event platform', 'Ticketing'],
+    client: true,
+  },
+  {
+    quote:
+      'I love my website — it is exactly what I wanted. Now, instead of sending a PowerPoint or a PDF, I just send the link.',
+    author: 'Arwa',
+    position: 'Books with Arwa',
+    relation: 'Client',
+    tags: ['Personal brand', 'CMS'],
+    client: true,
+  },
+  {
+    quote:
+      'A highly skilled Frontend Developer with strong expertise in React and modern frontend technologies. Demonstrates an excellent ability to build clean, scalable, and high-performance user interfaces. Consistently delivers high-quality work, follows best practices, and collaborates effectively with cross-functional teams. A reliable professional who adds real value to any project.',
+    author: 'Abanoub Talaat',
+    position: 'Full-stack Developer',
+    relation: 'Managed Rashad directly',
+    tags: ['React', 'Scalable UI'],
+    link: 'https://www.linkedin.com/in/abanoub-talaat/',
+  },
+  {
+    quote:
+      'I had the chance to work with Rashad, and I was impressed by his front-end skills. He builds clean, responsive, and user-friendly interfaces, and always delivers on time. I truly recommend him for any front-end role.',
+    author: 'Hoda Yousry',
+    position: 'Frontend Developer',
+    relation: 'Rashad’s mentor',
+    tags: ['Responsive UI', 'On time'],
+    link: 'https://www.linkedin.com/in/hoda-yousry-240257215/',
+  },
+  {
+    quote:
       'Collaborating with Rashad on multiple projects has been a true pleasure. His exceptional skills, attention to detail, and commitment to quality consistently made him an invaluable asset to the team.',
     author: 'Ahmed Basuony',
     position: 'Full Stack Developer',
+    relation: 'Teammate',
     tags: ['Web Development', 'Animation', 'UI/UX'],
     profile: '/images/Ahmed.webp',
   },
@@ -301,8 +391,18 @@ export const testimonials: Testimonial[] = [
       'I had the pleasure of working with Rashad as a Front-End Developer at Huma Volve. I strongly believe he has a very promising future in the tech industry, and he would be a valuable asset to any team.',
     author: 'Reda Salem',
     position: 'Full Stack Developer',
+    relation: 'Worked together at Huma-volve',
     tags: ['Web Development', 'SEO', 'React'],
     profile: '/images/reda.webp',
+  },
+  {
+    quote:
+      'I had the pleasure of working with Rashad during the same Frontend Development training. Rashad is a talented and dedicated frontend developer with a solid understanding of core frontend concepts and best practices. Collaborating with him was smooth and productive, and I benefited from his approach to problem-solving and teamwork throughout the projects. He is a reliable professional who would be a valuable addition to any frontend team.',
+    author: 'Wafaa Hamdy',
+    position: 'Front-End Developer',
+    relation: 'Same team, Frontend training',
+    tags: ['Teamwork', 'Problem solving'],
+    link: 'https://www.linkedin.com/in/wafaahamdy/',
   },
 ];
 
@@ -448,6 +548,9 @@ export const ui = {
     intro: 'What people I’ve worked with say about working together.',
     invite: 'Worked with me, or want to be the next story here?',
     inviteCta: 'Let’s talk',
+    fromClients: 'From clients',
+    fromPeers: 'From people I worked with',
+    onLinkedIn: 'recommendation on LinkedIn',
   },
   contact: {
     line: 'Your design is a masterpiece waiting to become alive.',
@@ -479,7 +582,22 @@ export const ui = {
     challenge: 'Challenge',
     solution: 'Solution',
     highlights: 'Highlights',
+    learned: 'What I learned',
+    results: 'By the numbers',
     next: 'Next project',
+    screens: 'Screens',
+    shotDesktop: 'on desktop',
+    shotMobile: 'on a phone',
+    viewCode: 'View the code',
+    lighthouse: 'Measured on the live site',
+    lighthouseNote: 'Lighthouse, desktop',
+    accessibility: 'Accessibility',
+    bestPractices: 'Best practices',
+    seo: 'SEO',
+    close: 'Close',
+    prev: 'Previous',
+    nextShot: 'Next',
+    open: 'Open full size',
   },
   content: {
     label: 'Content',
