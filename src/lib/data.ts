@@ -297,7 +297,8 @@ export const ui = {
     email: 'Email address',
   },
   loading: 'code × biology',
-  cursor: 'view',
+  // Label on the custom cursor (mouse only): over projects, posts, videos, and a hint after a pause.
+  cursor: { view: 'view', read: 'read', watch: 'watch', search: 'search' },
   hero: {
     intro:
       'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.',

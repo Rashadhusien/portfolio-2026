@@ -356,7 +356,7 @@ export const ui: UI = {
     email: 'الإيميل',
   },
   loading: 'كود × بيولوجي',
-  cursor: 'افتح',
+  cursor: { view: 'افتح', read: 'اقرا', watch: 'شوف', search: 'دوّر' },
   hero: {
     intro:
       'مطور Front-End من القاهرة. ببني مواقع وأبلكيشنز ويب سريعة ومتحركة بـ Next.js، وبسلّم مشاريع حقيقية.',

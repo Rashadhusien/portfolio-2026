@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, ViewTransition } from 'react';
 import NextLink from 'next/link';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
 import { ScreenCard } from '@/components/design/ScreenCard';
 import type { Work } from '@/lib/data';
@@ -32,29 +30,10 @@ function Tags({ work, dark = false }: { work: Work; dark?: boolean }) {
 export function Works() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const cursorTl = useRef<gsap.core.Timeline | null>(null);
   const { works, ui, href } = useDict();
   const t = ui.works;
   const [featured, ...rest] = works;
 
-  useGSAP(
-    () => {
-      const cursor = document.getElementById('cursor');
-      const inner = document.getElementById('inner');
-      if (cursor && inner) {
-        cursorTl.current = gsap
-          .timeline({ defaults: { duration: 0.25 } })
-          .to([cursor, inner], { scale: 1, opacity: 1 })
-          .paused(true);
-      }
-
-      // Heading, intro and cards use the CSS scroll reveal ([data-reveal]).
-    },
-    { scope: sectionRef },
-  );
-
-  const showCursor = () => cursorTl.current?.play();
-  const hideCursor = () => cursorTl.current?.reverse();
 
   // Play videos only while visible; pause them when off-screen.
   useEffect(() => {
@@ -100,7 +79,8 @@ export function Works() {
         </div>
       </div>
 
-      <div onMouseEnter={showCursor} onMouseLeave={hideCursor}>
+      {/* Mouse users see a "view" cursor over the projects (design/Cursor.tsx) */}
+      <div data-cursor="view">
         {/* Featured project */}
         <article data-reveal className="work-card mt-12">
           <NextLink
