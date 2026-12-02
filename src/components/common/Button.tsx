@@ -23,7 +23,7 @@ export function Button({ label, url, onClick, className, variant = 'ink' }: Butt
   };
 
   const sharedClass =
-    'leading-base group pointer-events-auto relative h-full max-w-full transform-none overflow-clip rounded-full px-5 py-2 text-[1rem] font-semibold uppercase tracking-normal sm:text-sm ease-expo ' +
+    'leading-base group pointer-events-auto relative inline-flex min-h-11 items-center justify-center h-full max-w-full transform-none overflow-clip rounded-full px-5 py-2 text-[1rem] font-semibold uppercase tracking-normal sm:text-sm ease-expo ' +
     (variant === 'red' ? 'bg-red text-on-red' : 'bg-ink text-paper');
   const fillClass = variant === 'red' ? 'bg-ink text-paper' : 'bg-red text-on-red';
 

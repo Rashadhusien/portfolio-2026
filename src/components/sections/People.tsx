@@ -65,7 +65,7 @@ export function People() {
   return (
     <section ref={ref} id="testimonials-section" className="common-padding! relative mx-auto overflow-y-clip pb-[8%]!">
       <div className="border-line grid w-full grid-cols-12 gap-y-6 border-b pb-10">
-        <h2 className="heading-1 max-sm:heading-2 col-span-full leading-[0.95] font-semibold lg:col-span-8">
+        <h2 className="heading-2 sm:heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-8">
           {t.title[0]} <br />
           {t.title[1]}
         </h2>
@@ -132,7 +132,7 @@ export function People() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${q.author} — ${t.onLinkedIn}`}
-                  className="border-line hover:border-ink hover:bg-ink hover:text-paper grid size-9 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold transition-colors"
+                  className="border-line hover:border-ink hover:bg-ink hover:text-paper grid size-11 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold transition-colors"
                 >
                   in
                 </a>

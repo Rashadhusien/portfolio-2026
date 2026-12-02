@@ -47,7 +47,7 @@ export function Cursor() {
   );
 
   return (
-    <div ref={containerRef} className="invisible relative z-99999999 hidden md:visible md:block">
+    <div ref={containerRef} className="invisible relative z-99999999 hidden mouse:visible mouse:block">
       <div
         id="cursor"
         className="fixed z-100 h-[2.5rem] w-[6rem] origin-center scale-0 rounded-[var(--radius-cell)] bg-red opacity-0"

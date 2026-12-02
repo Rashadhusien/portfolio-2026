@@ -14,7 +14,7 @@ export function BlogTeaser({ locale }: { locale: Locale }) {
   return (
     <section id="blog" className="common-padding! relative py-[8%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
-        <h2 className="heading-1 max-sm:heading-2 col-span-full leading-[0.95] font-semibold lg:col-span-8">
+        <h2 className="heading-2 sm:heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-8">
           {t.title}
         </h2>
         <div className="col-span-full flex flex-col justify-end gap-4 lg:col-span-4 lg:items-end lg:text-end">

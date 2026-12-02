@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import { Button } from '@/components/common/Button';
 import { Link } from '@/components/common/Link';
@@ -7,10 +8,13 @@ import { SplitText } from '@/components/SplitText';
 import { animateSplitText } from '@/lib/animations';
 import { Globe } from '@/components/design/Globe';
 import { useDict } from '@/lib/i18n-client';
+import { useVisibleAutoplay } from '@/lib/media';
 
 export function Contact() {
   const { site, ui, href } = useDict();
   const t = ui.contact;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useVisibleAutoplay(videoRef);
   useGSAP(() => {
     animateSplitText(
       '#make-it-happen .letters',
@@ -24,13 +28,14 @@ export function Contact() {
   return (
     <section
       id="contact-section"
-      className="relative min-h-svh w-full overflow-y-clip p-[4vh] select-none"
+      className="relative min-h-svh w-full overflow-y-clip p-[4svh] select-none"
     >
-      <div className="flex-center relative h-[92vh] w-full flex-col rounded-[var(--radius-cam)] bg-night">
+      <div className="flex-center relative h-[92svh] w-full flex-col rounded-[var(--radius-cam)] bg-night">
         <video
           className="absolute bottom-0 left-0 size-full rounded-[var(--radius-cam)] object-cover object-bottom opacity-40"
           src="/videos/contact.mp4"
-          autoPlay
+          ref={videoRef}
+          preload="none"
           muted
           aria-hidden="true"
           loop

@@ -57,7 +57,7 @@ export function Experience() {
   return (
     <section ref={sectionRef} id="experience" className="common-padding! relative py-[8%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
-        <h2 className="heading-1 max-sm:heading-2 col-span-full leading-[0.95] font-semibold lg:col-span-8">
+        <h2 className="heading-2 sm:heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-8">
           {t.title}
         </h2>
         <div className="col-span-full flex items-end gap-10 lg:col-span-4 lg:justify-end">

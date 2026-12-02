@@ -2,7 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { activateMagneto, resetMagneto } from '@/lib/animations';
-import { useWindowSize } from '@/hooks/useWindowSize';
+import { MEDIA, useMedia } from '@/lib/media';
 
 type MagneticEffectProps = {
   divId: string;
@@ -19,10 +19,11 @@ export function MagneticEffect({
   magnetoTextStrengthVal = 50,
   children,
 }: MagneticEffectProps) {
-  const { width } = useWindowSize();
+  // Only with a real mouse: on touch screens the button stays still.
+  const hoverable = useMedia(MEDIA.hover);
 
   useEffect(() => {
-    if (width <= 700) return;
+    if (!hoverable) return;
 
     const magneto = document.getElementById(divId) as HTMLElement | null;
     const magnetoText = document.getElementById(textId) as HTMLElement | null;
@@ -49,7 +50,7 @@ export function MagneticEffect({
       magneto.removeEventListener('mousemove', handleMouseMove);
       magneto.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [divId, textId, magnetoStrengthVal, magnetoTextStrengthVal, width]);
+  }, [divId, textId, magnetoStrengthVal, magnetoTextStrengthVal, hoverable]);
 
   return <>{children}</>;
 }

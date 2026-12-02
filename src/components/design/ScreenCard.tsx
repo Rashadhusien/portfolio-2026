@@ -1,10 +1,13 @@
-import type { Ref } from 'react';
+'use client';
+
+import { useRef } from 'react';
+import { useVisibleAutoplay } from '@/lib/media';
 
 type ScreenCardProps = {
   url: string;
   video: string;
   label: string;
-  videoRef?: Ref<HTMLVideoElement>;
+  videoRef?: (el: HTMLVideoElement | null) => void;
   autoPlay?: boolean;
   className?: string;
 };
@@ -14,6 +17,9 @@ type ScreenCardProps = {
  * rashad-brand-system/components/ScreenCard
  */
 export function ScreenCard({ url, video, label, videoRef, autoPlay = false, className }: ScreenCardProps) {
+  // autoPlay: plays while on screen (not with Data saver or reduced motion).
+  const own = useRef<HTMLVideoElement>(null);
+  useVisibleAutoplay(own, autoPlay);
   const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   return (
     <div
@@ -26,12 +32,14 @@ export function ScreenCard({ url, video, label, videoRef, autoPlay = false, clas
         <span className="text-ink-muted ms-3 truncate font-mono text-xs">{host}</span>
       </div>
       <video
-        ref={videoRef}
+        ref={(el) => {
+          own.current = el;
+          videoRef?.(el);
+        }}
         muted
         loop
         playsInline
-        autoPlay={autoPlay}
-        preload={autoPlay ? 'auto' : 'none'}
+        preload="none"
         // Through the image optimizer: a 640px AVIF/WebP instead of the ~1100px original.
         poster={`/_next/image?url=${encodeURIComponent(`${video}-poster.webp`)}&w=640&q=75`}
         aria-label={label}

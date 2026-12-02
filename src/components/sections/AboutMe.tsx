@@ -54,7 +54,7 @@ export function AboutMe() {
       className="common-padding! text-tone-200 bg-night relative z-10 overflow-y-clip rounded-3xl pb-[6%]! shadow-2xl will-change-auto sm:mt-0"
     >
       <div className="md:column-gap! grid grid-cols-12">
-        <div className="hide-on-mobile! overflow-hidden md:col-span-4">
+        <div className="hidden! sm:block! overflow-hidden md:col-span-4">
           <svg
             id="down-arrow-2"
             stroke="currentColor"
@@ -63,7 +63,7 @@ export function AboutMe() {
             viewBox="6 6 12 12"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="hide-on-mobile! text-red m-0 size-20 -translate-x-full p-0"
+            className="hidden! sm:block! text-red m-0 size-20 -translate-x-full p-0"
             aria-hidden="true"
           >
             <line x1="7" y1="7" x2="17" y2="17" />

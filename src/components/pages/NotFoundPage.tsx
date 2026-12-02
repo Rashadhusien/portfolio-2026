@@ -14,7 +14,7 @@ export function NotFoundPage({ locale, bilingual = false }: { locale: Locale; bi
   return (
     <main
       id="app"
-      className="common-padding! flex min-h-svh flex-col items-start justify-end gap-8 pb-[8vh]!"
+      className="common-padding! flex min-h-svh flex-col items-start justify-end gap-8 pb-[8svh]!"
     >
       <p className="heading-6 text-tone-500 font-mono uppercase">( {t.label} )</p>
       <h1 className="font-title! text-[28vw] leading-[0.8] font-bold -tracking-wider md:text-[20vw]">

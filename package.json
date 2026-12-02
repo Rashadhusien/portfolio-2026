@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "og:ar": "tsx scripts/og-ar.mts"
+    "og:ar": "tsx scripts/og-ar.mts",
+    "audit:mobile": "tsx scripts/mobile-audit.mts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
