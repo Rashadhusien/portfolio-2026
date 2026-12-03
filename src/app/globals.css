@@ -648,6 +648,13 @@ html[data-theme='dark'] [data-rehype-pretty-code-figure] code span {
 ::view-transition {
   pointer-events: none;
 }
+/* Arabic: Chrome puts the page scrollbar on the left in RTL, but still lays the snapshots out
+   from the left edge, so they landed off screen and the page went blank until the end.
+   Anchoring them to the right edge puts them back where the page really is. */
+html[dir='rtl']::view-transition-group(*) {
+  left: auto;
+  right: 0;
+}
 ::view-transition-group(.morph) {
   animation-duration: 450ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
