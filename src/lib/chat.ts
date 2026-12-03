@@ -28,7 +28,7 @@ export function normalize(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFKC')
-    .replace(/[ً-ْـ]/g, '')
+    .replace(/[\u064B-\u0652\u0640]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')
