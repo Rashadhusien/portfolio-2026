@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/now', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/uses', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/cv', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/guestbook', priority: 0.5, changeFrequency: 'weekly' },
     ...(visiblePosts().length ? [{ path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const }] : []),
     ...visiblePosts()
       .filter((p) => !p.draft)

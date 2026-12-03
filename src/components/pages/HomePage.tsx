@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { Footer } from '@/components/design/Footer';
 import { Marquee } from '@/components/design/Marquee';
+import { SectionLife } from '@/components/design/SectionLife';
 import { BlogTeaser } from '@/components/sections/BlogTeaser';
 import { AboutMe } from '@/components/sections/AboutMe';
 import { Contact } from '@/components/sections/Contact';
@@ -49,6 +50,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Chunk>
           <Contact locale={locale} />
         </Chunk>
+        <SectionLife />
       </main>
       <Chunk>
         <Footer />

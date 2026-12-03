@@ -648,6 +648,13 @@ html[data-theme='dark'] [data-rehype-pretty-code-figure] code span {
 ::view-transition {
   pointer-events: none;
 }
+/* Arabic: Chrome puts the page scrollbar on the left in RTL, but still lays the snapshots out
+   from the left edge, so they landed off screen and the page went blank until the end.
+   Anchoring them to the right edge puts them back where the page really is. */
+html[dir='rtl']::view-transition-group(*) {
+  left: auto;
+  right: 0;
+}
 ::view-transition-group(.morph) {
   animation-duration: 450ms;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
@@ -790,4 +797,37 @@ html[lang='ar'] .link-roll {
     color: var(--color-ink-muted);
     word-break: break-all;
   }
+}
+
+/* Desktop Life badge (SectionLife): fades in while a home-page section is showing its icon. */
+.section-life {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.section-life[data-on='1'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* FAQ chat (ChatButton / ChatPanel): the window rises in; hover tints only with a mouse. */
+.chat-panel {
+  animation: chat-in 0.22s ease-out;
+}
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@media (hover: hover) {
+  .hover-surface:hover {
+    background: var(--color-paper);
+  }
+  .chat-fab:hover {
+    transform: scale(1.06);
+  }
+}
+.chat-fab {
+  transition: transform 0.2s ease;
 }
