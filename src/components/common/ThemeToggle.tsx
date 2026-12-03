@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { registerPaletteCommand } from '@/components/common/CommandPalette';
 import { useDict } from '@/lib/i18n-client';
 import { toggleTheme, useSiteTheme } from '@/lib/theme';
+import { MEDIA, setLessMotion, useLessMotion, useMedia } from '@/lib/media';
 
 /** Sun / moon switch between the paper and ink themes. */
 export function ThemeToggle({ className = '' }: { className?: string }) {
@@ -14,7 +15,10 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }}
       aria-label={label}
       title={label}
       className={`size-8 cursor-pointer place-items-center rounded-full border transition-colors ${className}`}
@@ -39,6 +43,20 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
 /** Adds "switch theme" to the command palette (mounted once, in AppShell). */
 export function ThemeCommand() {
   const label = useDict().ui.theme.command;
-  useEffect(() => registerPaletteCommand({ id: 'theme', label, run: toggleTheme }), [label]);
+  useEffect(() => registerPaletteCommand({ id: 'theme', label, run: () => toggleTheme() }), [label]);
+  return null;
+}
+
+/** Adds "turn animations down / back on" to the command palette (mounted once, in AppShell). */
+export function MotionCommand() {
+  const { ui } = useDict();
+  const less = useLessMotion();
+  // When the device itself asks for less motion, that wins: no switch to offer.
+  const system = useMedia(MEDIA.reducedMotion);
+  const label = less ? ui.motion.more : ui.motion.less;
+  useEffect(() => {
+    if (system) return;
+    return registerPaletteCommand({ id: 'motion', label, run: () => setLessMotion(!less) });
+  }, [label, less, system]);
   return null;
 }

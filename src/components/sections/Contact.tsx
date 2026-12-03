@@ -1,29 +1,14 @@
-'use client';
-
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
 import { Button } from '@/components/common/Button';
 import { Link } from '@/components/common/Link';
 import { SplitText } from '@/components/SplitText';
-import { animateSplitText } from '@/lib/animations';
+import { BackgroundVideo } from '@/components/design/BackgroundVideo';
 import { Globe } from '@/components/design/Globe';
-import { useDict } from '@/lib/i18n-client';
-import { useVisibleAutoplay } from '@/lib/media';
+import { getDict, localePath, type Locale } from '@/lib/dict';
 
-export function Contact() {
-  const { site, ui, href } = useDict();
+/** Server Component: the heading uses the CSS scroll reveal; only the video is a client island. */
+export function Contact({ locale }: { locale: Locale }) {
+  const { site, ui } = getDict(locale);
   const t = ui.contact;
-  const videoRef = useRef<HTMLVideoElement>(null);
-  useVisibleAutoplay(videoRef);
-  useGSAP(() => {
-    animateSplitText(
-      '#make-it-happen .letters',
-      '#make-it-happen',
-      1.5,
-      0.01,
-      0,
-    );
-  });
 
   return (
     <section
@@ -31,15 +16,9 @@ export function Contact() {
       className="relative min-h-svh w-full overflow-y-clip p-[4svh] select-none"
     >
       <div className="flex-center relative h-[92svh] w-full flex-col rounded-[var(--radius-cam)] bg-night">
-        <video
-          className="absolute bottom-0 left-0 size-full rounded-[var(--radius-cam)] object-cover object-bottom opacity-40"
+        <BackgroundVideo
           src="/videos/contact.mp4"
-          ref={videoRef}
-          preload="none"
-          muted
-          aria-hidden="true"
-          loop
-          playsInline
+          className="absolute bottom-0 left-0 size-full rounded-[var(--radius-cam)] object-cover object-bottom opacity-40"
         />
         <div className="flex-center z-10 flex-col gap-y-10">
           <p className="heading-4 text-tone-300 max-w-[30ch] text-center font-mono">
@@ -50,12 +29,13 @@ export function Contact() {
             <SplitText
               id="make-it-happen"
               ariaHidden
+              reveal
               text={t.title}
               className="heading-1 text-paper max-w-[10ch] text-center leading-none"
             />
           </div>
           <div className="mt-[5%] flex scale-150 items-center lg:scale-[1.5] xl:scale-[3] 2xl:scale-[3.5]">
-            <Button label={t.cta} url={href('/contact')} variant="red" />
+            <Button label={t.cta} url={localePath(locale, '/contact')} variant="red" />
           </div>
         </div>
         <div className="absolute bottom-5 flex w-full items-center justify-center px-5 md:justify-between">

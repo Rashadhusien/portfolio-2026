@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { visiblePosts } from '@/content/blog/posts';
 import { switchLocalePath } from '@/lib/locale';
@@ -16,12 +16,22 @@ export const openCommandPalette = () => window.dispatchEvent(new Event('palette:
 
 /** Extra commands other features register (theme toggle, easter egg), already in the page's language. */
 export type PaletteCommand = { id: string; label: string; run: () => void };
-const extraCommands = new Map<string, PaletteCommand>();
-export function registerPaletteCommand(command: PaletteCommand) {
-  extraCommands.set(command.id, command);
+// A tiny store (not a bare Map) so the palette re-renders when a command or its label changes.
+let extraCommands: PaletteCommand[] = [];
+const listeners = new Set<() => void>();
+const setCommands = (next: PaletteCommand[]) => {
+  extraCommands = next;
+  listeners.forEach((l) => l());
+};
+const subscribeCommands = (l: () => void) => {
+  listeners.add(l);
   return () => {
-    extraCommands.delete(command.id);
+    listeners.delete(l);
   };
+};
+export function registerPaletteCommand(command: PaletteCommand) {
+  setCommands([...extraCommands.filter((c) => c.id !== command.id), command]);
+  return () => setCommands(extraCommands.filter((c) => c !== command));
 }
 
 export function CommandPalette() {
@@ -36,6 +46,7 @@ export function CommandPalette() {
   const router = useRouter();
   const pathname = usePathname();
   const { navbarLinks, works, site, ui, locale, href } = useDict();
+  const commands = useSyncExternalStore(subscribeCommands, () => extraCommands, () => extraCommands);
   const t = ui.palette;
 
   const close = () => dialogRef.current?.close();
@@ -71,7 +82,7 @@ export function CommandPalette() {
       })),
       { id: 'lang', group: t.actions, label: t.switchLang, action: { kind: 'lang' } },
       { id: 'email', group: t.actions, label: t.copyEmail, hint: site.email, action: { kind: 'email' } },
-      ...[...extraCommands.values()].map(({ id, label }) => ({
+      ...commands.map(({ id, label }) => ({
         id,
         group: t.actions,
         label,
@@ -91,7 +102,7 @@ export function CommandPalette() {
       void navigator.clipboard?.writeText(site.email);
       setToast(t.copied);
       setTimeout(() => setToast(''), 1800);
-    } else extraCommands.get(a.id)?.run();
+    } else commands.find((c) => c.id === a.id)?.run();
   };
 
   // Ctrl/⌘ + K toggles; the custom event opens.
@@ -160,7 +171,7 @@ export function CommandPalette() {
         onClick={(e) => {
           if (e.target === dialogRef.current) close(); // backdrop click
         }}
-        className="bg-paper-raised text-ink border-line fixed inset-x-0 top-[12dvh] mx-auto w-[min(92vw,38rem)] overflow-hidden rounded-[var(--radius-card)] border p-0 shadow-[var(--shadow-card)] backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
+        className="dialog-pop bg-paper-raised text-ink border-line fixed inset-x-0 top-[12dvh] mx-auto w-[min(92vw,38rem)] overflow-hidden rounded-[var(--radius-card)] border p-0 shadow-[var(--shadow-card)] backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
       >
         <div className="border-line flex items-center gap-3 border-b px-5">
           <span aria-hidden="true" className="text-ink-muted font-mono">

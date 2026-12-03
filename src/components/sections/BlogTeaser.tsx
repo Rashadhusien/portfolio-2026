@@ -28,6 +28,7 @@ export function BlogTeaser({ locale }: { locale: Locale }) {
           <li key={p.slug} className="border-line border-b">
             <NextLink
               href={localePath(locale, `/blog/${p.slug}`)}
+              data-cursor="read"
               className="group grid grid-cols-12 items-baseline gap-x-6 gap-y-3 py-8 md:py-10"
             >
               <span className="text-ink-muted col-span-2 font-mono text-sm md:col-span-1">

@@ -1,11 +1,7 @@
-'use client';
-
 import Image from 'next/image';
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
+import type { CSSProperties } from 'react';
 import type { Testimonial } from '@/lib/data';
-import { useDict } from '@/lib/i18n-client';
+import { getDict, localePath, type Locale } from '@/lib/dict';
 
 const AVATAR_COLORS = ['bg-teal text-white', 'bg-mustard text-ink', 'bg-red text-on-red'];
 
@@ -39,31 +35,19 @@ function Avatar({ q, i, size = 'size-12' }: { q: Testimonial; i: number; size?: 
   );
 }
 
-export function People() {
-  const ref = useRef<HTMLElement>(null);
-  const { testimonials, ui, href } = useDict();
+// Cards tilt a little as they rise in (CSS reveal, see globals.css).
+const tilt = (i: number) => ({ '--reveal-rotate': i % 2 ? '1.5deg' : '-1.5deg' }) as CSSProperties;
+
+/** Server Component: the quote cards use CSS scroll reveals, so no JS ships for this section. */
+export function People({ locale }: { locale: Locale }) {
+  const { testimonials, ui } = getDict(locale);
+  const href = (path: string) => localePath(locale, path);
   const t = ui.testimonials;
   const clients = testimonials.filter((q) => q.client);
   const peers = testimonials.filter((q) => !q.client);
 
-  useGSAP(
-    () => {
-      gsap.utils.toArray<HTMLElement>('.quote-card').forEach((card, i) => {
-        gsap.from(card, {
-          y: 50,
-          opacity: 0,
-          rotate: i % 2 ? 1.5 : -1.5,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 88%', once: true },
-        });
-      });
-    },
-    { scope: ref },
-  );
-
   return (
-    <section ref={ref} id="testimonials-section" className="common-padding! relative mx-auto overflow-y-clip pb-[8%]!">
+    <section id="testimonials-section" className="common-padding! relative mx-auto overflow-y-clip pb-[8%]!">
       <div className="border-line grid w-full grid-cols-12 gap-y-6 border-b pb-10">
         <h2 className="heading-2 sm:heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-8">
           {t.title[0]} <br />
@@ -81,6 +65,8 @@ export function People() {
         {clients.map((q, i) => (
           <li
             key={q.author}
+            data-reveal
+            style={tilt(i)}
             className={`quote-card group relative flex flex-col justify-between gap-10 rounded-[var(--radius-cam)] p-8 transition-[translate] duration-500 hover:-translate-y-1 md:p-10 ${
               i % 2 ? 'bg-red text-on-red' : 'bg-ink text-paper'
             }`}
@@ -111,6 +97,8 @@ export function People() {
         {peers.map((q, i) => (
           <li
             key={q.author}
+            data-reveal
+            style={tilt(i)}
             className="quote-card group bg-paper-raised border-line mb-5 break-inside-avoid rounded-[var(--radius-card)] border p-7"
           >
             <span aria-hidden="true" className="font-display text-red block text-5xl leading-none select-none">
@@ -143,7 +131,7 @@ export function People() {
       </ul>
 
       {/* Invitation */}
-      <div className="quote-card bg-mustard text-ink mt-5 flex flex-col justify-between gap-8 rounded-[var(--radius-card)] p-8 md:p-10 lg:flex-row lg:items-center">
+      <div data-reveal className="quote-card bg-mustard text-ink mt-5 flex flex-col justify-between gap-8 rounded-[var(--radius-card)] p-8 md:p-10 lg:flex-row lg:items-center">
         <p className="heading-3 font-display max-w-[24ch] leading-tight font-semibold">{t.invite}</p>
         <a
           href={href('/contact')}

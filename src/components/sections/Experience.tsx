@@ -1,61 +1,16 @@
-'use client';
+import type { CSSProperties } from 'react';
+import { getDict, type Locale } from '@/lib/dict';
 
-import { useRef } from 'react';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { useDict } from '@/lib/i18n-client';
-
-export function Experience() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { experience, learning, ui } = useDict();
+/**
+ * Server Component. Motion is CSS only: cards and points rise in as they scroll into view
+ * ([data-reveal]), and the timeline rail draws itself with a scroll-driven animation (.xp-line).
+ */
+export function Experience({ locale }: { locale: Locale }) {
+  const { experience, learning, ui } = getDict(locale);
   const t = ui.experience;
 
-  useGSAP(
-    () => {
-      // Timeline line draws itself while the list scrolls past.
-      gsap.fromTo(
-        '.xp-line',
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: 'none',
-          scrollTrigger: { trigger: '.xp-list', start: 'top 70%', end: 'bottom 60%', scrub: 0.6 },
-        },
-      );
-
-      gsap.utils.toArray<HTMLElement>('.xp-item').forEach((item) => {
-        gsap.from(item, {
-          y: 48,
-          opacity: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: item, start: 'top 85%', once: true },
-        });
-        gsap.from(item.querySelectorAll('.xp-point'), {
-          x: -16,
-          opacity: 0,
-          duration: 0.5,
-          ease: 'power2.out',
-          stagger: 0.08,
-          delay: 0.25,
-          scrollTrigger: { trigger: item, start: 'top 85%', once: true },
-        });
-      });
-
-      gsap.from('.learn-card', {
-        y: 32,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power2.out',
-        stagger: 0.1,
-        scrollTrigger: { trigger: '.learn-grid', start: 'top 85%', once: true },
-      });
-    },
-    { scope: sectionRef },
-  );
-
   return (
-    <section ref={sectionRef} id="experience" className="common-padding! relative py-[8%]!">
+    <section id="experience" className="common-padding! relative py-[8%]!">
       <div className="border-line grid grid-cols-12 gap-y-6 border-b pb-10">
         <h2 className="heading-2 sm:heading-1 col-span-full leading-[0.95] font-semibold lg:col-span-8">
           {t.title}
@@ -74,7 +29,7 @@ export function Experience() {
         />
 
         {experience.map((job) => (
-          <li key={`${job.company}-${job.period}`} className="xp-item relative">
+          <li key={`${job.company}-${job.period}`} data-reveal className="xp-item relative">
             {/* timeline cell */}
             <span
               aria-hidden="true"
@@ -121,8 +76,13 @@ export function Experience() {
                   job.current ? 'text-tone-300' : 'text-ink-muted'
                 }`}
               >
-                {job.points.map((point) => (
-                  <li key={point} className="xp-point flex gap-3">
+                {job.points.map((point, i) => (
+                  <li
+                    key={point}
+                    data-reveal="x"
+                    className="xp-point flex gap-3 [--delay:250ms] [--stagger:80ms]"
+                    style={{ '--i': i } as CSSProperties}
+                  >
                     <span aria-hidden="true" className="text-red inline-block font-mono rtl:-scale-x-100">
                       →
                     </span>
@@ -142,10 +102,12 @@ export function Experience() {
             {t.learningText}
           </p>
         </div>
-        <ul className="learn-grid col-span-full grid gap-3 sm:grid-cols-2 md:col-span-9">
+        <ul className="learn-grid col-span-full grid gap-3 [--stagger:0ms] sm:grid-cols-2 sm:[--stagger:100ms] md:col-span-9">
           {learning.map((item, i) => (
             <li
               key={item.title}
+              data-reveal
+              style={{ '--i': i % 2 } as CSSProperties}
               className={`learn-card group flex flex-col justify-between gap-6 rounded-[var(--radius-card)] border p-6 transition-[translate] duration-300 hover:-translate-y-1 ${
                 i === 0 ? 'bg-teal border-teal text-white' : 'bg-paper-raised border-line'
               }`}

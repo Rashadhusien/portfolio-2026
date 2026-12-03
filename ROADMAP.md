@@ -113,7 +113,7 @@
 - [ ] ⏸️ **Cache Components + Partial Prefetching + `<Activity>`** — جربناه ووقفناه. السبب: كل صفحات الموقع static أصلًا، فمفيش مكسب في الـ rendering. والـ Partial Prefetching بيجيب صفحات المشاريع والبوستات *بعد* الضغطة بدل قبلها (أبطأ). والـ Activity بيسيب الصفحة القديمة مستخبية في الـ DOM، وده هيبوّظ كود GSAP اللي بيدوّر على `#hero` وأخواتها. هنرجعله لما Next 17 يخليه default. اللي لازم يتغير ساعتها: نشيل `dynamicParams` (4 صفحات) و `dynamic = 'force-static'` (2 rss)، و `new Date()` في LoadingScreen / Footer / ContactForm / LifeGrid.
 - [ ] ➡️ **Server Components أكتر** — اتنقلت لـ Phase 19 (تحت).
 - [ ] **فورم التواصل بـ `useActionState` و `useOptimistic`**: رسالة "اتبعت ✓" فورًا، و validation من غير JS زيادة.
-- [ ] **Node 22** محليًا (الـ CI عليه أصلًا؛ الجهاز لسه على 20.15، ومحتاج تنزّله انت) ← بعدها نحدّث **shiki 4** ونشيل تثبيت **Tailwind 4.3.3**.
+- [x] **Node** اتحدث على الجهاز (26) ← **shiki 4.6** و **Tailwind 4.3.5** (اتشال التثبيت على 4.3.3).
 
 ---
 
@@ -122,24 +122,28 @@
 **الهدف:** حركة أنعم وأخف، وستايل بيكمّل البراند (code × biology).
 
 **أنيميشن أخف:**
-- [ ] **Server Components أكتر** (جاية من Phase 18): السكشنز (Services، Experience، People، AboutMe) client بس عشان `useGSAP`. لما الحركات البسيطة تتنقل لـ CSS، السكشن يبقى server وجزء صغير بس يفضل client. لوحدها كانت هتوفر ~3% بس (5–8 KB من 227 KB gz)، لكن مع شيل GSAP من السكشنز دي المكسب أكبر بكتير.
-- [ ] **CSS scroll-driven animations** (`animation-timeline: view()`): الحركات البسيطة وقت الـ scroll (fade، slide) تتنقل من ScrollTrigger لـ CSS بتشتغل على الـ compositor. بيحل جزء كبير من الـ "forced reflow" اللي في PageSpeed.
-- [ ] **GSAP SplitText** (بقى مجاني) بدل الـ SplitText بتاعنا: تقسيم أدق للعربي، و`autoSplit` لما الخط يتغير، و DOM أصغر.
-- [ ] تحميل **ScrollTrigger** للسكشنز اللي تحت بعد أول scroll بس.
-- [ ] **`@starting-style`** + `transition-behavior: allow-discrete` لفتح المنيو والـ dialogs من غير JS.
+- [x] **CSS scroll reveals**: IntersectionObserver واحد (`RevealObserver`) بيحط `.is-revealed`، والحركة CSS animation على الـ compositor. أي عنصر عليه `data-reveal` (حتى في Server Component) بيظهر لوحده. الموبايل بيتحرك مسافة أقل.
+- [x] **Scroll-driven CSS** (`animation-timeline`): الـ hero بيبهت وهو بيطلع، خط الـ timeline في الخبرات بيرسم نفسه، وسكشن About بيصغر لما اللي بعده يغطيه. المتصفحات اللي مش بتدعمها بتعرض الشكل النهائي.
+- [x] **ScrollTrigger اتشال خالص** (بدل ما نأجل تحميله): ~20 KB gz أقل في كل صفحة (home: 227 ← 208 KB).
+- [x] **Server Components أكتر**: Services، Experience، People، AboutMe، Contact بقوا server. اللي فاضل client فيهم جزيرتين صغيرين بس (`CountUp` و `BackgroundVideo`). الـ HTML زاد ~7 KB gz وده متوقع (المحتوى بقى في الصفحة بدل الـ JS).
+- [x] **Lighthouse موبايل** (3 مرات لكل نسخة، نفس الجهاز ونفس الوقت): الـ TBT قل ~20% (EN 3.3s ← 2.65s، AR 3.1s ← 2.5s)، والـ score زي ما هو (44–45).
+- [x] **`@starting-style`** للـ palette وجاليري المشاريع (فتح وقفل من غير JS). المنيو الكبير لسه GSAP لأن حركته أكبر.
+- [x] ~~GSAP SplitText~~: مش محتاجينه. الـ SplitText بتاعنا بيسيب الكلمة العربي كاملة أصلًا، والـ plugin كان هيزوّد JS.
 
 **حركات جديدة:**
-- [ ] **الـ Life grid ورا السكشنز**: الخلايا "بتتولد" وانت بتنزل، وبتتجمع على شكل أيقونة السكشن (كود، DNA، كاميرا).
-- [ ] **Cursor ذكي**: بيتحول لـ "▶ شوف" فوق الفيديوهات، و"← اقرا" فوق البوستات، و"⌘K" لما توقف ثانيتين.
-- [ ] **Hover preview** للمشاريع: الفيديو يشتغل في كارت صغير ماشي مع الماوس (ديسكتوب بس).
-- [ ] **انتقال اللغة**: لما تغيّر من EN لـ AR، الصفحة تتقلب بـ view transition بدل reload.
-- [ ] **Theme transition**: dark mode بيفتح دايرة من مكان الزرار (View Transitions API).
+- [x] **Cursor ذكي** (ماوس بس): "→ اقرا" فوق البوستات، "▶ شوف" فوق قناة اليوتيوب، "افتح" فوق المشاريع، ومرة واحدة في الزيارة بعد ما الماوس يقف: "Ctrl K / ⌘K دوّر". أي عنصر عليه `data-cursor` بيشتغل.
+- [x] **انتقال اللغة**: cross-document view transition (fade قصير) بدل الوميض الأبيض لما تغيّر EN ⇄ AR.
+- [x] **Theme transition**: الوضع الجديد بيفتح دايرة من مكان الزرار (View Transitions API).
+- [ ] **الـ Life grid ورا السكشنز** بتتجمع على شكل أيقونة السكشن: محتاج canvas شغال وقت الـ scroll، فهنعمله ديسكتوب بس وبعد ما نقيس.
+- [ ] ~~Hover preview للمشاريع~~: كروت المشاريع فيها فيديو شغال أصلًا، فمش هيضيف حاجة. نرجعله لو عملنا صفحة كل المشاريع.
 
 **ستايل:**
-- [ ] `text-wrap: pretty` للفقرات و `balance` للعناوين في كل حتة.
-- [ ] **Variable fonts** بمحور `opsz` في Fraunces بيتغير مع حجم العنوان.
-- [ ] **ألوان بـ `oklch` و `color-mix()`**: ألوان dark mode تتحسب من نفس الـ tokens بدل ما نكتبها مرتين.
-- [ ] **وضع "حركة أقل"** في الـ palette (مش بس من إعدادات الجهاز).
+- [x] `text-wrap: pretty` للفقرات و `balance` للعناوين في كل حتة.
+- [x] **Variable fonts** بمحور `opsz`: Fraunces بيتحمل بالمحور ده أصلًا، والمتصفح بيظبطه مع حجم الخط لوحده (`font-optical-sizing: auto`).
+- [ ] **ألوان بـ `oklch` و `color-mix()`** (dark mode من نفس الـ tokens): محتاج مراجعة بصرية لكل لون، نعمله مع أي تعديل في البراند.
+- [x] **وضع "حركة أقل"** في الـ palette: بيتحفظ، وبيوقف الـ reveals والـ smooth scroll والـ Life grid والفيديوهات والعدادات. لو الجهاز نفسه طالب حركة أقل، الجهاز هو اللي بيكسب.
+
+**اتصلح في السكة:** أوامر الـ palette (الثيم، الحركة، الـ easter egg) كانت مش بتحدّث اسمها بعد React Compiler. بقت store صغير.
 
 ---
 
@@ -209,9 +213,9 @@
 | الترتيب | Phase | ليه | الوقت |
 |---|---|---|---|
 | ✅ | 23 · Mobile first | أغلب الزوار من الموبايل، والقاعدة لازم تبقى موجودة قبل أي شغل جديد | 3–4 أيام |
-| **2 ← شغالين فيه** | 18 · Next 16 و React 19 | أساس لكل اللي بعده، وبيرفع السرعة | 2–3 أيام |
+| ✅ | 18 · Next 16 و React 19 | أساس لكل اللي بعده، وبيرفع السرعة | 2–3 أيام |
 | 3 | 22 · الاختبارات (Playwright + Lighthouse CI) | قبل ما نغيّر أنيميشن كتير، نتأكد إن مفيش حاجة بتبوظ | 1–2 يوم |
-| 4 | 19 · أنيميشن وستايل | أخف وأحلى، وبيصلح الـ forced reflow | 3–4 أيام |
+| **4 ← شغالين فيه** | 19 · أنيميشن وستايل | أخف وأحلى، وبيصلح الـ forced reflow | 3–4 أيام |
 | 5 | 21 · SEO | أول ما الدومين يتشترى | 2 أيام |
 | 6 | 14 · Content hub | مع نزول حلقات الكورس | 3–4 أيام |
 | 7 | 20 · الأدوات واللمسات | "اسأل عن رشاد" والـ guestbook بعد ما الأساس يبقى قوي | 3–5 أيام |

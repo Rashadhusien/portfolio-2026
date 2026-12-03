@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSiteTheme } from '@/lib/theme';
-import { MEDIA, matches } from '@/lib/media';
+import { MEDIA, lessMotion, matches } from '@/lib/media';
 
 /**
  * Conway's Game of Life — the brand's "code × biology" motif
@@ -93,7 +93,7 @@ export function LifeGrid({
     if (!ctx) return;
 
     const colors = colorOverride ?? PALETTE[palTheme];
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = lessMotion();
     let cols = 0;
     let rows = 0;
     let grid = new Uint8Array(0);

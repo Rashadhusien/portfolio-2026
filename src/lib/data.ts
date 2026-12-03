@@ -271,6 +271,10 @@ export const ui = {
     toLight: 'Switch to light mode',
     command: 'Switch light / dark mode',
   },
+  motion: {
+    less: 'Turn animations down',
+    more: 'Turn animations back on',
+  },
   palette: {
     label: 'Quick search',
     placeholder: 'Type a page, project or post…',
@@ -293,7 +297,8 @@ export const ui = {
     email: 'Email address',
   },
   loading: 'code × biology',
-  cursor: 'view',
+  // Label on the custom cursor (mouse only): over projects, posts, videos, and a hint after a pause.
+  cursor: { view: 'view', read: 'read', watch: 'watch', search: 'search' },
   hero: {
     intro:
       'A front-end developer from Cairo. I build fast, animated websites and web apps with Next.js, and I ship real projects.',

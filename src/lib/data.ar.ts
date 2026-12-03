@@ -330,6 +330,10 @@ export const ui: UI = {
     toLight: 'الوضع الفاتح',
     command: 'بدّل بين الفاتح والغامق',
   },
+  motion: {
+    less: 'قلّل الحركة',
+    more: 'رجّع الحركة',
+  },
   palette: {
     label: 'بحث سريع',
     placeholder: 'اكتب اسم صفحة أو مشروع أو بوست…',
@@ -352,7 +356,7 @@ export const ui: UI = {
     email: 'الإيميل',
   },
   loading: 'كود × بيولوجي',
-  cursor: 'افتح',
+  cursor: { view: 'افتح', read: 'اقرا', watch: 'شوف', search: 'دوّر' },
   hero: {
     intro:
       'مطور Front-End من القاهرة. ببني مواقع وأبلكيشنز ويب سريعة ومتحركة بـ Next.js، وبسلّم مشاريع حقيقية.',
