@@ -1,5 +1,5 @@
 /**
- * Desktop only: a small Game of Life badge in the bottom corner. While a home-page section is
+ * Desktop only: a small Game of Life badge in the bottom start corner (the chat button has the end one). While a home-page section is
  * in view, its live cells gather into that section's icon; when the section leaves, the icon is
  * let go and dissolves back into Life. Loaded on demand by <SectionLife> (never on phones).
  *

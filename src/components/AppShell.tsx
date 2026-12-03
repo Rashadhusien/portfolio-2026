@@ -6,6 +6,7 @@ import { Cursor } from '@/components/design/Cursor';
 import { LoadingScreen } from '@/components/design/LoadingScreen';
 import { Nav } from '@/components/common/Nav';
 import { CommandPalette } from '@/components/common/CommandPalette';
+import { ChatButton } from '@/components/common/ChatButton';
 import { EasterEgg } from '@/components/design/EasterEgg';
 import { MotionCommand, ThemeCommand } from '@/components/common/ThemeToggle';
 import { RevealObserver } from '@/components/RevealObserver';
@@ -44,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ThemeCommand />
       <MotionCommand />
       <RevealObserver />
+      <ChatButton />
       {children}
     </>
   );

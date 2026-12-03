@@ -667,6 +667,17 @@ export const ui = {
     title: 'The tools behind the work.',
     intro: 'What I really use for code, design and video. No affiliate links.',
   },
+  // The FAQ bot (bottom corner). Its questions and answers live in src/lib/faq.ts and load on first open.
+  chat: {
+    open: 'Ask about Rashad',
+    close: 'Close the chat',
+    title: 'Ask about Rashad',
+    subtitle: 'Quick answers from this site. No AI, nothing saved.',
+    placeholder: 'Type a question…',
+    send: 'Send',
+    suggestions: 'Try asking',
+    typing: 'Typing…',
+  },
   arrow: '→',
   dateLocale: 'en-US',
 };

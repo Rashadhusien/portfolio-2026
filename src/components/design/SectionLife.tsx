@@ -46,7 +46,7 @@ export function SectionLife() {
     <canvas
       ref={ref}
       aria-hidden="true"
-      className="section-life bg-paper/85 border-line pointer-events-none fixed end-7 bottom-7 z-20 size-[170px] rounded-lg border p-3 backdrop-blur-sm"
+      className="section-life bg-paper/85 border-line pointer-events-none fixed start-7 bottom-7 z-20 size-[170px] rounded-lg border p-3 backdrop-blur-sm"
     />
   );
 }

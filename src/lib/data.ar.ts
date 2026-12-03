@@ -716,6 +716,16 @@ export const ui: UI = {
     title: 'الأدوات اللي ورا الشغل.',
     intro: 'اللي بستخدمه فعلًا في الكود والديزاين والفيديو. مفيش لينكات affiliate.',
   },
+  chat: {
+    open: 'اسأل عن رشاد',
+    close: 'اقفل الشات',
+    title: 'اسأل عن رشاد',
+    subtitle: 'إجابات سريعة من الموقع نفسه. مفيش AI، ومفيش حاجة بتتسجل.',
+    placeholder: 'اكتب سؤالك…',
+    send: 'ابعت',
+    suggestions: 'جرّب تسأل',
+    typing: 'بيكتب…',
+  },
   arrow: '←',
   dateLocale: 'ar-EG',
 };
