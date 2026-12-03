@@ -711,3 +711,83 @@ html[data-theme='dark'] :not(pre) > code {
 html[lang='ar'] .link-roll {
   --lh: 1.75em;
 }
+
+/* ---------------------------------------------------------------------------
+   Print (case studies, /now, /uses, blog posts): paper colours, no site chrome,
+   everything visible (no scroll reveals), and the address after each outside link.
+--------------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html,
+  html[data-theme='dark'] {
+    color-scheme: light;
+    --color-paper: #fff;
+    --color-paper-raised: #fff;
+    --color-line: #ccc;
+    --color-ink: #1b1a18;
+    --color-ink-muted: #5c564d;
+    --color-red-ink: #b8281c;
+    --color-teal-ink: #1e6a60;
+    --shadow-card: none;
+  }
+  body {
+    background: #fff !important;
+    font-size: 11pt;
+  }
+  /* Site chrome and moving things */
+  .fixed,
+  header:has(> nav),
+  footer,
+  dialog,
+  video[aria-hidden='true'],
+  canvas,
+  [aria-hidden='true'].grain,
+  #cursor,
+  #inner {
+    display: none !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+  /* Everything shows, nothing animates */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal],
+  [data-reveal] .letters,
+  .letters,
+  .section-leave,
+  .hero-scroll-fade {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    translate: none !important;
+  }
+  /* Keep blocks whole across pages */
+  li,
+  figure,
+  img,
+  pre,
+  blockquote,
+  section > h2 {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* Outside links: print where they go */
+  main a[href^='http']:not(:has(img), .cv-link)::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+    word-break: break-all;
+  }
+}
