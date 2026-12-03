@@ -42,6 +42,7 @@ export const morePages: navLinkType[] = [
   { label: 'Now', url: '/now' },
   { label: 'Uses', url: '/uses' },
   { label: 'CV', url: '/cv' },
+  { label: 'Guestbook', url: '/guestbook' },
 ];
 
 // /now page: what I'm focused on this month. Change `updated` whenever you edit it.
@@ -666,6 +667,48 @@ export const ui = {
     label: 'Uses',
     title: 'The tools behind the work.',
     intro: 'What I really use for code, design and video. No affiliate links.',
+  },
+  guestbook: {
+    metaTitle: `Guestbook — leave a living cell | ${site.name}`,
+    metaDescription:
+      'Leave your name as a living cell on a Game of Life board, next to everyone who visited before you.',
+    label: 'Guestbook',
+    title: 'Leave a living cell.',
+    intro:
+      'Every visitor leaves one cell with their name. Life grows between them: new cells are born where neighbours meet, and fade where they are alone.',
+    board: (n: number) => `Game of Life board with ${n === 1 ? "1 visitor's cell" : `${n} visitors' cells`}`,
+    hint: 'Tap a coloured cell to see who left it.',
+    empty: 'No one yet. Be the first cell.',
+    name: 'Your name',
+    placeholder: 'Your name or nickname',
+    submit: 'Leave my cell',
+    sending: 'Planting…',
+    yours: 'your cell',
+    welcome: (name: string) => `Welcome, ${name}. Your cell is the one with the ring.`,
+    count: (n: number) => (n === 1 ? '1 visitor' : `${n} visitors`),
+    list: 'Who has been here',
+    privacy: 'Only the name you type is saved, nothing else.',
+    errors: {
+      short: 'Use at least 2 letters.',
+      long: 'Keep it to 24 letters or fewer.',
+      chars: 'Letters, numbers and spaces only (no links).',
+      blocked: 'Please choose another name.',
+      once: 'You already left a cell today. Come back tomorrow.',
+      full: 'The board is full for now.',
+      failed: "That didn't work. Please try again in a moment.",
+      tooFast: 'One second… then try again.',
+    },
+  },
+  // The FAQ bot (bottom corner). Its questions and answers live in src/lib/faq.ts and load on first open.
+  chat: {
+    open: 'Ask about Rashad',
+    close: 'Close the chat',
+    title: 'Ask about Rashad',
+    subtitle: 'Quick answers from this site. No AI, nothing saved.',
+    placeholder: 'Type a question…',
+    send: 'Send',
+    suggestions: 'Try asking',
+    typing: 'Typing…',
   },
   arrow: '→',
   dateLocale: 'en-US',

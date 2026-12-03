@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import type { Dict } from './dict-build';
 import { localePath, type Locale } from './locale';
 
-type ClientDict = Dict & { locale: Locale; href: (path: string) => string };
+export type ClientDict = Dict & { locale: Locale; href: (path: string) => string };
 
 const DictContext = createContext<ClientDict | null>(null);
 
