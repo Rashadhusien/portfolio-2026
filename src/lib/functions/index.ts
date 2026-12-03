@@ -9,8 +9,9 @@ export function splitTextIntoChars(text: string): string[][] {
   return glued.split(' ').map((word) => (ARABIC.test(word) ? [word] : word.split('')));
 }
 
-export function getCharClassName(isFancyFont: boolean): string {
-  let classes = 'letters translate-y-[120%] inline-block ';
+/** `reveal`: CSS scroll reveal hides the letters itself (globals.css), so they render in place. */
+export function getCharClassName(isFancyFont: boolean, reveal = false): string {
+  let classes = reveal ? 'letters inline-block ' : 'letters translate-y-[120%] inline-block ';
   if (isFancyFont) {
     classes += ' font-display ';
   }

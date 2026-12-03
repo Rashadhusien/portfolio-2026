@@ -1,12 +1,17 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { lessMotion } from '@/lib/media';
 
 export type Theme = 'light' | 'dark';
 
-/** Runs in <head> before paint: a saved choice wins, otherwise follow the system. */
+/**
+ * Runs before paint. Theme: a saved choice wins, otherwise follow the system.
+ * Motion: .less-motion when the visitor turned motion down on this site,
+ * otherwise .reveal-on so scroll reveals can hide content until it scrolls in.
+ */
 export const themeInitScript =
-  "try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}";
+  "try{var d=document.documentElement,t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.classList.add(localStorage.getItem('motion')==='less'?'less-motion':'reveal-on')}catch(e){}";
 
 export function getTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -19,8 +24,27 @@ export function setTheme(theme: Theme) {
   } catch {}
 }
 
-export function toggleTheme() {
-  setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+/**
+ * Switches light/dark. Where View Transitions exist (and motion is on), the new theme opens
+ * as a circle from `origin` (the button that was pressed; the screen centre otherwise).
+ */
+export function toggleTheme(origin?: { x: number; y: number }) {
+  const next: Theme = getTheme() === 'dark' ? 'light' : 'dark';
+  if (!document.startViewTransition || lessMotion()) return setTheme(next);
+
+  const x = origin?.x ?? innerWidth / 2;
+  const y = origin?.y ?? innerHeight / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const root = document.documentElement;
+  root.classList.add('theme-vt'); // turns off the default cross-fade for this transition only
+  const transition = document.startViewTransition(() => setTheme(next));
+  transition.ready.then(() =>
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+    ),
+  );
+  transition.finished.finally(() => root.classList.remove('theme-vt'));
 }
 
 function subscribe(onChange: () => void) {

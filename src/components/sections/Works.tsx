@@ -2,11 +2,8 @@
 
 import { useEffect, useRef, ViewTransition } from 'react';
 import NextLink from 'next/link';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
 import { SplitText } from '@/components/SplitText';
 import { ScreenCard } from '@/components/design/ScreenCard';
-import { animateSplitText } from '@/lib/animations';
 import type { Work } from '@/lib/data';
 import { useDict } from '@/lib/i18n-client';
 import { saveData } from '@/lib/media';
@@ -33,39 +30,10 @@ function Tags({ work, dark = false }: { work: Work; dark?: boolean }) {
 export function Works() {
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
-  const cursorTl = useRef<gsap.core.Timeline | null>(null);
   const { works, ui, href } = useDict();
   const t = ui.works;
   const [featured, ...rest] = works;
 
-  useGSAP(
-    () => {
-      const cursor = document.getElementById('cursor');
-      const inner = document.getElementById('inner');
-      if (cursor && inner) {
-        cursorTl.current = gsap
-          .timeline({ defaults: { duration: 0.25 } })
-          .to([cursor, inner], { scale: 1, opacity: 1 })
-          .paused(true);
-      }
-
-      animateSplitText('#selectedWorks .letters', '#selected-works-text', 0.7, 0.01, 0);
-
-      gsap.utils.toArray<HTMLElement>('.work-card').forEach((card) => {
-        gsap.from(card, {
-          y: 70,
-          opacity: 0,
-          duration: 0.9,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: card, start: 'top 85%', once: true },
-        });
-      });
-    },
-    { scope: sectionRef },
-  );
-
-  const showCursor = () => cursorTl.current?.play();
-  const hideCursor = () => cursorTl.current?.reverse();
 
   // Play videos only while visible; pause them when off-screen.
   useEffect(() => {
@@ -91,6 +59,7 @@ export function Works() {
         <h2 className="sr-only">{t.srTitle}</h2>
         <SplitText
           id="selectedWorks"
+          reveal
           text={t.title}
           isFancyFont
           ariaHidden
@@ -98,7 +67,8 @@ export function Works() {
         />
         <div
           id="selected-works-text"
-          className="col-span-full flex flex-col justify-end gap-3 opacity-0 lg:col-span-4"
+          data-reveal="fade"
+          className="col-span-full flex flex-col justify-end gap-3 lg:col-span-4"
         >
           <p className="heading-6 text-ink-muted uppercase">
             ( <span className="text-red-ink">{pad(works.length)}</span> {t.label} )
@@ -109,9 +79,10 @@ export function Works() {
         </div>
       </div>
 
-      <div onMouseEnter={showCursor} onMouseLeave={hideCursor}>
+      {/* Mouse users see a "view" cursor over the projects (design/Cursor.tsx) */}
+      <div data-cursor="view">
         {/* Featured project */}
-        <article className="work-card mt-12">
+        <article data-reveal className="work-card mt-12">
           <NextLink
             href={href(`/work/${featured.slug}`)}
             aria-label={`${featured.name} — ${t.caseAria}`}
@@ -152,7 +123,7 @@ export function Works() {
         {/* The rest */}
         <div className={`mt-6 grid gap-6 md:grid-cols-2 ${rest.length === 3 ? "lg:grid-cols-3" : ""}`}>
           {rest.map((work, i) => (
-            <article key={work.slug} className="work-card">
+            <article key={work.slug} data-reveal className="work-card">
               <NextLink
                 href={href(`/work/${work.slug}`)}
                 aria-label={`${work.name} — ${t.caseAria}`}

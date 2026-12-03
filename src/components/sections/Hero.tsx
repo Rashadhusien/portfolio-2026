@@ -26,7 +26,7 @@ export function Hero() {
     <section className="padding-x! tall:mb-[-100svh] py-0">
       <div
         id="hero"
-        className="tall:sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
+        className="hero-scroll-fade tall:sticky top-0 flex min-h-svh w-full items-end pt-24 pb-[clamp(2.25rem,2.1786rem_+_0.3571vi,2.5rem)] lg:pt-28"
       >
         <div className="relative flex w-full flex-col items-center">
           <div className="w-full items-end overflow-clip">
@@ -149,7 +149,7 @@ export function Hero() {
           </div>
         </div>
       </div>
-      <div className="h-svh" />
+      <div id="hero-end" className="h-svh" />
     </section>
   );
 }

@@ -42,6 +42,7 @@ export function ContentPage({ locale }: { locale: Locale }) {
             {/* Channel card */}
             <a
               href={site.youtube}
+              data-cursor="watch"
               target="_blank"
               rel="noopener noreferrer"
               className="group bg-teal relative block overflow-hidden rounded-[var(--radius-cam)] p-6 text-white shadow-[var(--shadow-card)]"

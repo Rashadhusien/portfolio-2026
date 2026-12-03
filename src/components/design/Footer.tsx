@@ -6,6 +6,7 @@ import { LifeGrid, type LifeGridController } from '@/components/design/LifeGrid'
 import { Link } from '@/components/common/Link';
 import { useDict } from '@/lib/i18n-client';
 import { gotoSection } from '@/lib/functions';
+import { lessMotion } from '@/lib/media';
 
 
 // Brand red (orange) and teal (green) cells, with a little mustard.
@@ -58,9 +59,9 @@ export function Footer() {
   const life = useRef<LifeGridController>(null);
   const [paused, setPaused] = useState(false);
 
-  // Reduced motion: the grid starts still and only moves when someone presses Play.
+  // Less motion: the grid starts still and only moves when someone presses Play.
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setTimeout(() => setPaused(true), 0);
+    if (lessMotion()) setTimeout(() => setPaused(true), 0);
   }, []);
   const footerSections = [
     { title: t.menu, links: navbarLinks.map((l) => ({ ...l, url: href(l.url) })) },

@@ -119,6 +119,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
           {next && (
             <NextLink
               href={localePath(locale, `/blog/${next.slug}`)}
+              data-cursor="read"
               className="group bg-ink text-paper mt-6 block rounded-[var(--radius-card)] p-8"
             >
               <p className="text-tone-300 font-mono text-xs uppercase">

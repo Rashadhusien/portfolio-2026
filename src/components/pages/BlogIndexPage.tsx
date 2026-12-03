@@ -55,6 +55,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
             {/* Latest post */}
             <NextLink
               href={localePath(locale, `/blog/${first.slug}`)}
+              data-cursor="read"
               className="group bg-ink text-paper relative mt-12 block overflow-hidden rounded-[var(--radius-cam)] p-8 md:p-14"
             >
               <LifeGrid
@@ -82,6 +83,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                   <li key={p.slug}>
                     <NextLink
                       href={localePath(locale, `/blog/${p.slug}`)}
+                      data-cursor="read"
                       className="group bg-paper-raised border-line hover:border-ink flex h-full flex-col justify-between gap-8 rounded-[var(--radius-card)] border p-7 transition-colors"
                     >
                       <div>

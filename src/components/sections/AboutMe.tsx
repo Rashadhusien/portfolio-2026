@@ -1,69 +1,42 @@
-'use client';
-
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
 import { Button } from '@/components/common/Button';
+import { CountUp } from '@/components/design/CountUp';
 import { SplitText } from '@/components/SplitText';
-import { animateAboutMeSectionLeave, animateSplitText, xToZero } from '@/lib/animations';
-import { useDict } from '@/lib/i18n-client';
+import { getDict, type Locale } from '@/lib/dict';
 
-export function AboutMe() {
-  const { experience, site, stack, works, ui } = useDict();
+/**
+ * Server Component. Motion is CSS: the heading letters and stack chips rise in as they
+ * scroll into view, and the whole section shrinks back as the next one slides over it
+ * (.section-leave, a scroll-driven animation). Only the counting numbers are a client island.
+ */
+export function AboutMe({ locale }: { locale: Locale }) {
+  const { experience, site, stack, works, ui } = getDict(locale);
   const t = ui.about;
   const stats = [
     { value: 2023, label: t.stats[0], from: 2015 },
     { value: experience.length, label: t.stats[1], from: 0 },
     { value: works.length, label: t.stats[2], from: 0 },
   ];
-  useGSAP(() => {
-    animateSplitText('#little-bit-about-me .letters', '#little-bit-about-me', 1, 0.01, 0, () => {
-      xToZero('#down-arrow-2');
-    });
-    animateAboutMeSectionLeave('#about-me-section');
-
-    // Stat numbers count up once they scroll into view.
-    gsap.utils.toArray<HTMLElement>('.about-stat-value').forEach((el) => {
-      const to = Number(el.dataset.to);
-      const counter = { v: Number(el.dataset.from) };
-      el.textContent = String(counter.v);
-      gsap.to(counter, {
-        v: to,
-        duration: 1.4,
-        ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-        onUpdate: () => {
-          el.textContent = String(Math.round(counter.v));
-        },
-      });
-    });
-
-    gsap.from('.about-chip', {
-      y: 16,
-      opacity: 0,
-      duration: 0.5,
-      ease: 'power2.out',
-      stagger: 0.03,
-      scrollTrigger: { trigger: '#about-stack', start: 'top 85%', once: true },
-    });
-  });
 
   return (
     <section
       id="about-me-section"
-      className="common-padding! text-tone-200 bg-night relative z-10 overflow-y-clip rounded-3xl pb-[6%]! shadow-2xl will-change-auto sm:mt-0"
+      className="section-leave common-padding! text-tone-200 bg-night relative z-10 overflow-y-clip rounded-3xl pb-[6%]! shadow-2xl will-change-auto sm:mt-0"
     >
       <div className="md:column-gap! grid grid-cols-12">
         <div className="hidden! sm:block! overflow-hidden md:col-span-4">
           <svg
             id="down-arrow-2"
+            data-reveal="slide"
+            style={{ '--delay': '600ms' } as CSSProperties}
             stroke="currentColor"
             fill="none"
             strokeWidth="1.25"
             viewBox="6 6 12 12"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="hidden! sm:block! text-red m-0 size-20 -translate-x-full p-0"
+            className="hidden! sm:block! text-red m-0 size-20 p-0"
             aria-hidden="true"
           >
             <line x1="7" y1="7" x2="17" y2="17" />
@@ -77,6 +50,7 @@ export function AboutMe() {
           text={t.title}
           isFancyFont
           ariaHidden
+          reveal
           className="heading-1-alt lg:heading-1 section-heading text-paper col-span-full leading-[0.95] font-semibold md:col-span-8 md:col-start-6"
         />
       </div>
@@ -114,13 +88,11 @@ export function AboutMe() {
                 key={s.label}
                 className={`py-6 ${i > 0 ? 'border-night-line border-s ps-5 md:ps-8' : 'pe-5'}`}
               >
-                <dd
-                  className="about-stat-value font-display text-paper text-4xl leading-none font-semibold md:text-6xl"
-                  data-from={s.from}
-                  data-to={s.value}
-                >
-                  {s.value}
-                </dd>
+                <CountUp
+                  from={s.from}
+                  to={s.value}
+                  className="font-display text-paper text-4xl leading-none font-semibold tabular-nums md:text-6xl"
+                />
                 <dt className="text-night-muted mt-2 font-mono text-xs uppercase md:text-sm">{s.label}</dt>
               </div>
             ))}
@@ -155,7 +127,7 @@ export function AboutMe() {
                 {stack.map((g) => (
                   <div key={g.group}>
                     <p className="text-ink-muted text-xs font-bold tracking-wider uppercase">{g.group}</p>
-                    <ul className="mt-2 flex flex-wrap gap-2">
+                    <ul data-reveal className="mt-2 flex flex-wrap gap-2">
                       {g.items.map((item) => (
                         <li
                           key={item}

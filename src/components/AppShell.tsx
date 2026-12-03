@@ -7,7 +7,8 @@ import { LoadingScreen } from '@/components/design/LoadingScreen';
 import { Nav } from '@/components/common/Nav';
 import { CommandPalette } from '@/components/common/CommandPalette';
 import { EasterEgg } from '@/components/design/EasterEgg';
-import { ThemeCommand } from '@/components/common/ThemeToggle';
+import { MotionCommand, ThemeCommand } from '@/components/common/ThemeToggle';
+import { RevealObserver } from '@/components/RevealObserver';
 import { getLenis } from '@/lib/lenis-store';
 
 gsap.registerPlugin(useGSAP);
@@ -41,6 +42,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <CommandPalette />
       <EasterEgg />
       <ThemeCommand />
+      <MotionCommand />
+      <RevealObserver />
       {children}
     </>
   );
