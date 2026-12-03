@@ -798,3 +798,14 @@ html[lang='ar'] .link-roll {
     word-break: break-all;
   }
 }
+
+/* Desktop Life badge (SectionLife): fades in while a home-page section is showing its icon. */
+.section-life {
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.section-life[data-on='1'] {
+  opacity: 1;
+  transform: none;
+}
