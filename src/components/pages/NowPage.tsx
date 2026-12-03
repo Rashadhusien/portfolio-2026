@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/design/Footer';
+import { GitHubGrid } from '@/components/design/GitHubGrid';
+import { getContributions } from '@/lib/github';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -12,8 +14,10 @@ export function nowMetadata(locale: Locale): Metadata {
 const monthYear = (ym: string, dateLocale: string) =>
   new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`));
 
-export function NowPage({ locale }: { locale: Locale }) {
-  const { nowPage, ui } = getDict(locale);
+export async function NowPage({ locale }: { locale: Locale }) {
+  const { nowPage, socialLinks, ui } = getDict(locale);
+  const github = socialLinks.find((l) => l.label === 'GitHub')?.url ?? '';
+  const days = github ? await getContributions(github.split('/').pop()!) : null;
   const t = ui.nowPage;
 
   return (
@@ -34,7 +38,7 @@ export function NowPage({ locale }: { locale: Locale }) {
           </div>
         </header>
 
-        <ol className="mb-16 md:mb-24">
+        <ol className="mb-12 md:mb-16">
           {nowPage.entries.map((entry, i) => {
             const body = (
               <>
@@ -69,6 +73,10 @@ export function NowPage({ locale }: { locale: Locale }) {
             );
           })}
         </ol>
+
+        {days && (
+          <GitHubGrid days={days} profile={github} title={t.github} total={t.githubTotal} locale={ui.dateLocale} />
+        )}
 
         <p className="text-ink-muted mb-16 font-mono text-xs">
           <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer" className="tap underline underline-offset-4">

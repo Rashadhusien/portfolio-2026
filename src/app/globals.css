@@ -783,7 +783,7 @@ html[lang='ar'] .link-roll {
     break-after: avoid;
   }
   /* Outside links: print where they go */
-  main a[href^='http']:not(:has(img))::after {
+  main a[href^='http']:not(:has(img), .cv-link)::after {
     content: ' (' attr(href) ')';
     font-size: 0.8em;
     font-weight: 400;

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { ViewTransition } from 'react';
 import { getPost, visiblePosts } from '@/content/blog/posts';
 import { Footer } from '@/components/design/Footer';
+import { ShareBar } from '@/components/blog/ShareBar';
 import { formatDate, readingMinutes } from '@/lib/blog';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
@@ -105,6 +106,12 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
           <div className="post-body mt-8">
             <Body />
           </div>
+
+          <ShareBar
+            title={post.title[locale]}
+            description={post.description[locale]}
+            url={`${site.url}${localePath(locale, `/blog/${slug}`)}`}
+          />
 
           <aside className="bg-mustard text-ink mt-16 flex flex-col justify-between gap-6 rounded-[var(--radius-card)] p-8 sm:flex-row sm:items-center">
             <p className="heading-4 font-display font-semibold">{t.cta}</p>

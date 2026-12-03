@@ -28,6 +28,7 @@ export const site: Site = {
   description:
     'رشاد حسين، مطور Front-End من القاهرة. ببني مواقع وweb apps سريعة ومتحركة بـ Next.js و React و TypeScript، وبتعلم bioinformatics وبشرحها بالعربي.',
   availableFrom: 'دلوقتي',
+  cvUrl: '/cv-ar.pdf', // Arabic CV, made by npm run cv
 };
 
 export const navLinks: navLinkType[] = [
@@ -64,6 +65,7 @@ export const now: { label: string; text: string; href?: string }[] = [
 export const morePages: navLinkType[] = [
   { label: 'دلوقتي', url: '/now' },
   { label: 'أدواتي', url: '/uses' },
+  { label: 'السيرة الذاتية', url: '/cv' },
 ];
 
 export const nowPage: { updated: string; entries: NowEntry[] } = {
@@ -637,6 +639,18 @@ export const ui: UI = {
     next: 'اقرا كمان',
     cta: 'عندك مشروع زي ده؟',
     ctaButton: 'يلا نتكلم',
+    share: {
+      heading: 'شارك البوست',
+      share: 'شارك',
+      linkedin: 'LinkedIn',
+      card: 'صورة اقتباس',
+      cardHint: 'ظلّل جملة من البوست الأول عشان تتحط في الصورة.',
+      cardAlt: 'صورة اقتباس من البوست ده',
+      download: 'نزّل الصورة',
+      shareImage: 'شارك الصورة',
+      copied: 'اللينك اتنسخ',
+      close: 'اقفل',
+    },
   },
   notFound: {
     label: 'خطأ 404',
@@ -679,6 +693,21 @@ export const ui: UI = {
     updated: 'آخر تحديث',
     more: 'كمان',
     idea: 'الفكرة من nownownow.com',
+    github: 'أيام الكود على GitHub',
+    githubTotal: (n: number) => `${n} مساهمة في آخر سنة`,
+  },
+  cvPage: {
+    metaTitle: `السيرة الذاتية — ${site.name}، ${site.role}`,
+    metaDescription: 'السيرة الذاتية لرشاد حسين: الخبرة والمشاريع والدراسة والمهارات. وموجودة PDF كمان.',
+    label: 'CV',
+    profile: 'نبذة',
+    contact: 'التواصل',
+    experience: 'الخبرة',
+    projects: 'مشاريع مختارة',
+    education: 'الدراسة والكورسات',
+    skills: 'المهارات',
+    download: 'حمّل الـ PDF',
+    pdf: '/cv-ar.pdf',
   },
   usesPage: {
     metaTitle: `أدواتي — الأدوات اللي ورا الشغل | ${site.name}`,

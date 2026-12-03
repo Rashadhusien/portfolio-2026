@@ -41,6 +41,7 @@ export const now: { label: string; text: string; href?: string }[] = [
 export const morePages: navLinkType[] = [
   { label: 'Now', url: '/now' },
   { label: 'Uses', url: '/uses' },
+  { label: 'CV', url: '/cv' },
 ];
 
 // /now page: what I'm focused on this month. Change `updated` whenever you edit it.
@@ -588,6 +589,18 @@ export const ui = {
     next: 'Read next',
     cta: 'Have a project like this?',
     ctaButton: 'Let’s talk',
+    share: {
+      heading: 'Share this post',
+      share: 'Share',
+      linkedin: 'LinkedIn',
+      card: 'Quote card',
+      cardHint: 'Select a sentence in the post first to put it on the card.',
+      cardAlt: 'Quote card for this post',
+      download: 'Download image',
+      shareImage: 'Share image',
+      copied: 'Link copied',
+      close: 'Close',
+    },
   },
   notFound: {
     label: 'Error 404',
@@ -631,6 +644,21 @@ export const ui = {
     updated: 'Last updated',
     more: 'more',
     idea: 'Idea from nownownow.com',
+    github: 'Coding days on GitHub',
+    githubTotal: (n: number) => `${n} contributions in the last year`,
+  },
+  cvPage: {
+    metaTitle: `CV — ${site.name}, ${site.role}`,
+    metaDescription: 'Rashad Hussein’s CV: experience, projects, education and skills. Also as a PDF.',
+    label: 'CV',
+    profile: 'Profile',
+    contact: 'Contact',
+    experience: 'Experience',
+    projects: 'Selected projects',
+    education: 'Education & courses',
+    skills: 'Skills',
+    download: 'Download PDF',
+    pdf: '/cv-en.pdf',
   },
   usesPage: {
     metaTitle: `Uses — the tools behind the work | ${site.name}`,
