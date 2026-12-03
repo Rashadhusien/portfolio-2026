@@ -9,6 +9,14 @@ import { useEffect } from 'react';
  * Nothing is read from the layout while scrolling, unlike a ScrollTrigger per element.
  */
 export function RevealObserver() {
+  // Printing: lazy images below the fold would print empty, so load them all first.
+  useEffect(() => {
+    const loadAll = () =>
+      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => (img.loading = 'eager'));
+    window.addEventListener('beforeprint', loadAll);
+    return () => window.removeEventListener('beforeprint', loadAll);
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     if (!root.classList.contains('reveal-on')) return;

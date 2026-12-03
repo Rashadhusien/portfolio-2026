@@ -7,6 +7,7 @@ import { switchLocalePath } from '@/lib/locale';
 import { gotoSection } from '@/lib/functions';
 import { useDict } from '@/lib/i18n-client';
 import { getLenis } from '@/lib/lenis-store';
+import { toggleTheme } from '@/lib/theme';
 
 type Action = { kind: 'go'; url: string } | { kind: 'lang' } | { kind: 'email' } | { kind: 'extra'; id: string };
 type Item = { id: string; group: string; label: string; hint?: string; action: Action };
@@ -34,6 +35,10 @@ export function registerPaletteCommand(command: PaletteCommand) {
   return () => setCommands(extraCommands.filter((c) => c !== command));
 }
 
+// First words that turn the palette into a small terminal (the terminal code loads on first use).
+const TERMINAL = new Set(['help', 'ls', 'cat', 'open', 'cd', 'whoami', 'pwd', 'date', 'theme', 'lang', 'echo', 'clear', 'exit', 'sudo']);
+type TermLine = { cmd: string; out: string[] };
+
 export function CommandPalette() {
   'use memo'; // compiled by the React Compiler (opt-in, see next.config.ts)
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -45,7 +50,10 @@ export function CommandPalette() {
   const [toast, setToast] = useState('');
   const router = useRouter();
   const pathname = usePathname();
-  const { navbarLinks, works, site, ui, locale, href } = useDict();
+  const dict = useDict();
+  const { navbarLinks, morePages, works, site, ui, locale, href } = dict;
+  const logRef = useRef<HTMLDivElement>(null);
+  const [history, setHistory] = useState<TermLine[]>([]);
   const commands = useSyncExternalStore(subscribeCommands, () => extraCommands, () => extraCommands);
   const t = ui.palette;
 
@@ -58,10 +66,25 @@ export function CommandPalette() {
     else router.push(url);
   };
 
+  const firstWord = query.trim().replace(/^[>$]\s*/, '').split(/\s+/)[0].toLowerCase();
+  const terminal = /^\s*[>$]/.test(query) || TERMINAL.has(firstWord) || history.length > 0; // stays on until clear / exit / close
+
+  const runTerminal = async (input: string) => {
+    const { runCommand } = await import('@/lib/terminal');
+    const result = runCommand(input, { ...dict, pathname, posts: visiblePosts() });
+    const effect = result.effect;
+    setQuery('');
+    if (effect?.kind === 'clear') return setHistory([]);
+    setHistory((h) => [...h.slice(-30), { cmd: input.trim(), out: result.lines }]);
+    if (effect?.kind === 'go') setTimeout(() => go(effect.url), 400);
+    else if (effect?.kind === 'lang') setTimeout(() => (window.location.href = switchLocalePath(locale, pathname)), 400);
+    else if (effect?.kind === 'theme') toggleTheme();
+  };
+
   const items = ((): Item[] => {
-    if (!open) return [];
+    if (!open || terminal) return [];
     const list: Item[] = [
-      ...navbarLinks.map((l) => ({
+      ...[...navbarLinks, ...morePages].map((l) => ({
         id: `page:${l.url}`,
         group: t.pages,
         label: l.label,
@@ -135,6 +158,7 @@ export function CommandPalette() {
       setOpen(isOpen);
       if (isOpen) {
         setQuery('');
+        setHistory([]);
         setActive(0);
         getLenis()?.stop();
         inputRef.current?.focus();
@@ -147,10 +171,22 @@ export function CommandPalette() {
   }, []);
 
   useEffect(() => {
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
+  }, [history]);
+
+  useEffect(() => {
     listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [active]);
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    if (terminal) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        void runTerminal(query);
+      }
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive((a) => (items.length ? (a + 1) % items.length : 0));
@@ -188,14 +224,56 @@ export function CommandPalette() {
             placeholder={t.placeholder}
             aria-label={t.placeholder}
             role="combobox"
-            aria-expanded="true"
-            aria-controls="palette-list"
-            aria-activedescendant={items[active] ? `palette-${active}` : undefined}
+            aria-expanded={!terminal}
+            aria-controls={terminal ? 'palette-log' : 'palette-list'}
+            aria-activedescendant={!terminal && items[active] ? `palette-${active}` : undefined}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint={terminal ? 'go' : 'search'}
             className="placeholder:text-ink-muted w-full bg-transparent py-4 text-lg outline-none"
           />
           <kbd className="border-line text-ink-muted rounded border px-1.5 py-0.5 font-mono text-[10px]">ESC</kbd>
         </div>
-        <ul id="palette-list" ref={listRef} role="listbox" className="max-h-[min(60dvh,26rem)] overflow-y-auto p-2">
+        {terminal && (
+          <div
+            id="palette-log"
+            ref={logRef}
+            role="log"
+            aria-label={ui.terminal.label}
+            dir="ltr"
+            className="max-h-[min(60dvh,26rem)] space-y-3 overflow-y-auto p-4 font-mono text-sm leading-relaxed"
+          >
+            {history.map((h, i) => (
+              <div key={i}>
+                <p>
+                  <span className="text-teal-ink">~$</span> {h.cmd}
+                </p>
+                {h.out.map((line, j) => (
+                  <p key={j} dir="auto" className="text-ink-muted text-start break-words whitespace-pre-wrap">
+                    {line}
+                  </p>
+                ))}
+              </div>
+            ))}
+            <p className="text-ink-muted" dir="auto">
+              {query.trim() ? (
+                <>
+                  ↵ {ui.terminal.run}: <span className="text-ink">{query.trim()}</span>
+                </>
+              ) : (
+                ui.terminal.hint
+              )}
+            </p>
+          </div>
+        )}
+        <ul
+          id="palette-list"
+          ref={listRef}
+          role="listbox"
+          hidden={terminal}
+          className="max-h-[min(60dvh,26rem)] overflow-y-auto p-2"
+        >
           {items.length === 0 && <li className="text-ink-muted px-3 py-6 text-center">{t.empty}</li>}
           {items.map((item, i) => (
             <li key={item.id} role="presentation">

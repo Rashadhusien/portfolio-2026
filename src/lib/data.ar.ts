@@ -13,7 +13,7 @@ import {
   type Site,
   type Work,
 } from './data.common';
-import type { Experience, Pillar, Service, Testimonial, UI } from './data';
+import type { Experience, NowEntry, Pillar, Service, Testimonial, UI, UsesGroup } from './data';
 
 export const site: Site = {
   ...siteEn,
@@ -28,6 +28,7 @@ export const site: Site = {
   description:
     'رشاد حسين، مطور Front-End من القاهرة. ببني مواقع وweb apps سريعة ومتحركة بـ Next.js و React و TypeScript، وبتعلم bioinformatics وبشرحها بالعربي.',
   availableFrom: 'دلوقتي',
+  cvUrl: '/cv-ar.pdf', // Arabic CV, made by npm run cv
 };
 
 export const navLinks: navLinkType[] = [
@@ -59,6 +60,100 @@ export const now: { label: string; text: string; href?: string }[] = [
   { label: 'شغال', text: 'Front-end developer (part-time) في 3D Diagnostix' },
   { label: 'بتعلم', text: 'Bioinformatics — يعني كود × بيولوجي' },
   { label: 'بشرح', text: 'Perl و BioPerl من الصفر، بالعربي', href: '/content' },
+];
+
+export const morePages: navLinkType[] = [
+  { label: 'دلوقتي', url: '/now' },
+  { label: 'أدواتي', url: '/uses' },
+  { label: 'السيرة الذاتية', url: '/cv' },
+];
+
+export const nowPage: { updated: string; entries: NowEntry[] } = {
+  updated: '2026-12',
+  entries: [
+    {
+      label: 'شغال',
+      title: 'Front-end developer في 3D Diagnostix',
+      body: 'Part-time وريموت من يوليو 2026: ببني الشاشات بـ Next.js و React و TypeScript، وبساعد إن الأبلكيشن يبقى أسرع.',
+    },
+    {
+      label: 'بدرس',
+      title: 'بكالوريوس علوم، Capital University',
+      body: 'سنة تانية (2025 — 2029). ده جزء البيولوجي في code × biology.',
+    },
+    {
+      label: 'بتعلم',
+      title: 'Bioinformatics',
+      body: 'إزاي تقرا داتا الـ DNA والبروتين بالكود: Perl و BioPerl و Python، برنامج صغير ورا التاني.',
+    },
+    {
+      label: 'بعمل',
+      title: 'Perl و BioPerl من الصفر، بالعربي',
+      body: 'كورس مجاني لطلبة البيولوجي: 27 فيديو في 7 أجزاء. بسجّل أول الحلقات دلوقتي.',
+      href: '/content',
+    },
+    {
+      label: 'ببني',
+      title: 'الموقع ده',
+      body: 'بضيف له أدوات صغيرة: الصفحة دي، وصفحة أدواتي، وterminal جوه البحث السريع (دوس Ctrl K واكتب help).',
+      href: '/uses',
+    },
+    {
+      label: 'متاح لـ',
+      title: 'مشاريع فريلانس',
+      body: 'مواقع وأبلكيشنز ويب للبراندات والإيفنتات وصناع المحتوى. احكيلي عن مشروعك.',
+      href: '/contact',
+    },
+  ],
+};
+
+export const uses: UsesGroup[] = [
+  {
+    group: 'كتابة الكود',
+    items: [
+      { name: 'VS Code', note: 'الـ editor بتاعي، ومعاه Tailwind CSS IntelliSense و ESLint و Prettier و GitLens.', url: 'https://code.visualstudio.com/' },
+      { name: 'Claude Code', note: 'AI بيبرمج معايا في الـ terminal والـ editor.', url: 'https://claude.com/claude-code' },
+      { name: 'Git و GitHub', note: 'كل مشروع، و branch لكل حتة شغل.', url: 'https://github.com/Rashadhusien' },
+      { name: 'Windows', note: 'الجهاز اللي بشتغل عليه كل يوم.' },
+    ],
+  },
+  {
+    group: 'شغل العملاء',
+    items: [
+      { name: 'Next.js و React و TypeScript', note: 'أساس أغلب المواقع والأبلكيشنز اللي بسلّمها.', url: 'https://nextjs.org/' },
+      { name: 'Tailwind CSS و shadcn/ui', note: 'ستايل سريع وثابت مبني على design tokens.', url: 'https://tailwindcss.com/' },
+      { name: 'GSAP و Lenis', note: 'الأنيميشن والـ smooth scroll.', url: 'https://gsap.com/' },
+      { name: 'PostgreSQL (Neon)', note: 'الداتابيز اللي ورا الداشبوردز والتذاكر.', url: 'https://neon.com/' },
+      { name: 'Resend', note: 'الإيميلات: تأكيد الحجز وفورم التواصل.', url: 'https://resend.com/' },
+      { name: 'Vercel', note: 'الاستضافة، ولينك preview لكل branch، والـ analytics.', url: 'https://vercel.com/' },
+      { name: 'WordPress', note: 'لما العميل عايز يدير الموقع بنفسه على WordPress.', url: 'https://wordpress.org/' },
+    ],
+  },
+  {
+    group: 'ديزاين',
+    items: [
+      { name: 'Figma', note: 'الـ layouts والـ design systems قبل الكود.', url: 'https://www.figma.com/' },
+      { name: 'Photoshop و Illustrator', note: 'الصور والـ thumbnails وحاجات البراند.', url: 'https://www.adobe.com/' },
+    ],
+  },
+  {
+    group: 'فيديو ومحتوى',
+    items: [
+      { name: 'OBS Studio', note: 'بسجّل الشاشة والكاميرا للكورس.', url: 'https://obsproject.com/' },
+      { name: 'Audacity', note: 'بنضّف تسجيلات الصوت.', url: 'https://www.audacityteam.org/' },
+      { name: 'FFmpeg', note: 'بقطّع وأحوّل وأضغط الفيديو من الـ command line.', url: 'https://ffmpeg.org/' },
+    ],
+  },
+  {
+    group: 'الموقع ده',
+    items: [
+      { name: 'Next.js 16 و React 19', note: 'Server Components، والـ React Compiler شغال.' },
+      { name: 'Tailwind CSS 4', note: 'الفاتح والغامق من نفس الـ tokens.' },
+      { name: 'أنيميشن CSS مع الـ scroll', note: 'أغلب الحركة CSS؛ و GSAP للـ intro والمنيو بس.' },
+      { name: 'MDX و Shiki', note: 'بوستات المدونة باللغتين، والكود ملوّن.' },
+      { name: 'Conway’s Game of Life', note: 'الـ grid اللي عايش في الـ Hero والفوتر: code × biology.' },
+    ],
+  },
 ];
 
 export const stack: { group: string; items: string[] }[] = [
@@ -336,7 +431,7 @@ export const ui: UI = {
   },
   palette: {
     label: 'بحث سريع',
-    placeholder: 'اكتب اسم صفحة أو مشروع أو بوست…',
+    placeholder: 'اكتب اسم صفحة أو مشروع أو بوست (أو help)…',
     empty: 'مفيش حاجة بالاسم ده.',
     pages: 'روح على',
     projects: 'المشاريع',
@@ -544,11 +639,82 @@ export const ui: UI = {
     next: 'اقرا كمان',
     cta: 'عندك مشروع زي ده؟',
     ctaButton: 'يلا نتكلم',
+    share: {
+      heading: 'شارك البوست',
+      share: 'شارك',
+      linkedin: 'LinkedIn',
+      card: 'صورة اقتباس',
+      cardHint: 'ظلّل جملة من البوست الأول عشان تتحط في الصورة.',
+      cardAlt: 'صورة اقتباس من البوست ده',
+      download: 'نزّل الصورة',
+      shareImage: 'شارك الصورة',
+      copied: 'اللينك اتنسخ',
+      close: 'اقفل',
+    },
   },
   notFound: {
     label: 'خطأ 404',
     text: (name: string) => `الصفحة دي مش موجودة — يمكن لسه في الـ backlog بتاع ${name}.`,
     back: 'ارجع للرئيسية',
+  },
+  terminal: {
+    label: 'Terminal',
+    run: 'شغّل',
+    hint: 'terminal صغير. اكتب help تشوف بيفهم إيه، و exit ترجع للبحث.',
+    help: [
+      ['ls', 'الصفحات والمشاريع والبوستات'],
+      ['cat about|now|contact', 'اقرا ملف'],
+      ['cat <project>', 'المشروع في فقرة'],
+      ['open <name>', 'روح لصفحة أو مشروع أو بوست'],
+      ['whoami', 'إنت مين؟'],
+      ['date', 'الساعة كام في القاهرة'],
+      ['theme', 'فاتح / غامق'],
+      ['lang', 'Read the site in English'],
+      ['clear', 'نضّف الشاشة'],
+      ['exit', 'ارجع للبحث'],
+    ] as [string, string][],
+    empty: '(لسه فاضي)',
+    usage: (example: string) => `اكتبها كده: ${example}`,
+    more: (cmd: string) => `← ${cmd}`,
+    noFile: (cmd: string, name: string) => `${cmd}: ${name}: مفيش ملف أو صفحة بالاسم ده. جرّب ls.`,
+    notFound: (cmd: string) => `مفيش أمر اسمه ${cmd}. اكتب help.`,
+    opening: (name: string) => `بفتح ${name}…`,
+    whoami: 'ضيف. يمكن العميل الجاي؟ اكتب: open contact',
+    sudo: 'محاولة حلوة. هبلّغ رشاد.',
+    theme: 'بغيّر النور…',
+    lang: 'Switching to English…',
+  },
+  nowPage: {
+    metaTitle: `دلوقتي — بعمل إيه الشهر ده | ${site.name}`,
+    metaDescription: 'رشاد حسين بيشتغل على إيه دلوقتي: الشغل والدراسة والكورس والمشاريع.',
+    label: 'دلوقتي',
+    title: 'بعمل إيه دلوقتي.',
+    intro: 'الحاجات اللي واخدة وقتي الشهر ده. بحدّثها لما حاجة تتغير.',
+    updated: 'آخر تحديث',
+    more: 'كمان',
+    idea: 'الفكرة من nownownow.com',
+    github: 'أيام الكود على GitHub',
+    githubTotal: (n: number) => `${n} مساهمة في آخر سنة`,
+  },
+  cvPage: {
+    metaTitle: `السيرة الذاتية — ${site.name}، ${site.role}`,
+    metaDescription: 'السيرة الذاتية لرشاد حسين: الخبرة والمشاريع والدراسة والمهارات. وموجودة PDF كمان.',
+    label: 'CV',
+    profile: 'نبذة',
+    contact: 'التواصل',
+    experience: 'الخبرة',
+    projects: 'مشاريع مختارة',
+    education: 'الدراسة والكورسات',
+    skills: 'المهارات',
+    download: 'حمّل الـ PDF',
+    pdf: '/cv-ar.pdf',
+  },
+  usesPage: {
+    metaTitle: `أدواتي — الأدوات اللي ورا الشغل | ${site.name}`,
+    metaDescription: 'الأدوات والبرامج والـ stack اللي رشاد حسين بيستخدمها في الكود والديزاين والفيديو.',
+    label: 'أدواتي',
+    title: 'الأدوات اللي ورا الشغل.',
+    intro: 'اللي بستخدمه فعلًا في الكود والديزاين والفيديو. مفيش لينكات affiliate.',
   },
   arrow: '←',
   dateLocale: 'ar-EG',

@@ -12,7 +12,7 @@ import { mkdirSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://localhost:3000';
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe';
 const WIDTHS = [360, 390, 412];
-const PAGES = ['/', '/contact', '/content', '/blog', '/blog/building-tedx-ticketing', '/work/tedx-event-management'];
+const PAGES = ['/', '/contact', '/content', '/now', '/uses', '/cv', '/blog', '/blog/building-tedx-ticketing', '/work/tedx-event-management'];
 const OUT = '.mobile-audit';
 mkdirSync(OUT, { recursive: true });
 
