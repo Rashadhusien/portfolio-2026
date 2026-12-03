@@ -37,6 +37,104 @@ export const now: { label: string; text: string; href?: string }[] = [
   { label: 'Teaching', text: 'Perl & BioPerl from zero, in Arabic', href: '/content' },
 ];
 
+// Smaller pages: in the footer menu and the quick search, not the main menu.
+export const morePages: navLinkType[] = [
+  { label: 'Now', url: '/now' },
+  { label: 'Uses', url: '/uses' },
+];
+
+// /now page: what I'm focused on this month. Change `updated` whenever you edit it.
+export type NowEntry = { label: string; title: string; body: string; href?: string };
+export const nowPage: { updated: string; entries: NowEntry[] } = {
+  updated: '2026-12',
+  entries: [
+    {
+      label: 'Work',
+      title: 'Front-end developer at 3D Diagnostix',
+      body: 'Part-time and remote since July 2026: building screens with Next.js, React and TypeScript, and helping the app get faster.',
+    },
+    {
+      label: 'Study',
+      title: 'Bachelor’s in Science, Capital University',
+      body: 'Second year (2025 — 2029). The biology side of code × biology.',
+    },
+    {
+      label: 'Learning',
+      title: 'Bioinformatics',
+      body: 'Reading DNA and protein data with code: Perl, BioPerl and Python, one small program at a time.',
+    },
+    {
+      label: 'Making',
+      title: 'Perl & BioPerl from zero, in Arabic',
+      body: 'A free course for biologists: 27 videos in 7 sections. The first episodes are being recorded now.',
+      href: '/content',
+    },
+    {
+      label: 'Building',
+      title: 'This website',
+      body: 'Adding small tools to it: this page, a /uses page, a terminal in the quick search (press Ctrl K and type help).',
+      href: '/uses',
+    },
+    {
+      label: 'Open to',
+      title: 'Freelance projects',
+      body: 'Websites and web apps for brands, events and creators. Tell me about yours.',
+      href: '/contact',
+    },
+  ],
+};
+
+// /uses page: the tools behind the work. Only what I really use.
+export type UsesGroup = { group: string; items: { name: string; note: string; url?: string }[] };
+export const uses: UsesGroup[] = [
+  {
+    group: 'Writing code',
+    items: [
+      { name: 'VS Code', note: 'My editor, with Tailwind CSS IntelliSense, ESLint, Prettier and GitLens.', url: 'https://code.visualstudio.com/' },
+      { name: 'Claude Code', note: 'An AI pair programmer in the terminal and the editor.', url: 'https://claude.com/claude-code' },
+      { name: 'Git & GitHub', note: 'Every project, with one branch per piece of work.', url: 'https://github.com/Rashadhusien' },
+      { name: 'Windows', note: 'The machine I work on every day.' },
+    ],
+  },
+  {
+    group: 'Building for clients',
+    items: [
+      { name: 'Next.js, React & TypeScript', note: 'The base of almost every site and app I ship.', url: 'https://nextjs.org/' },
+      { name: 'Tailwind CSS & shadcn/ui', note: 'Fast, consistent styling built on design tokens.', url: 'https://tailwindcss.com/' },
+      { name: 'GSAP & Lenis', note: 'Animation and smooth scrolling.', url: 'https://gsap.com/' },
+      { name: 'PostgreSQL (Neon)', note: 'The database behind dashboards and ticketing.', url: 'https://neon.com/' },
+      { name: 'Resend', note: 'Emails: booking confirmations and contact forms.', url: 'https://resend.com/' },
+      { name: 'Vercel', note: 'Hosting, preview links for every branch, and analytics.', url: 'https://vercel.com/' },
+      { name: 'WordPress', note: 'When a client wants to run the site themselves on WordPress.', url: 'https://wordpress.org/' },
+    ],
+  },
+  {
+    group: 'Design',
+    items: [
+      { name: 'Figma', note: 'Layouts and design systems before code.', url: 'https://www.figma.com/' },
+      { name: 'Photoshop & Illustrator', note: 'Images, thumbnails and brand pieces.', url: 'https://www.adobe.com/' },
+    ],
+  },
+  {
+    group: 'Video & content',
+    items: [
+      { name: 'OBS Studio', note: 'Recording the screen and the camera for the course.', url: 'https://obsproject.com/' },
+      { name: 'Audacity', note: 'Cleaning up voice recordings.', url: 'https://www.audacityteam.org/' },
+      { name: 'FFmpeg', note: 'Cutting, converting and compressing video from the command line.', url: 'https://ffmpeg.org/' },
+    ],
+  },
+  {
+    group: 'This website',
+    items: [
+      { name: 'Next.js 16 & React 19', note: 'Server Components, with the React Compiler on.' },
+      { name: 'Tailwind CSS 4', note: 'Light and dark themes from one set of tokens.' },
+      { name: 'CSS scroll animations', note: 'Most motion runs in CSS; GSAP only for the intro and the menu.' },
+      { name: 'MDX & Shiki', note: 'Blog posts in both languages, with highlighted code.' },
+      { name: 'Conway’s Game of Life', note: 'The living grid in the hero and the footer: code × biology.' },
+    ],
+  },
+];
+
 // Tech stack shown in the About section (from the CV)
 export const stack: { group: string; items: string[] }[] = [
   { group: 'Frontend', items: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'HTML5 & CSS3'] },
@@ -277,7 +375,7 @@ export const ui = {
   },
   palette: {
     label: 'Quick search',
-    placeholder: 'Type a page, project or post…',
+    placeholder: 'Type a page, project or post (or help)…',
     empty: 'Nothing matches that.',
     pages: 'Go to',
     projects: 'Projects',
@@ -495,6 +593,51 @@ export const ui = {
     label: 'Error 404',
     text: (name: string) => `This page doesn’t exist — maybe it’s still in ${name}’s backlog.`,
     back: 'Back home',
+  },
+  // The terminal inside the quick search. Command names stay English on both sites.
+  terminal: {
+    label: 'Terminal',
+    run: 'run',
+    hint: 'A small terminal. Type help to see what it understands, exit to search again.',
+    help: [
+      ['ls', 'list pages, projects and posts'],
+      ['cat about|now|contact', 'read a file'],
+      ['cat <project>', 'a project in one paragraph'],
+      ['open <name>', 'go to a page, project or post'],
+      ['whoami', 'who are you?'],
+      ['date', 'the time in Cairo'],
+      ['theme', 'switch light / dark'],
+      ['lang', 'read the site in Arabic'],
+      ['clear', 'clean the screen'],
+      ['exit', 'back to search'],
+    ] as [string, string][],
+    empty: '(empty for now)',
+    usage: (example: string) => `usage: ${example}`,
+    more: (cmd: string) => `→ ${cmd}`,
+    noFile: (cmd: string, name: string) => `${cmd}: ${name}: no such file or page. Try ls.`,
+    notFound: (cmd: string) => `command not found: ${cmd}. Type help.`,
+    opening: (name: string) => `opening ${name}…`,
+    whoami: 'A guest. Maybe my next client? Type: open contact',
+    sudo: 'Nice try. This will be reported to Rashad.',
+    theme: 'switching the lights…',
+    lang: 'جاري التحويل للعربي…',
+  },
+  nowPage: {
+    metaTitle: `Now — what I'm doing this month | ${site.name}`,
+    metaDescription: 'What Rashad Hussein is focused on right now: work, study, the course and side projects.',
+    label: 'Now',
+    title: 'What I’m doing now.',
+    intro: 'What takes my time this month. I update it when something changes.',
+    updated: 'Last updated',
+    more: 'more',
+    idea: 'Idea from nownownow.com',
+  },
+  usesPage: {
+    metaTitle: `Uses — the tools behind the work | ${site.name}`,
+    metaDescription: 'The tools, apps and stack Rashad Hussein uses for code, design and video.',
+    label: 'Uses',
+    title: 'The tools behind the work.',
+    intro: 'What I really use for code, design and video. No affiliate links.',
   },
   arrow: '→',
   dateLocale: 'en-US',

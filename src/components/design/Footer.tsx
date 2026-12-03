@@ -54,7 +54,7 @@ const toolBtn =
   'border-ink/25 bg-paper/80 hover:bg-ink hover:text-paper tap justify-center rounded-full border px-4 py-1 font-mono text-xs uppercase backdrop-blur-sm transition-colors';
 
 export function Footer() {
-  const { navbarLinks, site, socialLinks, works, ui, href } = useDict();
+  const { navbarLinks, morePages, site, socialLinks, works, ui, href } = useDict();
   const t = ui.footer;
   const life = useRef<LifeGridController>(null);
   const [paused, setPaused] = useState(false);
@@ -64,7 +64,7 @@ export function Footer() {
     if (lessMotion()) setTimeout(() => setPaused(true), 0);
   }, []);
   const footerSections = [
-    { title: t.menu, links: navbarLinks.map((l) => ({ ...l, url: href(l.url) })) },
+    { title: t.menu, links: [...navbarLinks, ...morePages].map((l) => ({ ...l, url: href(l.url) })) },
     { title: t.socials, links: socialLinks },
     { title: t.projects, links: works.map((w) => ({ label: w.name, url: w.url })) },
   ];

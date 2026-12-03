@@ -112,10 +112,13 @@ export function Hero() {
                   className="pointer-events-none absolute inset-0 size-full opacity-60"
                 />
                 <div className="relative p-5">
-                  <p className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase">
+                  <a
+                    href={href('/now')}
+                    className="flex items-center gap-2 font-mono text-xs tracking-wider uppercase underline-offset-4 hover:underline"
+                  >
                     <span className="bg-mustard rh-cursor-blink inline-block size-2.5 rounded-[var(--radius-cell)]" />
-                    {t.nowTitle}
-                  </p>
+                    {t.nowTitle} {ui.arrow}
+                  </a>
                   <ul className="mt-3 space-y-2.5">
                     {now.map((item) => (
                       <li key={item.label} className="border-t border-white/25 pt-2.5">
