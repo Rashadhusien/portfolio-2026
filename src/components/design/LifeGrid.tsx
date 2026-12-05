@@ -55,6 +55,11 @@ type LifeGridProps = {
    * apart, then write the next one. Works for Arabic too (the text is drawn by the browser).
    */
   words?: string[];
+  /**
+   * CSS selector of elements the cells must stay off (e.g. a title over the grid). Cells under
+   * them, plus one cell around, are always dead: a sharp edge on the cell grid, no soft fade.
+   */
+  keepClear?: string;
 };
 
 const PITCH = 12;
@@ -76,6 +81,7 @@ export function LifeGrid({
   paused = false,
   controllerRef,
   words,
+  keepClear,
 }: LifeGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Paper grids switch to the ink palette when the site is in dark mode.
@@ -100,6 +106,26 @@ export function LifeGrid({
     let redIndex = -1;
     let generation = 0;
     let touched = false; // once someone draws or clears, leave their pattern alone
+    let blocked: Uint8Array | null = null; // keepClear: cells that must stay dead
+    const clearBlocked = () => {
+      if (blocked) for (let i = 0; i < grid.length; i++) if (blocked[i]) grid[i] = 0;
+    };
+    const measureBlocked = () => {
+      blocked = null;
+      if (!keepClear) return;
+      const box = canvas.getBoundingClientRect();
+      const mask = new Uint8Array(cols * rows);
+      document.querySelectorAll(keepClear).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const c0 = Math.max(0, Math.floor((r.left - box.left) / PITCH) - 1);
+        const c1 = Math.min(cols - 1, Math.ceil((r.right - box.left) / PITCH));
+        const r0 = Math.max(0, Math.floor((r.top - box.top) / PITCH) - 1);
+        const r1 = Math.min(rows - 1, Math.ceil((r.bottom - box.top) / PITCH));
+        for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) mask[y * cols + x] = 1;
+      });
+      blocked = mask;
+    };
 
     const randomize = () => {
       grid = new Uint8Array(cols * rows);
@@ -175,10 +201,12 @@ export function LifeGrid({
       if (fixedCols) canvas.style.aspectRatio = `${cols} / ${rows}`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Phones fire resize when the URL bar hides; keep the cells (and any drawing) if the grid didn't change.
-      if (sameSize) return;
+      measureBlocked();
+      if (sameSize) return clearBlocked();
       if (words?.length) writeWord();
       else if (seed) plant();
       else randomize();
+      clearBlocked();
     };
 
     const step = () => {
@@ -202,9 +230,13 @@ export function LifeGrid({
         }
       }
       grid = next;
+      clearBlocked();
       generation++;
       // A random field eventually settles; reseed it so the background stays alive.
-      if (!seed && !words && !touched && (alive < grid.length * 0.03 || generation % 240 === 0)) randomize();
+      if (!seed && !words && !touched && (alive < grid.length * 0.03 || generation % 240 === 0)) {
+        randomize();
+        clearBlocked();
+      }
       // The "odd one" cell: occasionally move the red cell to a living cell.
       if (generation % 14 === 0 || redIndex < 0 || !grid[redIndex]) {
         const living: number[] = [];
@@ -368,7 +400,7 @@ export function LifeGrid({
       removePointer();
       if (controllerRef) controllerRef.current = null;
     };
-  }, [words, palTheme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette, interactive, controllerRef]);
+  }, [words, palTheme, fixedCols, fixedRows, seed, density, fps, showDead, liveOpacity, colorOverride, palette, interactive, controllerRef, keepClear]);
 
   return (
     <canvas

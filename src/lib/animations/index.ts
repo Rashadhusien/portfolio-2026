@@ -158,10 +158,10 @@ const hasIntroPlayed = () => introPlayed;
 
 /**
  * The first-load intro (design/LoadingScreen): the R mark assembles, the name rises,
- * a red hairline and a counter go 0 → 100, then the plate lifts straight up.
+ * a red hairline and a counter go 0 → 100, then the plate lifts and its curved bottom edge flattens.
  * Phones get a shorter hold so the first tap isn't held back.
  */
-const animateLoadingScreen = () => {
+const animateLoadingScreen = (path: SVGPathElement, flatPath: string) => {
   const reduceMotion = lessMotion();
   const hold = reduceMotion ? 0.2 : matches(MEDIA.desktop) ? 1.3 : 0.9;
   const count = document.querySelector<HTMLElement>('.loading-count');
@@ -196,13 +196,15 @@ const animateLoadingScreen = () => {
   );
   // The content leaves a moment before the plate, so the lift reads as one clean edge.
   tl.to('#loading-content', { y: -24, opacity: 0, duration: 0.35, ease: 'power2.in' }, hold);
+  tl.to('.loading-foot, .loading-bar', { opacity: 0, duration: 0.3, ease: 'power2.in' }, hold);
   tl.to(
     '#loading-screen',
     {
       // transform (not `bottom`) so leaving the screen causes no layout shift
-      yPercent: -100,
-      duration: reduceMotion ? 0.3 : 0.8,
-      ease: 'expo.inOut',
+      // The plate is 115% tall (the curve hangs below the screen): lift all of it.
+      yPercent: -115,
+      duration: reduceMotion ? 0.3 : 1,
+      ease: 'power2.inOut',
       onStart: () => {
         introPlayed = true;
         if (document.querySelector('#hero')) animateHeroNav();
@@ -217,6 +219,8 @@ const animateLoadingScreen = () => {
     },
     hold + 0.15,
   );
+  // The curve flattens as it rises, like a sheet being pulled up.
+  tl.to(path, { attr: { d: flatPath }, duration: reduceMotion ? 0.3 : 1, ease: 'power2.inOut' }, '<20%');
 };
 
 const animateHeroNav = () => {
