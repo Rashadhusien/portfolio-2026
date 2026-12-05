@@ -97,6 +97,10 @@ export type Work = {
 const shots = (slug: string, kinds: ('desktop' | 'mobile')[]) =>
   kinds.map((kind, i) => ({ src: `/images/work/${slug}/${i + 1}-${kind}.webp`, kind }));
 
+/** The still image a project card shows: its first desktop screenshot, else the video's first frame. */
+export const workCover = (work: Work) =>
+  work.gallery?.find((g) => g.kind === 'desktop')?.src ?? `${work.video}-poster.webp`;
+
 export const works: Work[] = [
   {
     slug: 'tedx-event-management',
