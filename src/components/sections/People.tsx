@@ -21,7 +21,7 @@ function Avatar({ q, i, size = 'size-12' }: { q: Testimonial; i: number; size?: 
         alt=""
         width={112}
         height={112}
-        className={`${size} shrink-0 rounded-full object-cover object-top grayscale transition-[filter] duration-500 group-hover:grayscale-0`}
+        className={`${size} shrink-0 rounded-full object-cover object-top grayscale transition-[filter] duration-500 [@media(hover:hover)]:group-hover:grayscale-0`}
       />
     );
   }
@@ -60,14 +60,17 @@ export function People({ locale }: { locale: Locale }) {
       </div>
 
       {/* Clients */}
-      <p className="text-red-ink mt-12 font-mono text-xs tracking-wider uppercase">{t.fromClients}</p>
-      <ul className="mt-4 grid gap-5 md:grid-cols-2">
+      <p className="mt-12 flex justify-between gap-4 font-mono text-xs tracking-wider uppercase">
+        <span className="text-red-ink">{t.fromClients}</span>
+        <span aria-hidden="true" className="text-ink-muted normal-case md:hidden">{t.swipe} {ui.arrow}</span>
+      </p>
+      <ul className="swipe-row mt-1 md:mx-0 md:mt-4 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:p-0">
         {clients.map((q, i) => (
           <li
             key={q.author}
             data-reveal
             style={tilt(i)}
-            className={`quote-card group relative flex flex-col justify-between gap-10 rounded-[var(--radius-cam)] p-8 transition-[translate] duration-500 hover:-translate-y-1 md:p-10 ${
+            className={`quote-card group relative flex flex-col justify-between gap-10 rounded-[var(--radius-cam)] w-[85%] shrink-0 snap-start p-8 transition-[translate] duration-500 md:w-auto md:p-10 [@media(hover:hover)]:hover:-translate-y-1 ${
               i % 2 ? 'bg-red text-on-red' : 'bg-ink text-paper'
             }`}
           >
@@ -92,14 +95,17 @@ export function People({ locale }: { locale: Locale }) {
       </ul>
 
       {/* People I worked with */}
-      <p className="text-ink-muted mt-14 font-mono text-xs tracking-wider uppercase">{t.fromPeers}</p>
-      <ul className="mt-4 gap-5 [column-fill:_balance] md:columns-2 lg:columns-3">
+      <p className="mt-10 flex justify-between gap-4 font-mono text-xs tracking-wider uppercase md:mt-14">
+        <span className="text-ink-muted">{t.fromPeers}</span>
+        <span aria-hidden="true" className="text-ink-muted normal-case md:hidden">{t.swipe} {ui.arrow}</span>
+      </p>
+      <ul className="swipe-row mt-1 md:mx-0 md:mt-4 md:block md:columns-2 md:gap-5 md:overflow-visible md:p-0 md:[column-fill:_balance] lg:columns-3">
         {peers.map((q, i) => (
           <li
             key={q.author}
             data-reveal
             style={tilt(i)}
-            className="quote-card group bg-paper-raised border-line mb-5 break-inside-avoid rounded-[var(--radius-card)] border p-7"
+            className="quote-card group bg-paper-raised border-line w-[85%] shrink-0 snap-start break-inside-avoid md:mb-5 md:w-auto rounded-[var(--radius-card)] border p-7"
           >
             <span aria-hidden="true" className="font-display text-red block text-5xl leading-none select-none">
               &ldquo;
@@ -120,7 +126,7 @@ export function People({ locale }: { locale: Locale }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${q.author} — ${t.onLinkedIn}`}
-                  className="border-line hover:border-ink hover:bg-ink hover:text-paper grid size-11 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold transition-colors"
+                  className="border-line [@media(hover:hover)]:hover:border-ink [@media(hover:hover)]:hover:bg-ink [@media(hover:hover)]:hover:text-paper grid size-11 shrink-0 place-items-center rounded-full border font-mono text-xs font-bold transition-colors"
                 >
                   in
                 </a>
@@ -131,11 +137,11 @@ export function People({ locale }: { locale: Locale }) {
       </ul>
 
       {/* Invitation */}
-      <div data-reveal className="quote-card bg-mustard text-ink mt-5 flex flex-col justify-between gap-8 rounded-[var(--radius-card)] p-8 md:p-10 lg:flex-row lg:items-center">
+      <div data-reveal className="quote-card bg-mustard text-ink mt-8 md:mt-5 flex flex-col justify-between gap-8 rounded-[var(--radius-card)] p-8 md:p-10 lg:flex-row lg:items-center">
         <p className="heading-3 font-display max-w-[24ch] leading-tight font-semibold">{t.invite}</p>
         <a
           href={href('/contact')}
-          className="bg-ink text-paper hover:bg-red shrink-0 self-start rounded-full px-6 py-3 text-sm font-semibold uppercase transition-colors lg:self-center"
+          className="bg-ink text-paper [@media(hover:hover)]:hover:bg-red inline-flex min-h-12 items-center shrink-0 self-start rounded-full px-6 text-sm font-semibold uppercase transition-colors lg:self-center"
         >
           {t.inviteCta} {ui.arrow}
         </a>

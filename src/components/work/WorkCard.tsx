@@ -31,12 +31,13 @@ type WorkCardProps = {
   arrow: string;
   /** Image `sizes` for the screenshot, mobile first. */
   sizes: string;
+  className?: string;
 };
 
 /** A project in a grid: the screenshot (no video, so lists stay light), name, category, year and tags. */
-export function WorkCard({ work, number, href, t, arrow, sizes }: WorkCardProps) {
+export function WorkCard({ work, number, href, t, arrow, sizes, className }: WorkCardProps) {
   return (
-    <article data-reveal className="work-card">
+    <article data-reveal className={`work-card ${className ?? ''}`}>
       <NextLink href={href} aria-label={`${work.name} — ${t.caseAria}`} className="group block">
         <div className="bg-tone-200 rounded-[var(--radius-cam)] p-[6%] transition-colors duration-500 [@media(hover:hover)]:group-hover:bg-ink">
           <ViewTransition name={`work-screen-${work.slug}`} share="morph" default="none">
