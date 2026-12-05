@@ -39,6 +39,7 @@ export const now: { label: string; text: string; href?: string }[] = [
 
 // Smaller pages: in the footer menu and the quick search, not the main menu.
 export const morePages: navLinkType[] = [
+  { label: 'All projects', url: '/work' },
   { label: 'Now', url: '/now' },
   { label: 'Uses', url: '/uses' },
   { label: 'CV', url: '/cv' },
@@ -425,6 +426,7 @@ export const ui = {
     readCase: 'Read the case study',
     caseAria: 'read the case study',
     preview: 'preview',
+    all: 'All projects',
   },
   about: {
     title: 'Builds things, learns in public /',
@@ -667,6 +669,16 @@ export const ui = {
     label: 'Uses',
     title: 'The tools behind the work.',
     intro: 'What I really use for code, design and video. No affiliate links.',
+  },
+  allWorks: {
+    metaTitle: `Projects — everything I've built | ${site.name}`,
+    metaDescription:
+      'All of Rashad Hussein’s projects: event platforms, personal brand sites, a learning platform and business websites, each with a short case study.',
+    label: 'Projects',
+    title: 'All projects /',
+    intro: 'Every project, newest first. Open one to watch it in action and read how it was built.',
+    cta: 'Have a project in mind?',
+    ctaButton: 'Let’s talk',
   },
   guestbook: {
     metaTitle: `Guestbook — leave a living cell | ${site.name}`,

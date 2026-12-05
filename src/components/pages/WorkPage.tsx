@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ViewTransition } from 'react';
 import { Footer } from '@/components/design/Footer';
 import { ScreenCard } from '@/components/design/ScreenCard';
+import { workCover } from '@/lib/data.common';
 import { Gallery } from '@/components/work/Gallery';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
@@ -84,9 +85,9 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
             <ViewTransition name={`work-screen-${work.slug}`} share="morph" default="none">
               <ScreenCard
                 url={work.url}
+                cover={workCover(work)}
                 video={work.video}
                 label={`${work.name} — ${t.preview}`}
-                autoPlay
                 className="w-full max-w-5xl"
               />
             </ViewTransition>
