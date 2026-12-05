@@ -448,6 +448,7 @@ export const ui: UI = {
     openMenu: 'افتح المنيو',
     closeMenu: 'اقفل المنيو',
     menu: 'منيو الموقع',
+    sections: 'أقسام الصفحة',
     home: `${site.name} — الرئيسية`,
     tagline: ['متاح لشغل الفريلانس', 'والتعاون'],
     email: 'الإيميل',
@@ -501,6 +502,7 @@ export const ui: UI = {
     label: 'الخبرة',
     now: 'دلوقتي',
     learningTitle: 'بتعلم',
+    details: 'عملت إيه',
     learningText: 'اتعلمت لوحدي من 2023، وبدرس علوم في الجامعة دلوقتي، وبتعلم كود × بيولوجي قدامكم.',
   },
   testimonials: {
@@ -511,6 +513,7 @@ export const ui: UI = {
     inviteCta: 'يلا نتكلم',
     fromClients: 'من العملاء',
     fromPeers: 'من ناس اشتغلت معاهم',
+    swipe: 'اسحب للمزيد',
     onLinkedIn: 'التوصية على LinkedIn',
   },
   contact: {

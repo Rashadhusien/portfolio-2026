@@ -7,6 +7,7 @@ import { LoadingScreen } from '@/components/design/LoadingScreen';
 import { Nav } from '@/components/common/Nav';
 import { CommandPalette } from '@/components/common/CommandPalette';
 import { ChatButton } from '@/components/common/ChatButton';
+import { ScrollHeader } from '@/components/common/ScrollHeader';
 import { EasterEgg } from '@/components/design/EasterEgg';
 import { MotionCommand, ThemeCommand } from '@/components/common/ThemeToggle';
 import { RevealObserver } from '@/components/RevealObserver';
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
 
       <Cursor />
+      <ScrollHeader />
       <Nav onScrollLock={handleScrollLock} />
       <CommandPalette />
       <EasterEgg />

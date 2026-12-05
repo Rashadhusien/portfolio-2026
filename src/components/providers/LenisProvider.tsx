@@ -26,7 +26,7 @@ export function LenisProvider({ children }: { children: ReactNode }) {
       instance.options.duration = less ? 0 : 0.8;
     };
     window.addEventListener('motionchange', onMotion);
-    // Scroll stays locked until the loading screen finishes (see animateLoadingPath).
+    // Scroll stays locked until the loading screen finishes (see animateLoadingScreen).
     document.body.classList.add('stop-scrolling');
     instance.stop();
     setLenis(instance);

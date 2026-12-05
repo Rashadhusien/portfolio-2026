@@ -28,12 +28,12 @@ export function Experience({ locale }: { locale: Locale }) {
           className="xp-line bg-ink absolute top-2 bottom-2 start-[11px] hidden w-0.5 origin-top md:block"
         />
 
-        {experience.map((job) => (
+        {experience.map((job, n) => (
           <li key={`${job.company}-${job.period}`} data-reveal className="xp-item relative">
             {/* timeline cell */}
             <span
               aria-hidden="true"
-              className={`absolute top-8 -start-14 hidden size-6 rounded-[var(--radius-cell)] border-2 md:block ${
+              className={`xp-cell absolute top-8 -start-14 hidden size-6 rounded-[var(--radius-cell)] border-2 md:block ${
                 job.current ? 'bg-red border-red rh-cursor-blink' : 'bg-paper border-ink'
               }`}
             />
@@ -42,7 +42,7 @@ export function Experience({ locale }: { locale: Locale }) {
               className={`group grid grid-cols-12 gap-y-4 rounded-[var(--radius-card)] p-6 transition-colors duration-500 md:gap-x-10 md:p-8 ${
                 job.current
                   ? 'bg-ink text-paper shadow-[var(--shadow-card)]'
-                  : 'hover:bg-paper-raised border-line border'
+                  : '[@media(hover:hover)]:hover:bg-paper-raised border-line border'
               }`}
             >
               <div className="col-span-full md:col-span-3">
@@ -65,15 +65,30 @@ export function Experience({ locale }: { locale: Locale }) {
                 <p className="heading-6 mt-1 flex items-center gap-2 font-medium">
                   <span
                     aria-hidden="true"
-                    className="bg-red inline-block size-2.5 rounded-[var(--radius-cell)] transition-transform group-hover:scale-150"
+                    className="bg-red inline-block size-2.5 rounded-[var(--radius-cell)] transition-transform [@media(hover:hover)]:group-hover:scale-150"
                   />
                   {job.company}
                 </p>
               </div>
 
+              {/* Phones: past jobs show their title only and open with a tap (no JS: a checkbox). */}
+              {!job.current && (
+                <>
+                  <input type="checkbox" id={`xp-more-${n}`} className="peer sr-only" />
+                  <label
+                    htmlFor={`xp-more-${n}`}
+                    className="text-ink-muted peer-focus-visible:outline-ink col-span-full flex min-h-11 cursor-pointer items-center justify-between border-t border-current/15 pt-3 font-mono text-xs uppercase peer-focus-visible:outline-2 peer-checked:[&>span]:rotate-45 md:hidden"
+                  >
+                    {t.details}
+                    <span aria-hidden="true" className="text-red text-xl leading-none transition-transform">
+                      +
+                    </span>
+                  </label>
+                </>
+              )}
               <ul
-                className={`col-span-full space-y-2 text-base leading-relaxed md:col-span-5 ${
-                  job.current ? 'text-tone-300' : 'text-ink-muted'
+                className={`col-span-full space-y-2 text-base leading-relaxed md:col-span-5 md:block ${
+                  job.current ? 'text-tone-300' : 'text-ink-muted hidden peer-checked:block'
                 }`}
               >
                 {job.points.map((point, i) => (
@@ -95,20 +110,20 @@ export function Experience({ locale }: { locale: Locale }) {
         ))}
       </ol>
 
-      <div className="mt-20 grid grid-cols-12 gap-y-8 md:gap-x-10">
+      <div className="mt-14 grid grid-cols-12 md:mt-20 gap-y-8 md:gap-x-10">
         <div className="col-span-full md:col-span-3">
           <h3 className="heading-6 text-teal-ink uppercase">( {t.learningTitle} )</h3>
           <p className="mt-3 text-base leading-relaxed">
             {t.learningText}
           </p>
         </div>
-        <ul className="learn-grid col-span-full grid gap-3 [--stagger:0ms] sm:grid-cols-2 sm:[--stagger:100ms] md:col-span-9">
+        <ul className="learn-grid swipe-row col-span-full [--stagger:0ms] md:col-span-9 md:mx-0 md:grid md:grid-cols-2 md:gap-3 md:overflow-visible md:p-0 md:[--stagger:100ms]">
           {learning.map((item, i) => (
             <li
               key={item.title}
               data-reveal
               style={{ '--i': i % 2 } as CSSProperties}
-              className={`learn-card group flex flex-col justify-between gap-6 rounded-[var(--radius-card)] border p-6 transition-[translate] duration-300 hover:-translate-y-1 ${
+              className={`learn-card group flex w-[78%] shrink-0 snap-start flex-col justify-between gap-6 rounded-[var(--radius-card)] border p-6 transition-[translate] duration-300 md:w-auto [@media(hover:hover)]:hover:-translate-y-1 ${
                 i === 0 ? 'bg-teal border-teal text-white' : 'bg-paper-raised border-line'
               }`}
             >
