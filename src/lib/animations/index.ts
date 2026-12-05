@@ -156,79 +156,67 @@ const animateNavbarLeave = (
 let introPlayed = false;
 const hasIntroPlayed = () => introPlayed;
 
-const animateLoadingPath = (
-  path: SVGPathElement,
-  targetPath: string,
-) => {
+/**
+ * The first-load intro (design/LoadingScreen): the R mark assembles, the name rises,
+ * a red hairline and a counter go 0 → 100, then the plate lifts straight up.
+ * Phones get a shorter hold so the first tap isn't held back.
+ */
+const animateLoadingScreen = () => {
   const reduceMotion = lessMotion();
-  const tl = gsap.timeline({});
-  tl.to('#loading-screen', {
-    // Shorter on phones: the intro shouldn't hold back the first interaction.
-    delay: reduceMotion ? 0.2 : matches(MEDIA.desktop) ? 1.8 : 1.2,
-    // transform (not `bottom`) so leaving the screen causes no layout shift
-    yPercent: -115,
-    duration: 1,
-    ease: 'power2.inOut',
-    onStart: () => {
-      setTimeout(() => {
+  const hold = reduceMotion ? 0.2 : matches(MEDIA.desktop) ? 1.3 : 0.9;
+  const count = document.querySelector<HTMLElement>('.loading-count');
+  const progress = { v: 0 };
+
+  const tl = gsap.timeline();
+  if (!reduceMotion) {
+    tl.from('.loading-cell', {
+      opacity: 0,
+      scale: 0,
+      transformOrigin: 'center',
+      duration: 0.3,
+      ease: 'back.out(2)',
+      stagger: { each: 0.03, from: 'random' },
+    });
+    tl.to('.loading-text', { y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.15);
+  } else {
+    gsap.set('.loading-text', { y: 0 });
+  }
+  tl.to('.loading-bar', { scaleX: 1, duration: hold, ease: 'power1.inOut' }, 0);
+  tl.to(
+    progress,
+    {
+      v: 100,
+      duration: hold,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        if (count) count.textContent = String(Math.round(progress.v)).padStart(3, '0');
+      },
+    },
+    0,
+  );
+  // The content leaves a moment before the plate, so the lift reads as one clean edge.
+  tl.to('#loading-content', { y: -24, opacity: 0, duration: 0.35, ease: 'power2.in' }, hold);
+  tl.to(
+    '#loading-screen',
+    {
+      // transform (not `bottom`) so leaving the screen causes no layout shift
+      yPercent: -100,
+      duration: reduceMotion ? 0.3 : 0.8,
+      ease: 'expo.inOut',
+      onStart: () => {
         introPlayed = true;
         if (document.querySelector('#hero')) animateHeroNav();
-        else gsap.to('header', { y: 0, duration: 1.5, ease: 'power4.inOut' });
+        else gsap.to('header', { y: 0, duration: 1.2, ease: 'power4.inOut' });
         document.body.classList.remove('stop-scrolling');
         window.scrollTo(0, 0);
         getLenis()?.start();
-      }, 120);
-    },
-  });
-
-  tl.to(
-    path,
-    {
-      duration: 1,
-      attr: { d: targetPath },
-      ease: 'power2.inOut',
+      },
       onComplete: () => {
         gsap.set('#loading-screen', { display: 'none' });
       },
     },
-    '<20%',
+    hold + 0.15,
   );
-};
-
-const animateLoadingTextContainer = () => {
-  gsap.fromTo(
-    '#text',
-    1,
-    {
-      yoyo: true,
-      opacity: 0,
-    },
-    {
-      opacity: 1,
-      ease: 'circ.inOut',
-    },
-  );
-};
-
-const animateLoadingText = (id: string) => {
-  gsap.to(id, {
-    y: 0,
-    duration: 0.8,
-    ease: 'power2.inOut',
-    delay: 0.2,
-    stagger: 0.08,
-    onComplete: () => {
-      gsap.to(id, {
-        delay: 0.3,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power2.inOut',
-        onComplete: () => {
-          gsap.set(id, { y: '100%', opacity: 1 });
-        },
-      });
-    },
-  });
 };
 
 const animateHeroNav = () => {
@@ -296,9 +284,7 @@ export {
   resetMagneto,
   animateNavbarEnter,
   animateNavbarLeave,
-  animateLoadingPath,
-  animateLoadingText,
-  animateLoadingTextContainer,
+  animateLoadingScreen,
   animateHeroNav,
   animateSplitText,
 };

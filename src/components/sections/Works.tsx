@@ -50,7 +50,7 @@ export function Works() {
             aria-label={`${featured.name} — ${t.caseAria}`}
             className="group bg-red text-on-red grid grid-cols-12 items-center gap-y-8 overflow-hidden rounded-[var(--radius-cam)] p-6 md:p-10 lg:gap-x-10"
           >
-            <div className="col-span-full lg:col-span-7">
+            <div className="works-featured-screen col-span-full lg:col-span-7">
               <ViewTransition name={`work-screen-${featured.slug}`} share="morph" default="none">
                 <ScreenCard
                   url={featured.url}
@@ -81,7 +81,8 @@ export function Works() {
         </article>
 
         {/* The rest */}
-        <div className={`mt-6 grid gap-6 md:grid-cols-2 ${rest.length === 3 ? 'lg:grid-cols-3' : ''}`}>
+        {/* Phones: the rest sit in one row you swipe, so the section stays short. */}
+        <div className={`swipe-row mt-2 md:mx-0 md:mt-6 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:p-0 ${rest.length === 3 ? 'lg:grid-cols-3' : ''}`}>
           {rest.map((work, i) => (
             <WorkCard
               key={work.slug}
@@ -90,7 +91,8 @@ export function Works() {
               href={href(`/work/${work.slug}`)}
               t={t}
               arrow={ui.arrow}
-              sizes={rest.length === 3 ? '(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw' : '(min-width: 48rem) 45vw, 100vw'}
+              className="w-[82%] shrink-0 snap-start md:w-auto"
+              sizes={rest.length === 3 ? '(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 82vw' : '(min-width: 48rem) 45vw, 82vw'}
             />
           ))}
         </div>

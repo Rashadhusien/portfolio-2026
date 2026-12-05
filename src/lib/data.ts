@@ -393,6 +393,7 @@ export const ui = {
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     menu: 'Site menu',
+    sections: 'Page sections',
     home: `${site.name} — home`,
     tagline: ['available for freelance', 'work and collaboration'],
     email: 'Email address',
@@ -448,6 +449,7 @@ export const ui = {
     label: 'Experience',
     now: 'Now',
     learningTitle: 'Learning',
+    details: 'What I did',
     learningText:
       'Self-taught since 2023, now studying science at university, and learning code × biology in public.',
   },
@@ -459,6 +461,7 @@ export const ui = {
     inviteCta: 'Let’s talk',
     fromClients: 'From clients',
     fromPeers: 'From people I worked with',
+    swipe: 'Swipe for more',
     onLinkedIn: 'recommendation on LinkedIn',
   },
   contact: {

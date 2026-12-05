@@ -69,8 +69,10 @@ for (const locale of ['', '/ar']) {
         for (const el of document.querySelectorAll('a[href], button, [role="button"], input, select, textarea, summary')) {
           if (!visible(el) || (el as HTMLElement).tabIndex < 0) continue; // honeypots, skipped controls
           if (el.tagName === 'A' && el.closest('p, li > p, article .prose, .prose') && getComputedStyle(el).display === 'inline') continue;
-          // Visually hidden radios/checkboxes: the label is what gets tapped.
-          const box = el.matches('input[type="radio"], input[type="checkbox"]') ? (el.closest('label') ?? el) : el;
+          // Visually hidden radios/checkboxes: the label (around it, or pointing at it) is what gets tapped.
+          const box = el.matches('input[type="radio"], input[type="checkbox"]')
+            ? (el.closest('label') ?? (el.id ? document.querySelector(`label[for="${el.id}"]`) : null) ?? el)
+            : el;
           const r = box.getBoundingClientRect();
           if (Math.round(r.width) < 44 || Math.round(r.height) < 44) small.push(`${label(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
         }
