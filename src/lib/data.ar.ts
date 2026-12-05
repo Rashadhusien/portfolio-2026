@@ -63,6 +63,7 @@ export const now: { label: string; text: string; href?: string }[] = [
 ];
 
 export const morePages: navLinkType[] = [
+  { label: 'كل المشاريع', url: '/work' },
   { label: 'دلوقتي', url: '/now' },
   { label: 'أدواتي', url: '/uses' },
   { label: 'السيرة الذاتية', url: '/cv' },
@@ -478,6 +479,7 @@ export const ui: UI = {
     readCase: 'اقرا الحكاية',
     caseAria: 'اقرا دراسة الحالة',
     preview: 'معاينة',
+    all: 'كل المشاريع',
   },
   about: {
     title: 'ببني حاجات، وبتعلم قدامكم /',
@@ -716,6 +718,16 @@ export const ui: UI = {
     label: 'أدواتي',
     title: 'الأدوات اللي ورا الشغل.',
     intro: 'اللي بستخدمه فعلًا في الكود والديزاين والفيديو. مفيش لينكات affiliate.',
+  },
+  allWorks: {
+    metaTitle: `المشاريع — كل اللي بنيته | ${site.name}`,
+    metaDescription:
+      'كل مشاريع رشاد حسين: منصات إيفنتات، ومواقع براند شخصي، ومنصة تعليمية، ومواقع شركات، ولكل واحد دراسة حالة قصيرة.',
+    label: 'المشاريع',
+    title: 'كل المشاريع /',
+    intro: 'كل المشاريع، الأحدث الأول. افتح أي واحد تشوفه شغال وتقرا اتعمل إزاي.',
+    cta: 'عندك مشروع في دماغك؟',
+    ctaButton: 'يلا نتكلم',
   },
   guestbook: {
     metaTitle: `دفتر الزوار — سيب خلية عايشة | ${site.name}`,

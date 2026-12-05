@@ -1,25 +1,30 @@
 'use client';
 
+import Image from 'next/image';
 import { useRef } from 'react';
 import { useVisibleAutoplay } from '@/lib/media';
 
 type ScreenCardProps = {
   url: string;
-  video: string;
+  /** The still: a real screenshot (see workCover). */
+  cover: string;
+  /** Path without extension (.webm / .mp4). Only the open project page passes it: lists show the still. */
+  video?: string;
   label: string;
-  videoRef?: (el: HTMLVideoElement | null) => void;
-  autoPlay?: boolean;
+  /** Image `sizes`, mobile first. */
+  sizes?: string;
   className?: string;
 };
 
 /**
- * Brand "ScreenCard": a floating window (title bar + URL) holding a screen recording.
+ * Brand "ScreenCard": a floating window (title bar + URL) holding the project.
+ * Lists show a light screenshot; the project page plays the screen recording over it.
  * rashad-brand-system/components/ScreenCard
  */
-export function ScreenCard({ url, video, label, videoRef, autoPlay = false, className }: ScreenCardProps) {
-  // autoPlay: plays while on screen (not with Data saver or reduced motion).
-  const own = useRef<HTMLVideoElement>(null);
-  useVisibleAutoplay(own, autoPlay);
+export function ScreenCard({ url, cover, video, label, sizes = '100vw', className }: ScreenCardProps) {
+  // Plays while on screen (not with Data saver or less motion); the screenshot shows until then.
+  const ref = useRef<HTMLVideoElement>(null);
+  useVisibleAutoplay(ref, Boolean(video));
   const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
   return (
     <div
@@ -31,23 +36,26 @@ export function ScreenCard({ url, video, label, videoRef, autoPlay = false, clas
         <i className="bg-line block size-2.5 rounded-full" />
         <span className="text-ink-muted ms-3 truncate font-mono text-xs">{host}</span>
       </div>
-      <video
-        ref={(el) => {
-          own.current = el;
-          videoRef?.(el);
-        }}
-        muted
-        loop
-        playsInline
-        preload="none"
-        // Through the image optimizer: a 640px AVIF/WebP instead of the ~1100px original.
-        poster={`/_next/image?url=${encodeURIComponent(`${video}-poster.webp`)}&w=640&q=75`}
-        aria-label={label}
-        className="block aspect-video w-full object-cover object-top"
-      >
-        <source src={`${video}.webm`} type="video/webm" />
-        <source src={`${video}.mp4`} type="video/mp4" />
-      </video>
+      {video ? (
+        <video
+          ref={ref}
+          muted
+          loop
+          playsInline
+          preload="none"
+          // Through the image optimizer: a 1080px AVIF/WebP of the screenshot until the video plays.
+          poster={`/_next/image?url=${encodeURIComponent(cover)}&w=1080&q=75`}
+          aria-label={label}
+          className="block aspect-video w-full object-cover object-top"
+        >
+          <source src={`${video}.webm`} type="video/webm" />
+          <source src={`${video}.mp4`} type="video/mp4" />
+        </video>
+      ) : (
+        <div className="relative aspect-video w-full">
+          <Image src={cover} alt={label} fill sizes={sizes} className="object-cover object-top" />
+        </div>
+      )}
     </div>
   );
 }
