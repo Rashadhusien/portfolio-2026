@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
 import path from 'path';
+import { baseHeaders, publicCsp } from './src/lib/security-headers';
 
 const nextConfig: NextConfig = {
   // React Compiler, opt-in: only components marked 'use memo' (the interactive ones that re-render)
@@ -12,6 +13,15 @@ const nextConfig: NextConfig = {
   experimental: {
     globalNotFound: true,
   },
+  async headers() {
+    return [
+      { source: '/:path*', headers: baseHeaders },
+      // Public pages; /admin gets its own strict CSP from src/proxy.ts.
+      { source: '/((?!admin|api/).*)', headers: [{ key: 'Content-Security-Policy', value: publicCsp }] },
+      { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
+    ];
+  },
+  poweredByHeader: false,
   turbopack: {
     root: path.join(__dirname),
   },

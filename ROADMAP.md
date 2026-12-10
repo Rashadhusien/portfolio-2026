@@ -179,17 +179,19 @@
 
 ---
 
-## Phase 27 — الأساس: database ودخول وأمان 🔐 (الجاية · 5–6 أيام · branch `phase-27`)
+## Phase 27 — الأساس: database ودخول وأمان 🔐 (🔧 الكود جاهز · مستني Neon و GitHub · branch `phase-27`)
 
-- [ ] **Neon** من Vercel Marketplace (`vercel integration add`)، مع branch لكل preview. و `vercel env pull` للتطوير.
-- [ ] **Drizzle:** الـ schema، وأول migration، و `npm run db:migrate` و `npm run db:studio`.
-- [ ] **Seed:** سكريبت بيقرا `data.ts` و `data.ar.ts` الحاليين ويكتبهم في الـ database مرة واحدة، فمفيش حاجة تتكتب من الأول.
-- [ ] **Better Auth** بـ GitHub والـ allowlist، و `proxy.ts`، و `requireAdmin()` في DAL، و `server-only`.
-- [ ] **شكل الـ dashboard:** `(admin)/admin`، فيه sidebar على الديسكتوب و bottom bar على الموبايل (موبايل الأول: تقدر تضيف حلقة من تليفونك)، و dark/light، وعربي وإنجليزي.
-- [ ] **أول module: الإعدادات** (متاح للشغل ولا لأ، وصفحة now). بيجرب الطريق كله من أوله لآخره: form ثم Zod ثم DAL ثم DB ثم `updateTag` ثم الصفحة تتحدث.
-- [ ] **الأمان:** headers على الموقع، و CSP على `/admin`، و rate limit بـ Upstash للتواصل والدخول، و audit log.
-- [ ] **Tests:** للـ DAL (اللي مش admin بيترفض) ولكل action بيكتب.
-- [ ] **CLAUDE.md:** قواعد الـ backend (كل action بيبدأ بـ `requireAdmin()`، و Zod، و `updateTag`).
+- [ ] ⏳ **Neon** من Vercel Marketplace (`vercel integration add`)، مع branch لكل preview. و `vercel env pull` للتطوير.
+- [x] **Drizzle:** الـ schema، وأول migration، و `npm run db:migrate` و `npm run db:studio`.
+- [x] **Seed:** (`npm run db:seed`، للإعدادات دلوقتي) سكريبت بيقرا `data.ts` و `data.ar.ts` الحاليين ويكتبهم في الـ database مرة واحدة، فمفيش حاجة تتكتب من الأول.
+- [x] **Better Auth** بـ GitHub والـ allowlist، و `proxy.ts`، و `requireAdmin()` في DAL، و `server-only`.
+- [x] **شكل الـ dashboard:** `(admin)/admin`، فيه sidebar على الديسكتوب و bottom bar على الموبايل (موبايل الأول: تقدر تضيف حلقة من تليفونك)، و dark/light، والخانات العربي والإنجليزي جنب بعض (الواجهة نفسها إنجليزي).
+- [x] **أول module: الإعدادات** (متاح للشغل ولا لأ، وصفحة now). بيجرب الطريق كله من أوله لآخره: form ثم Zod ثم DAL ثم DB ثم `updateTag` ثم الصفحة تتحدث.
+- [x] **الأمان:** headers على الموقع (و CSP خفيف للصفحات العامة)، و CSP بـ nonce على `/admin`، و rate limit بـ Upstash للتواصل والدخول، و audit log.
+- [x] **Tests:** (`npm test`: الـ migration على PGlite، والـ allowlist، وإن كل action بيبدأ بـ `assertAdmin()`) للـ DAL (اللي مش admin بيترفض) ولكل action بيكتب.
+- [x] **CLAUDE.md:** قواعد الـ backend (كل action بيبدأ بـ `requireAdmin()`، و Zod، و `updateTag`).
+
+- [ ] ⏳ **تجربة حقيقية:** الدخول بحسابك، وحساب تاني يترفض، والحفظ يغيّر الموقع (محتاج Neon و GitHub OAuth app).
 
 **خلص لما:** تدخل بحسابك وحساب تاني يترفض، وتغيّر حالة "متاح للشغل" فتتغير في الموقع في ثواني، و PageSpeed للموبايل ما ينزلش، والـ JS بتاع الزوار ما يزيدش.
 

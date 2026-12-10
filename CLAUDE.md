@@ -14,9 +14,19 @@ Most visitors are on phones. Every new or changed section, page, animation or to
 - **Screen:** use `svh`/`dvh`, not `vh`; account for safe areas (`env(safe-area-inset-*)`); form inputs are at least 16px.
 - **Breakpoints in JS** use `matchMedia`, not `window.innerWidth`, and prefer CSS when it can do the job.
 
+## Backend and dashboard (since Phase 27)
+
+- **Database:** Neon Postgres + Drizzle. Tables in `src/db/schema.ts`; change it, then `npm run db:generate` (commit the SQL in `drizzle/`) and `npm run db:migrate`. Never edit the database by hand.
+- **Public pages stay static.** They read through `unstable_cache` with a tag (e.g. `getSiteSettings()`), and fall back to `src/lib/data*.ts` when there is no database. Admin saves call `updateTag(tag)`.
+- **Every admin server action starts with `await assertAdmin()`, every admin page with `await requireAdmin()`** (`src/lib/auth/dal.ts`). `src/proxy.ts` is only a cookie check. `npm test` fails if an `admin-*` action skips it.
+- **Every input is checked with Zod on the server**; links go through `safeHref` (site paths or https only).
+- **Every admin write adds an `audit_log` row.** Rate limits: `isRateLimited()` in `src/lib/ratelimit.ts`.
+- **Admin code stays in `src/app/(admin)` and `src/components/admin`**: nothing from there is imported by public pages.
+- **Secrets only in env** (see `.env.example`), never `NEXT_PUBLIC_`.
+
 ## Workflow
 
 - One branch per phase, merged into `develop` (push to `develop` = Vercel preview).
 - `main` is production. Release only after the user says "Release to main": a merge commit `Release vX.Y.Z: …` plus a git tag, both pushed.
-- Before merging: `npx eslint src`, `npx tsc --noEmit`, `npm run build`.
+- Before merging: `npx eslint src`, `npx tsc --noEmit`, `npm test`, `npm run build`.
 - Both languages ship together: strings live in `src/lib/data.ts` and `src/lib/data.ar.ts`.

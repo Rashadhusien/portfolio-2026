@@ -3,6 +3,7 @@ import { Footer } from '@/components/design/Footer';
 import { GitHubGrid } from '@/components/design/GitHubGrid';
 import { getContributions } from '@/lib/github';
 import { getDict, localePath, type Locale } from '@/lib/dict';
+import { getLiveDict } from '@/lib/settings/live';
 import { buildMetadata } from '@/lib/metadata';
 
 export function nowMetadata(locale: Locale): Metadata {
@@ -15,7 +16,7 @@ const monthYear = (ym: string, dateLocale: string) =>
   new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`));
 
 export async function NowPage({ locale }: { locale: Locale }) {
-  const { nowPage, socialLinks, ui } = getDict(locale);
+  const { nowPage, socialLinks, ui } = await getLiveDict(locale);
   const github = socialLinks.find((l) => l.label === 'GitHub')?.url ?? '';
   const days = github ? await getContributions(github.split('/').pop()!) : null;
   const t = ui.nowPage;

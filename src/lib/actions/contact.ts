@@ -1,8 +1,8 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { Resend } from 'resend';
 import { getDict, type Locale } from '@/lib/dict';
+import { clientIp, isRateLimited } from '@/lib/ratelimit';
 import { validateContact, type ContactErrors, type ContactValues } from '@/lib/contact-rules';
 
 export type ContactState =
@@ -15,19 +15,6 @@ export type ContactState =
       /** React resets the form after an action, so the typed values come back to refill it. */
       values?: ContactValues;
     };
-
-// Best-effort limit per IP (instances are reused on Fluid Compute, so this catches bursts).
-const recent = new Map<string, number[]>();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  hits.push(now);
-  recent.set(ip, hits);
-  return hits.length > MAX_PER_WINDOW;
-}
 
 const clean = (v: FormDataEntryValue | null, max: number) =>
   String(v ?? '')
@@ -64,9 +51,7 @@ export async function sendContactMessage(
   const fields = validateContact({ name, email, message });
   if (Object.keys(fields).length) return { status: 'error', code: 'invalid', fields, values };
 
-  const h = await headers();
-  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  if (rateLimited(ip)) return { status: 'error', code: 'tooFast', values };
+  if (await isRateLimited('contact', await clientIp())) return { status: 'error', code: 'tooFast', values };
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
