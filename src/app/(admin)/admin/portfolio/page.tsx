@@ -59,7 +59,7 @@ const SECTIONS: Record<PortfolioSection, { label: string; title: string; where: 
       { key: 'position', label: 'Position', type: 'text' },
       { key: 'relation', label: 'How they know you', type: 'text', hint: 'e.g. Client, Teammate' },
       { key: 'tags', label: 'Tags', type: 'lines' },
-      { key: 'profile', label: 'Photo', type: 'url', hint: 'A picture on the site, e.g. /images/name.webp' },
+      { key: 'profile', label: 'Photo', type: 'image' },
       { key: 'link', label: 'Link', type: 'url', hint: 'LinkedIn or site, https://…' },
       { key: 'client', label: 'Client (shown first)', type: 'bool' },
     ],

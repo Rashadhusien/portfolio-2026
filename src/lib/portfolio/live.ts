@@ -24,3 +24,9 @@ export async function getPortfolio(): Promise<Portfolio> {
 export async function getLivePortfolio(locale: Locale): Promise<LocalePortfolio> {
   return (await getPortfolio())[locale];
 }
+
+/** For client components (the chat): the lists only when the dashboard changed them. */
+export async function livePortfolioForClient(locale: Locale): Promise<LocalePortfolio | undefined> {
+  const live = await getLivePortfolio(locale);
+  return JSON.stringify(live) === JSON.stringify(defaultPortfolio[locale]) ? undefined : live;
+}

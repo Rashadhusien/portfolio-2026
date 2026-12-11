@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { imageSrc } from '@/lib/projects/schema';
 import { safeHref } from '@/lib/settings/schema';
 
 /*
@@ -42,8 +43,8 @@ export const testimonialItem = z.object({
   position: line(100),
   relation: optionalLine(60),
   tags: lines(6, 40),
-  /** A picture on the site, e.g. /images/name.webp. */
-  profile: optionalHref,
+  /** A picture on the site (/images/name.webp) or uploaded from the dashboard. */
+  profile: z.preprocess(blank, imageSrc.optional()),
   link: optionalHref,
   client: optionalTrue,
 });

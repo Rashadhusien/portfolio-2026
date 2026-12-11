@@ -16,7 +16,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       onBeforeGenerateToken: async (pathname) => {
         const admin = await assertAdmin();
         if (await isRateLimited('adminWrite', admin.userId)) throw new Error('Too many uploads. Wait a few minutes.');
-        if (!/^work\/[\w\-./]+$/.test(pathname)) throw new Error('Bad file name');
+        if (!/^(work|people)\/[\w\-./]+$/.test(pathname)) throw new Error('Bad file name');
         return {
           allowedContentTypes: ['image/webp', 'image/avif', 'image/png', 'image/jpeg'],
           maximumSizeInBytes: 5 * 1024 * 1024,

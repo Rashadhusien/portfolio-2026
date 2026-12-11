@@ -8,6 +8,7 @@ const NAV = [
   { href: '/admin/content', label: 'Content', icon: '▶' },
   { href: '/admin/projects', label: 'Projects', icon: '◆' },
   { href: '/admin/portfolio', label: 'Portfolio', icon: '▦' },
+  { href: '/admin/chat', label: 'Chat', icon: '✉' },
   { href: '/admin/settings', label: 'Settings', icon: '⚙' },
 ];
 

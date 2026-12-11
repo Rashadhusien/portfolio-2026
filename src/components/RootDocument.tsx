@@ -7,6 +7,8 @@ import { getDict, type Locale } from '@/lib/dict';
 import { liveStrings, type LiveStrings } from '@/lib/settings/apply';
 import { getSiteSettings } from '@/lib/settings/live';
 import { liveWorksForClient } from '@/lib/projects/live';
+import { livePortfolioForClient } from '@/lib/portfolio/live';
+import { liveFaqForClient } from '@/lib/faq-settings/live';
 import { themeInitScript } from '@/lib/theme';
 
 /** The <html> document shared by the English and Arabic root layouts. */
@@ -24,7 +26,13 @@ export async function RootDocument({
   children: ReactNode;
 }) {
   const { site, socialLinks } = getDict('en');
-  const live = { ...liveStrings(await getSiteSettings(), locale), works: await liveWorksForClient(locale) };
+  const [settings, works, portfolio, faq] = await Promise.all([
+    getSiteSettings(),
+    liveWorksForClient(locale),
+    livePortfolioForClient(locale),
+    liveFaqForClient(locale),
+  ]);
+  const live = { ...liveStrings(settings, locale), works, portfolio, faq };
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
