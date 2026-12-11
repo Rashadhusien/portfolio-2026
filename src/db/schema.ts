@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 /*
  * Database tables (Postgres on Neon). Change this file, then `npm run db:generate` writes a
@@ -91,3 +91,69 @@ export const auditLog = pgTable(
 );
 
 export const authSchema = { user, session, account, verification };
+
+// ── Content: roadmaps → nodes (topics / sections) → episodes (videos or parts of a series) ──
+// ids are text (UUIDs made by the editor), so a whole roadmap saves in one batch.
+// source_key ties a row to its line in D:\cody (npm run content:sync) so a sync never overwrites
+// what was edited in the dashboard.
+
+export const roadmaps = pgTable('roadmaps', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  kind: text('kind').notNull().default('series'), // course | series | shorts
+  color: text('color').notNull().default('teal'), // red | teal | mustard
+  titleEn: text('title_en').notNull().default(''),
+  titleAr: text('title_ar').notNull().default(''),
+  summaryEn: text('summary_en').notNull().default(''),
+  summaryAr: text('summary_ar').notNull().default(''),
+  playlistUrl: text('playlist_url'),
+  visible: boolean('visible').notNull().default(false),
+  position: integer('position').notNull().default(0),
+  sourceKey: text('source_key').unique(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const roadmapNodes = pgTable(
+  'roadmap_nodes',
+  {
+    id: text('id').primaryKey(),
+    roadmapId: text('roadmap_id')
+      .notNull()
+      .references(() => roadmaps.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    titleEn: text('title_en').notNull().default(''),
+    titleAr: text('title_ar').notNull().default(''),
+    summaryEn: text('summary_en').notNull().default(''),
+    summaryAr: text('summary_ar').notNull().default(''),
+    position: integer('position').notNull().default(0),
+    sourceKey: text('source_key').unique(),
+  },
+  (t) => [uniqueIndex('roadmap_nodes_slug_idx').on(t.roadmapId, t.slug)],
+);
+
+export const episodes = pgTable(
+  'episodes',
+  {
+    id: text('id').primaryKey(),
+    roadmapId: text('roadmap_id')
+      .notNull()
+      .references(() => roadmaps.id, { onDelete: 'cascade' }),
+    nodeId: text('node_id')
+      .notNull()
+      .references(() => roadmapNodes.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    part: integer('part').notNull().default(1),
+    format: text('format').notNull().default('long'), // long | short
+    stage: text('stage').notNull().default('planned'), // planned | in_progress | published
+    titleEn: text('title_en').notNull().default(''),
+    titleAr: text('title_ar').notNull().default(''),
+    summaryEn: text('summary_en').notNull().default(''),
+    summaryAr: text('summary_ar').notNull().default(''),
+    youtubeId: text('youtube_id'),
+    publishedAt: date('published_at'),
+    durationSec: integer('duration_sec'),
+    position: integer('position').notNull().default(0),
+    sourceKey: text('source_key').unique(),
+  },
+  (t) => [uniqueIndex('episodes_slug_idx').on(t.roadmapId, t.slug), index('episodes_node_idx').on(t.nodeId)],
+);

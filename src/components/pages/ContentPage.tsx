@@ -3,7 +3,11 @@ import { Button } from '@/components/common/Button';
 import { Footer } from '@/components/design/Footer';
 import { LifeGrid } from '@/components/design/LifeGrid';
 import { RHMark } from '@/components/design/RHMark';
-import { getDict, type Locale } from '@/lib/dict';
+import Link from 'next/link';
+import { ContinueCard } from '@/components/content/Watched';
+import { getRoadmaps } from '@/lib/content/live';
+import { counts, isOut, pick, thumb } from '@/lib/content/view';
+import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
 export function contentMetadata(locale: Locale): Metadata {
@@ -20,11 +24,14 @@ const pillarStyles = {
   mustard: 'bg-mustard text-ink',
 } as const;
 
-export function ContentPage({ locale }: { locale: Locale }) {
-  const { course, pillars, site, socialLinks, ui } = getDict(locale);
+export async function ContentPage({ locale }: { locale: Locale }) {
+  const { pillars, site, socialLinks, ui } = getDict(locale);
+  const roadmaps = await getRoadmaps();
+  const latest = roadmaps
+    .flatMap((r) => r.nodes.flatMap((n) => n.episodes.filter(isOut).map((e) => ({ e, r }))))
+    .sort((a, b) => (b.e.publishedAt ?? '').localeCompare(a.e.publishedAt ?? ''))[0];
   const t = ui.content;
   const isAr = locale === 'ar';
-  const totalVideos = course.sections.reduce((n, s) => n + s.videos, 0);
   const channels = socialLinks.filter((l) =>
     ['YouTube', 'Instagram', 'TikTok', 'LinkedIn'].includes(l.label),
   );
@@ -105,55 +112,75 @@ export function ContentPage({ locale }: { locale: Locale }) {
           </ul>
         </section>
 
-        {/* Course */}
-        <section aria-labelledby="course" className="mt-24 grid grid-cols-12 gap-y-10 md:gap-x-10">
-          <div className="col-span-full md:col-span-5">
-            <p className="text-teal-ink font-mono text-sm uppercase">{t.courseLabel}</p>
-            <h2 id="course" lang="ar" dir="rtl" className="heading-2 mt-3 text-start leading-tight font-semibold">
-              {course.title}
-            </h2>
-            <p lang="en" dir="ltr" className="heading-5 font-display mt-1 text-start">
-              {course.titleEn}
-            </p>
-            <p className="text-ink-muted mt-6 text-base leading-relaxed">{course.summary}</p>
-            <p className="mt-6 font-mono text-sm">
-              {totalVideos} {t.videos} · {course.sections.length} {t.sections} ·{' '}
-              {course.playlistUrl ? (
-                <a href={course.playlistUrl} target="_blank" rel="noopener noreferrer" className="text-red-ink underline underline-offset-4">
-                  {t.playlist} ↗
-                </a>
-              ) : (
-                <span className="bg-mustard-soft px-1.5">{t.soon}</span>
-              )}
-            </p>
-            <div className="bg-teal mt-8 overflow-hidden rounded-[var(--radius-card)] p-4">
-              <LifeGrid theme="ink" liveOpacity={0.9} density={0.25} fps={5} className="h-40 w-full" />
-            </div>
-          </div>
+        <ContinueCard label={t.continue} />
 
-          <ol className="col-span-full md:col-span-7">
-            {course.sections.map((s, i) => (
-              <li
-                key={s.en}
-                className="border-line flex items-center justify-between gap-6 border-b py-5 first:border-t"
-              >
-                <div className="flex items-baseline gap-5">
-                  <span className="text-teal-ink font-mono text-sm">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <p lang="ar" className="font-display text-2xl leading-tight font-semibold">
-                      {s.name}
-                    </p>
-                    <p lang="en" className="text-ink-muted text-sm">
-                      {s.en}
-                    </p>
-                  </div>
-                </div>
-                <span className="bg-teal-soft text-teal-ink shrink-0 rounded-full px-3 py-1 font-mono text-xs">
-                  {s.videos} {t.videos}
+        {/* Latest video */}
+        {latest && (
+          <section aria-labelledby="latest" className="mt-16">
+            <h2 id="latest" className="heading-6 text-ink-muted uppercase">
+              ( {t.latest} )
+            </h2>
+            <Link
+              href={localePath(locale, `/content/${latest.r.slug}/${latest.e.slug}`)}
+              className="group mt-6 grid gap-5 md:grid-cols-[minmax(0,26rem)_1fr] md:items-center"
+            >
+              <span className="bg-night relative block aspect-video overflow-hidden rounded-[var(--radius-card)]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnail */}
+                <img src={thumb(latest.e.youtubeId!)} alt="" loading="lazy" className="size-full object-cover" />
+                <span className="bg-red text-on-red absolute inset-0 m-auto grid size-14 place-items-center rounded-full">▶</span>
+              </span>
+              <span>
+                <span className="text-ink-muted font-mono text-xs uppercase">{pick(locale, latest.r.titleEn, latest.r.titleAr).text}</span>
+                <span lang={pick(locale, latest.e.titleEn, latest.e.titleAr).lang} className="heading-4 mt-2 block font-semibold underline-offset-4 mouse:group-hover:underline">
+                  {pick(locale, latest.e.titleEn, latest.e.titleAr).text}
                 </span>
-              </li>
-            ))}
-          </ol>
+              </span>
+            </Link>
+          </section>
+        )}
+
+        {/* Roadmaps */}
+        <section aria-labelledby="roadmaps" className="mt-24">
+          <h2 id="roadmaps" className="heading-2 leading-tight font-semibold">
+            {t.roadmaps}
+          </h2>
+          <p className="text-ink-muted mt-3 max-w-2xl text-base leading-relaxed">{t.roadmapsIntro}</p>
+          {roadmaps.length === 0 ? (
+            <p className="bg-mustard-soft mt-8 inline-block rounded-full px-4 py-2 text-sm">{t.empty}</p>
+          ) : (
+            <>
+              <ul className="swipe-row mt-4 md:mx-0 md:mt-8 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:p-0 lg:grid-cols-3">
+                {roadmaps.map((r) => {
+                  const c = counts(r);
+                  const title = pick(locale, r.titleEn, r.titleAr);
+                  const summary = pick(locale, r.summaryEn, r.summaryAr);
+                  return (
+                    <li key={r.id} className="w-[82%] shrink-0 snap-start md:w-auto">
+                      <Link
+                        href={localePath(locale, `/content/${r.slug}`)}
+                        className={`${pillarStyles[r.color as keyof typeof pillarStyles] ?? pillarStyles.teal} flex h-full min-h-64 flex-col justify-between gap-6 rounded-[var(--radius-card)] p-6`}
+                      >
+                        <span className="font-mono text-xs uppercase opacity-90">
+                          {t.kinds[r.kind as keyof typeof t.kinds] ?? r.kind} · {c.topics} {t.topics}
+                        </span>
+                        <span>
+                          <span lang={title.lang} className="heading-3 block leading-tight font-semibold">{title.text}</span>
+                          {summary.text && <span lang={summary.lang} className="mt-3 line-clamp-3 block text-sm leading-relaxed opacity-90">{summary.text}</span>}
+                        </span>
+                        <span>
+                          <span className="block font-mono text-xs">{c.out ? t.outOf(c.out, c.episodes) : t.comingSoon}</span>
+                          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-black/15">
+                            <span className="block h-full rounded-full bg-current" style={{ width: `${c.episodes ? Math.round((c.out / c.episodes) * 100) : 0}%` }} />
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              {roadmaps.length > 1 && <p className="text-ink-muted mt-3 text-sm md:hidden">{ui.testimonials.swipe} →</p>}
+            </>
+          )}
         </section>
 
         {/* Channels */}
