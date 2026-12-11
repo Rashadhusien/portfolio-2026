@@ -26,7 +26,7 @@ export function DeleteProject({ slug, name }: { slug: string; name: string }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
           <AlertDialogDescription>
-            It goes from the site and its page /work/{slug} stops working. To only take it off the site, turn off “Show on the site” instead.
+            It leaves the site (its page /work/{slug} stops working) and waits in the trash for 30 days. To only take it off the site, turn off “Show on the site” instead.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

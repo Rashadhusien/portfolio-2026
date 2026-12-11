@@ -24,11 +24,6 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
     <>
       <h1 className="font-display text-3xl font-semibold md:text-4xl">Inbox</h1>
       <p className="text-ink-muted mt-2">Messages from the contact form. Each one is also in your email.</p>
-      {q.done === 'deleted' && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          Message deleted.
-        </p>
-      )}
       <nav aria-label="Messages" className="swipe-row -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:mx-0 md:px-0">
         {STATUSES.map((s) => (
           <Link key={s} href={`/admin/inbox?s=${s}`} aria-current={s === status ? 'page' : undefined} className={chip}>
