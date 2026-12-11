@@ -10,6 +10,7 @@ export type ClientDict = Dict & {
   href: (path: string) => string;
   /** The dashboard's changes to the chat, if any (applied when the chat loads). */
   faqLive?: LiveStrings['faq'];
+  postsLive?: LiveStrings['posts'];
 };
 
 const DictContext = createContext<ClientDict | null>(null);
@@ -27,7 +28,7 @@ export function DictProvider({
   live?: LiveStrings;
   children: ReactNode;
 }) {
-  const value: ClientDict = { ...withLive(dict, live), faqLive: live?.faq, locale, href: (path: string) => localePath(locale, path) };
+  const value: ClientDict = { ...withLive(dict, live), faqLive: live?.faq, postsLive: live?.posts, locale, href: (path: string) => localePath(locale, path) };
   return <DictContext.Provider value={value}>{children}</DictContext.Provider>;
 }
 

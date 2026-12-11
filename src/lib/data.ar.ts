@@ -152,7 +152,7 @@ export const uses: UsesGroup[] = [
       { name: 'Next.js 16 و React 19', note: 'Server Components، والـ React Compiler شغال.' },
       { name: 'Tailwind CSS 4', note: 'الفاتح والغامق من نفس الـ tokens.' },
       { name: 'أنيميشن CSS مع الـ scroll', note: 'أغلب الحركة CSS؛ و GSAP للـ intro والمنيو بس.' },
-      { name: 'MDX و Shiki', note: 'بوستات المدونة باللغتين، والكود ملوّن.' },
+      { name: 'Markdown و Shiki', note: 'بوستات المدونة باللغتين، بكتبها من الـ dashboard بتاعي، والكود ملوّن.' },
       { name: 'Conway’s Game of Life', note: 'الـ grid اللي عايش في الـ Hero والفوتر: code × biology.' },
     ],
   },

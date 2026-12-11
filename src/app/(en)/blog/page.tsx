@@ -2,6 +2,7 @@ import { BlogIndexPage, blogIndexMetadata } from '@/components/pages/BlogIndexPa
 import { PageTransition } from '@/components/common/PageTransition';
 
 export const metadata = blogIndexMetadata('en');
+export const revalidate = 3600;
 
 export default function Page() {
   return (

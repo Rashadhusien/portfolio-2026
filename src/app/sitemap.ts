@@ -1,11 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { visiblePosts } from '@/content/blog/posts';
+import { visiblePosts } from '@/lib/posts/live';
 import { getRoadmaps } from '@/lib/content/live';
 import { outEpisodes } from '@/lib/content/view';
 import { getDict, localePath, locales } from '@/lib/dict';
 import { getLiveWorks } from '@/lib/projects/live';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await visiblePosts();
   const roadmaps = await getRoadmaps();
   const { site } = getDict('en');
   const works = await getLiveWorks('en');
@@ -18,8 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/uses', priority: 0.6, changeFrequency: 'monthly' },
     { path: '/cv', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/guestbook', priority: 0.5, changeFrequency: 'weekly' },
-    ...(visiblePosts().length ? [{ path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const }] : []),
-    ...visiblePosts()
+    ...(posts.length ? [{ path: '/blog', priority: 0.8, changeFrequency: 'weekly' as const }] : []),
+    ...posts
       .filter((p) => !p.draft)
       .map((p) => ({ path: `/blog/${p.slug}`, priority: 0.7, changeFrequency: 'yearly' as const })),
     ...works.map((w) => ({ path: `/work/${w.slug}`, priority: 0.8, changeFrequency: 'yearly' as const })),

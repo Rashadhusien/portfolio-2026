@@ -1,6 +1,6 @@
 import { rssFeed } from '@/lib/rss';
 
-export const dynamic = 'force-static';
+export const revalidate = 3600;
 
 export function GET() {
   return rssFeed('en');

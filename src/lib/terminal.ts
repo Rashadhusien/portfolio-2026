@@ -1,4 +1,3 @@
-import type { Post } from '@/content/blog/posts';
 import type { Dict } from './dict-build';
 import type { Locale } from './locale';
 
@@ -16,7 +15,7 @@ export type TerminalEffect =
 
 export type TerminalResult = { lines: string[]; effect?: TerminalEffect };
 
-type Ctx = Dict & { locale: Locale; href: (path: string) => string; pathname: string; posts: Post[] };
+type Ctx = Dict & { locale: Locale; href: (path: string) => string; pathname: string; posts: { slug: string }[] };
 
 /** Every place `open` and `cat` know, by the short name you type. */
 function places(ctx: Ctx) {

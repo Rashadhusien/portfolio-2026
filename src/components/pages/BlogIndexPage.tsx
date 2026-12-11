@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { ViewTransition } from 'react';
 import NextLink from 'next/link';
-import { visiblePosts } from '@/content/blog/posts';
+import { visiblePosts } from '@/lib/posts/live';
 import { Footer } from '@/components/design/Footer';
 import { LifeGrid } from '@/components/design/LifeGrid';
-import { formatDate, readingMinutes } from '@/lib/blog';
+import { formatDate } from '@/lib/blog';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -20,10 +20,10 @@ export function blogIndexMetadata(locale: Locale): Metadata {
   };
 }
 
-export function BlogIndexPage({ locale }: { locale: Locale }) {
+export async function BlogIndexPage({ locale }: { locale: Locale }) {
   const { ui } = getDict(locale);
   const t = ui.blog;
-  const posts = visiblePosts();
+  const posts = await visiblePosts();
   const [first, ...rest] = posts;
 
   return (
@@ -66,7 +66,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                 className="pointer-events-none absolute inset-0 size-full opacity-50"
               />
               <div className="relative max-w-3xl">
-                <PostMeta locale={locale} slug={first.slug} date={first.date} draft={first.draft} dark />
+                <PostMeta locale={locale} slug={first.slug} minutes={first.minutes?.[locale]} date={first.date} draft={first.draft} dark />
                 <ViewTransition name={`post-title-${first.slug}`} share="morph" default="none">
                   <h2 className="heading-2 mt-4 leading-tight font-semibold">{first.title[locale]}</h2>
                 </ViewTransition>
@@ -87,7 +87,7 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
                       className="group bg-paper-raised border-line hover:border-ink flex h-full flex-col justify-between gap-8 rounded-[var(--radius-card)] border p-7 transition-colors"
                     >
                       <div>
-                        <PostMeta locale={locale} slug={p.slug} date={p.date} draft={p.draft} />
+                        <PostMeta locale={locale} slug={p.slug} minutes={p.minutes?.[locale]} date={p.date} draft={p.draft} />
                         <ViewTransition name={`post-title-${p.slug}`} share="morph" default="none">
                           <h2 className="heading-4 font-display mt-3 leading-snug font-semibold">{p.title[locale]}</h2>
                         </ViewTransition>
@@ -115,13 +115,14 @@ export function BlogIndexPage({ locale }: { locale: Locale }) {
 
 export function PostMeta({
   locale,
-  slug,
+  minutes,
   date,
   draft,
   dark = false,
 }: {
   locale: Locale;
-  slug: string;
+  slug?: string;
+  minutes?: number;
   date: string;
   draft?: boolean;
   dark?: boolean;
@@ -130,8 +131,12 @@ export function PostMeta({
   return (
     <p className={`flex flex-wrap items-center gap-2 font-mono text-xs uppercase ${dark ? 'text-tone-300' : 'text-ink-muted'}`}>
       <time dateTime={date}>{formatDate(date, locale)}</time>
-      <span aria-hidden="true">·</span>
-      <span>{t.minutes(readingMinutes(slug, locale))}</span>
+      {minutes && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{t.minutes(minutes)}</span>
+        </>
+      )}
       {draft && <span className="bg-mustard text-ink rounded-full px-2 py-0.5">{t.draft}</span>}
     </p>
   );

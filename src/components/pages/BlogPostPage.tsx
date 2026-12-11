@@ -4,17 +4,18 @@ import type { Metadata } from 'next';
 import NextLink from 'next/link';
 import { notFound } from 'next/navigation';
 import { ViewTransition } from 'react';
-import { getPost, visiblePosts } from '@/content/blog/posts';
 import { Footer } from '@/components/design/Footer';
 import { ShareBar } from '@/components/blog/ShareBar';
-import { formatDate, readingMinutes } from '@/lib/blog';
+import { formatDate } from '@/lib/blog';
+import { renderMarkdown } from '@/lib/markdown/render';
+import { getPost, visiblePosts } from '@/lib/posts/live';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
-export const postSlugs = () => visiblePosts().map((p) => ({ slug: p.slug }));
+export const postSlugs = async () => (await visiblePosts()).map((p) => ({ slug: p.slug }));
 
-export function postMetadata(locale: Locale, slug: string): Metadata {
-  const post = getPost(slug);
+export async function postMetadata(locale: Locale, slug: string): Promise<Metadata> {
+  const post = await getPost(slug);
   if (!post) return {};
   const { site } = getDict(locale);
   const meta = buildMetadata(locale, `/blog/${slug}`, {
@@ -39,13 +40,13 @@ export function postMetadata(locale: Locale, slug: string): Metadata {
 }
 
 export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: string }) {
-  const post = getPost(slug);
+  const post = await getPost(slug);
   if (!post) notFound();
 
   const { ui, site } = getDict(locale);
   const t = ui.blog;
-  const { default: Body } = await import(`@/content/blog/${slug}/${locale}.mdx`);
-  const others = visiblePosts().filter((p) => p.slug !== slug);
+  const body = await renderMarkdown(post.body[locale]);
+  const others = (await visiblePosts()).filter((p) => p.slug !== slug);
   const next = others[0];
   const otherLocale: Locale = locale === 'ar' ? 'en' : 'ar';
 
@@ -79,7 +80,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
             <p className="text-ink-muted flex flex-wrap items-center gap-2 font-mono text-xs uppercase">
               <time dateTime={post.date}>{formatDate(post.date, locale)}</time>
               <span aria-hidden="true">·</span>
-              <span>{t.minutes(readingMinutes(slug, locale))}</span>
+              <span>{t.minutes(post.minutes?.[locale] ?? 1)}</span>
               {post.draft && <span className="bg-mustard text-ink rounded-full px-2 py-0.5">{t.draft}</span>}
             </p>
             <ViewTransition name={`post-title-${slug}`} share="morph" default="none">
@@ -104,7 +105,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
           </header>
 
           <div className="post-body mt-8">
-            <Body />
+            {body}
           </div>
 
           <ShareBar
