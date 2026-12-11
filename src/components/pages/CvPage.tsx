@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/design/Footer';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 import { buildMetadata } from '@/lib/metadata';
 
 export function cvMetadata(locale: Locale): Metadata {
@@ -22,8 +23,9 @@ function Heading({ children }: { children: React.ReactNode }) {
  * The CV, built from the same data as the rest of the site. It is a normal page on screen,
  * and prints as an A4 CV: `npm run cv` saves it as public/cv-en.pdf and public/cv-ar.pdf.
  */
-export function CvPage({ locale }: { locale: Locale }) {
-  const { site, socialLinks, experience, works, learning, stack, ui } = getDict(locale);
+export async function CvPage({ locale }: { locale: Locale }) {
+  const { site, socialLinks, works, stack, ui } = getDict(locale);
+  const { experience, learning } = await getLivePortfolio(locale);
   const t = ui.cvPage;
   const social = (name: string) => socialLinks.find((l) => l.label === name)?.url ?? '';
   const contact = [

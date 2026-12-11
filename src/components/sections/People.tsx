@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import type { Testimonial } from '@/lib/data';
 import { getDict, localePath, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 
 const AVATAR_COLORS = ['bg-teal text-white', 'bg-mustard text-ink', 'bg-red text-on-red'];
 
@@ -39,8 +40,9 @@ function Avatar({ q, i, size = 'size-12' }: { q: Testimonial; i: number; size?: 
 const tilt = (i: number) => ({ '--reveal-rotate': i % 2 ? '1.5deg' : '-1.5deg' }) as CSSProperties;
 
 /** Server Component: the quote cards use CSS scroll reveals, so no JS ships for this section. */
-export function People({ locale }: { locale: Locale }) {
-  const { testimonials, ui } = getDict(locale);
+export async function People({ locale }: { locale: Locale }) {
+  const { ui } = getDict(locale);
+  const { testimonials } = await getLivePortfolio(locale);
   const href = (path: string) => localePath(locale, path);
   const t = ui.testimonials;
   const clients = testimonials.filter((q) => q.client);

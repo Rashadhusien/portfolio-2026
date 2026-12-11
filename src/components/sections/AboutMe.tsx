@@ -4,14 +4,16 @@ import { Button } from '@/components/common/Button';
 import { CountUp } from '@/components/design/CountUp';
 import { SplitText } from '@/components/SplitText';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 
 /**
  * Server Component. Motion is CSS: the heading letters and stack chips rise in as they
  * scroll into view, and the whole section shrinks back as the next one slides over it
  * (.section-leave, a scroll-driven animation). Only the counting numbers are a client island.
  */
-export function AboutMe({ locale }: { locale: Locale }) {
-  const { experience, site, stack, works, ui } = getDict(locale);
+export async function AboutMe({ locale }: { locale: Locale }) {
+  const { site, stack, works, ui } = getDict(locale);
+  const { experience } = await getLivePortfolio(locale);
   const t = ui.about;
   const stats = [
     { value: 2023, label: t.stats[0], from: 2015 },

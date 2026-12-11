@@ -37,7 +37,7 @@ export default async function ContentAdmin() {
               <Link href={`/admin/content/${r.id}`} className="border-line bg-paper-raised block rounded-2xl border p-5 mouse:hover:border-red">
                 <span className="flex items-center justify-between gap-3">
                   <span className="font-semibold">{r.titleEn || r.titleAr}</span>
-                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs ${r.visible ? 'bg-teal-soft text-teal-ink' : 'bg-tone-200 text-ink-muted'}`}>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs ${r.visible ? 'bg-teal-soft text-teal-ink' : 'bg-ink/10 text-ink-muted'}`}>
                     {r.visible ? 'Visible' : 'Hidden'}
                   </span>
                 </span>

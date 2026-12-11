@@ -10,7 +10,7 @@ const small = 'min-h-11 min-w-11 rounded-lg border border-line px-2 text-sm font
 const stageStyle: Record<string, string> = {
   published: 'bg-teal-soft text-teal-ink',
   in_progress: 'bg-mustard-soft text-ink',
-  planned: 'bg-tone-200 text-ink-muted',
+  planned: 'bg-ink/10 text-ink-muted',
 };
 
 const uid = () => crypto.randomUUID();
