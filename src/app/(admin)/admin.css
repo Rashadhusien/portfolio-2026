@@ -25,6 +25,14 @@
   --color-border: var(--color-line);
   --color-input: var(--color-line);
   --color-ring: var(--color-red);
+  --color-sidebar: var(--color-paper-raised);
+  --color-sidebar-foreground: var(--color-ink);
+  --color-sidebar-primary: var(--color-red);
+  --color-sidebar-primary-foreground: var(--color-on-red);
+  --color-sidebar-accent: color-mix(in oklab, var(--color-ink) 8%, transparent);
+  --color-sidebar-accent-foreground: var(--color-ink);
+  --color-sidebar-border: var(--color-line);
+  --color-sidebar-ring: var(--color-red);
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
