@@ -1,31 +1,49 @@
 import Link from 'next/link';
 import { desc } from 'drizzle-orm';
 import { AdminShell } from '@/components/admin/AdminShell';
+import { when } from '@/components/admin/when';
 import { getDb } from '@/db';
 import { auditLog } from '@/db/schema';
 import { requireAdmin } from '@/lib/auth/dal';
+import { countByStatus } from '@/lib/inbox/repo';
+
+const CARDS = [
+  { href: '/admin/content', title: 'Content', body: 'Roadmaps, topics and episodes. Paste a YouTube link to publish one.' },
+  { href: '/admin/projects', title: 'Projects', body: 'Case studies, screenshots and the order on the site.' },
+  { href: '/admin/portfolio', title: 'Portfolio', body: 'Experience, learning, services, testimonials and uses.' },
+  { href: '/admin/chat', title: 'Chat', body: 'The questions the chat button answers.' },
+  { href: '/admin/guestbook', title: 'Guestbook', body: 'Names on the board. Remove anything that shouldn’t be there.' },
+  { href: '/admin/settings', title: 'Settings', body: 'Available for work, the “Currently” card and the /now page.' },
+];
 
 export default async function AdminHome() {
   const admin = await requireAdmin();
-  const recent = await getDb().select().from(auditLog).orderBy(desc(auditLog.at)).limit(8);
+  const db = getDb();
+  const [recent, counts] = await Promise.all([db.select().from(auditLog).orderBy(desc(auditLog.at)).limit(8), countByStatus(db)]);
 
   return (
     <AdminShell admin={admin} active="/admin">
       <h1 className="font-display text-3xl font-semibold md:text-4xl">Hi {admin.name.split(' ')[0]}</h1>
       <p className="mt-2 text-ink-muted">What the site says, from one place.</p>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <Link
-          href="/admin/settings"
-          className="block rounded-2xl border border-line bg-paper-raised p-5 mouse:hover:border-red"
-        >
-          <h2 className="font-semibold">Settings →</h2>
-          <p className="mt-1 text-sm text-ink-muted">Available for work, the “Currently” card and the /now page.</p>
-        </Link>
-        <div className="rounded-2xl border border-dashed border-line p-5 text-ink-muted">
-          <h2 className="font-semibold">Content · soon</h2>
-          <p className="mt-1 text-sm">Roadmaps, series and episodes (Phase 28).</p>
+      <Link
+        href="/admin/inbox"
+        className={`mt-6 flex items-center justify-between gap-4 rounded-2xl border p-5 mouse:hover:border-red ${counts.new ? 'border-red bg-red-soft text-ink' : 'border-line bg-paper-raised'}`}
+      >
+        <div>
+          <h2 className="font-semibold">Inbox →</h2>
+          <p className="mt-1 text-sm">{counts.new ? `${counts.new} new message${counts.new > 1 ? 's' : ''} from the contact form.` : 'No new messages.'}</p>
         </div>
+        <span className="font-display text-4xl font-semibold">{counts.new}</span>
+      </Link>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {CARDS.map((c) => (
+          <Link key={c.href} href={c.href} className="block rounded-2xl border border-line bg-paper-raised p-5 mouse:hover:border-red">
+            <h2 className="font-semibold">{c.title} →</h2>
+            <p className="mt-1 text-sm text-ink-muted">{c.body}</p>
+          </Link>
+        ))}
       </div>
 
       <h2 className="mt-10 text-sm font-semibold tracking-wide text-ink-muted uppercase">Recent changes</h2>
@@ -37,9 +55,10 @@ export default async function AdminHome() {
             <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-sm">
               <span>
                 <b className="font-semibold">{r.action}</b> {r.entity}
+                {r.entityId && <span className="text-ink-muted"> · {r.entityId.length > 24 ? r.entityId.slice(0, 8) : r.entityId}</span>}
               </span>
               <time dateTime={r.at.toISOString()} className="text-ink-muted">
-                {r.at.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Cairo' })}
+                {when(r.at)}
               </time>
             </li>
           ))}

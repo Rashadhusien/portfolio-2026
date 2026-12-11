@@ -157,3 +157,25 @@ export const episodes = pgTable(
   },
   (t) => [uniqueIndex('episodes_slug_idx').on(t.roadmapId, t.slug), index('episodes_node_idx').on(t.nodeId)],
 );
+
+/** Messages from the contact form (the email is still sent; this is the dashboard's inbox). */
+export const messages = pgTable(
+  'messages',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    kind: text('kind').notNull().default(''),
+    budget: text('budget').notNull().default(''),
+    timeline: text('timeline').notNull().default(''),
+    body: text('body').notNull(),
+    locale: text('locale').notNull().default('en'),
+    /** new | replied | archived */
+    status: text('status').notNull().default('new'),
+    /** Whether the notification email went out. */
+    emailed: boolean('emailed').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('messages_status_created_idx').on(t.status, t.createdAt)],
+);

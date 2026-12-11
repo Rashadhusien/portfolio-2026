@@ -19,7 +19,8 @@ function redis(): Redis | null {
 
 type Stored = { n: string; t: number };
 
-async function readCells(): Promise<GuestCell[]> {
+/** All cells straight from Redis (no cache), newest first. The dashboard reads this. */
+export async function readCells(): Promise<GuestCell[]> {
   const db = redis();
   if (!db) return [];
   const all = (await db.hgetall<Record<string, Stored>>(CELLS)) ?? {};
@@ -100,3 +101,12 @@ function pickSpot(taken: Set<string>): { x: number; y: number } | null {
   for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) if (free(x, y)) return { x, y };
   return null;
 }
+
+/** Removes one cell (dashboard). True when it was there. */
+export async function removeCell(x: number, y: number): Promise<boolean> {
+  const db = redis();
+  if (!db) return false;
+  return (await db.hdel(CELLS, `${x},${y}`)) > 0;
+}
+
+export const hasGuestbookStore = () => redis() !== null;
