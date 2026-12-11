@@ -3,11 +3,12 @@ import { Link } from '@/components/common/Link';
 import { SplitText } from '@/components/SplitText';
 import { BackgroundVideo } from '@/components/design/BackgroundVideo';
 import { Globe } from '@/components/design/Globe';
-import { getDict, localePath, type Locale } from '@/lib/dict';
+import { localePath, type Locale } from '@/lib/dict';
+import { getLiveDict } from '@/lib/settings/live';
 
 /** Server Component: the heading uses the CSS scroll reveal; only the video is a client island. */
-export function Contact({ locale }: { locale: Locale }) {
-  const { site, ui } = getDict(locale);
+export async function Contact({ locale }: { locale: Locale }) {
+  const { site, ui } = await getLiveDict(locale);
   const t = ui.contact;
 
   return (

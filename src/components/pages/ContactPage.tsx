@@ -3,6 +3,7 @@ import { ContactForm } from '@/components/contact/ContactForm';
 import { Footer } from '@/components/design/Footer';
 import { LifeGrid } from '@/components/design/LifeGrid';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLiveDict } from '@/lib/settings/live';
 import { buildMetadata } from '@/lib/metadata';
 
 export function contactMetadata(locale: Locale): Metadata {
@@ -18,8 +19,8 @@ export function whatsappWithText(base: string, text: string) {
   return `${base}?text=${encodeURIComponent(text)}`;
 }
 
-export function ContactPage({ locale }: { locale: Locale }) {
-  const { site, ui } = getDict(locale);
+export async function ContactPage({ locale }: { locale: Locale }) {
+  const { site, ui } = await getLiveDict(locale);
   const t = ui.contactPage;
 
   const options = [
