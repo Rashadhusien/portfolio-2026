@@ -14,6 +14,8 @@ export function localePath(locale: Locale, path: string): string {
 
 /** The same page in the other language. */
 export function switchLocalePath(locale: Locale, pathname: string): string {
-  if (locale === 'ar') return pathname.replace(/^\/ar(?=\/|$)/, '') || '/';
-  return localePath('ar', pathname);
+  // Prerendering the home page reports its path as "/index" (or "/ar/index"): that's "/".
+  const path = pathname.replace(/\/index$/, '') || '/';
+  if (locale === 'ar') return path.replace(/^\/ar(?=\/|$)/, '') || '/';
+  return localePath('ar', path);
 }
