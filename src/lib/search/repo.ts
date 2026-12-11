@@ -49,7 +49,7 @@ export async function adminSearch(db: AnyDb, query: string): Promise<SearchResul
   ]);
   return {
     roadmaps: rm.map((r) => ({ id: r.id, title: either(r.en, r.ar), sub: r.slug, href: `/admin/content/${r.id}` })),
-    episodes: ep.map((e) => ({ id: e.id, title: either(e.en, e.ar), sub: `${either(e.rEn, e.rAr)} · ${e.stage.replace('_', ' ')}`, href: `/admin/content/${e.roadmapId}` })),
+    episodes: ep.map((e) => ({ id: e.id, title: either(e.en, e.ar), sub: `${either(e.rEn, e.rAr)} · ${e.stage.replace('_', ' ')}`, href: `/admin/content/${e.roadmapId}/${e.id}` })),
     posts: ps.map((p) => ({ id: p.id, title: either(p.en, p.ar), sub: `${p.status} · ${p.date}`, href: `/admin/blog/${p.id}` })),
     messages: ms.map((m) => ({ id: m.id, title: m.name, sub: `${m.status} · ${m.body.slice(0, 60)}`, href: `/admin/inbox/${m.id}` })),
   };

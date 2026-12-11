@@ -12,6 +12,7 @@ export type Stage = (typeof STAGES)[number];
 export const CONTENT_TAG = 'content';
 
 const id = z.string().uuid().or(z.string().regex(/^[a-z0-9-]{8,64}$/));
+export const contentId = id;
 export const slug = z
   .string()
   .trim()
@@ -103,3 +104,41 @@ export const roadmapInput = z
 export type EpisodeInput = z.infer<typeof episodeInput>;
 export type NodeInput = z.infer<typeof nodeInput>;
 export type RoadmapInput = z.infer<typeof roadmapInput>;
+
+/* The dashboard edits one piece at a time (Phase 34): the roadmap's own fields, one topic, one episode. */
+
+export const roadmapMetaInput = z
+  .object({
+    id,
+    slug,
+    kind: z.enum(KINDS),
+    color: z.enum(COLORS),
+    titleEn: text(120),
+    titleAr: text(120),
+    summaryEn: text(600),
+    summaryAr: text(600),
+    playlistUrl: optionalUrl,
+    visible: z.boolean(),
+    position: z.coerce.number().int().min(0).max(999),
+  })
+  .refine((r) => r.titleEn || r.titleAr, { path: ['titleAr'], message: 'Give the roadmap a title' });
+
+export const topicInput = nodeInput.omit({ episodes: true, sourceKey: true }).extend({ roadmapId: id });
+
+export const episodeEdit = episodeInput
+  .omit({ sourceKey: true })
+  .extend({ roadmapId: id, nodeId: id })
+  .refine((e) => e.stage !== 'published' || e.youtubeId, { path: ['youtubeId'], message: 'A published episode needs its YouTube link' });
+
+/** Several episodes at once: a new stage, or another topic. */
+export const bulkInput = z
+  .object({ roadmapId: id, ids: z.array(id).min(1).max(200), stage: z.enum(STAGES).optional(), nodeId: id.optional() })
+  .refine((b) => Boolean(b.stage) !== Boolean(b.nodeId), { message: 'Pick a stage or a topic' });
+
+/** A new order: topics of a roadmap (no parent), or episodes of one topic. */
+export const orderInput = z.object({ roadmapId: id, nodeId: id.optional(), ids: z.array(id).min(1).max(200) });
+
+export type RoadmapMetaInput = z.infer<typeof roadmapMetaInput>;
+export type TopicInput = z.infer<typeof topicInput>;
+export type EpisodeEdit = z.infer<typeof episodeEdit>;
+export type BulkInput = z.infer<typeof bulkInput>;
