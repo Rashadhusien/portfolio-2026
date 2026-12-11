@@ -179,9 +179,9 @@
 
 ---
 
-## Phase 27 — الأساس: database ودخول وأمان 🔐 (🔧 الكود جاهز · مستني Neon و GitHub · branch `phase-27`)
+## Phase 27 — الأساس: database ودخول وأمان 🔐 (✅ اتعمل · branch `phase-27`)
 
-- [ ] ⏳ **Neon** من Vercel Marketplace (`vercel integration add`)، مع branch لكل preview. و `vercel env pull` للتطوير.
+- [x] **Neon** (branch `production` للموقع و `preview` للـ preview) (`vercel integration add`)، مع branch لكل preview. و `vercel env pull` للتطوير.
 - [x] **Drizzle:** الـ schema، وأول migration، و `npm run db:migrate` و `npm run db:studio`.
 - [x] **Seed:** (`npm run db:seed`، للإعدادات دلوقتي) سكريبت بيقرا `data.ts` و `data.ar.ts` الحاليين ويكتبهم في الـ database مرة واحدة، فمفيش حاجة تتكتب من الأول.
 - [x] **Better Auth** بـ GitHub والـ allowlist، و `proxy.ts`، و `requireAdmin()` في DAL، و `server-only`.
@@ -191,11 +191,14 @@
 - [x] **Tests:** (`npm test`: الـ migration على PGlite، والـ allowlist، وإن كل action بيبدأ بـ `assertAdmin()`) للـ DAL (اللي مش admin بيترفض) ولكل action بيكتب.
 - [x] **CLAUDE.md:** قواعد الـ backend (كل action بيبدأ بـ `requireAdmin()`، و Zod، و `updateTag`).
 
-- [ ] ⏳ **تجربة حقيقية:** الدخول بحسابك، وحساب تاني يترفض، والحفظ يغيّر الموقع (محتاج Neon و GitHub OAuth app).
+- [x] **تجربة حقيقية:** الدخول بحسابك، وحساب تاني يترفض، والحفظ يغيّر الموقع (محتاج Neon و GitHub OAuth app).
 
 **خلص لما:** تدخل بحسابك وحساب تاني يترفض، وتغيّر حالة "متاح للشغل" فتتغير في الموقع في ثواني، و PageSpeed للموبايل ما ينزلش، والـ JS بتاع الزوار ما يزيدش.
 
-## Phase 28 — صفحة المحتوى: roadmaps وسلاسل 🗺️🎬 (5–6 أيام بعد 27)
+## Phase 28 — صفحة المحتوى: roadmaps وسلاسل 🗺️🎬 (🔧 اتعمل · branch `phase-28`)
+
+**اللي اتعمل:** جداول `roadmaps` و `roadmap_nodes` و `episodes`، و `npm run content:sync` بيقرا `D:\cody` (كورس BioPerl، و DSA، و 4 سلاسل شورتس)، وشاشة `/admin/content` (لينك YouTube بيخلي الحلقة "نزلت" لوحده)، والصفحات `/content` و `/content/[roadmap]` و `/content/[roadmap]/[episode]` بالعربي والإنجليزي، والـ sitemap.
+**لسه:** RSS لآخر فيديو (بنستخدم آخر حلقة متعلّمة "نزلت" بدله)، ونسخ الكود، وصورة OG لكل حلقة، والـ quiz والـ badge والبحث.
 
 > بتحل محل Phase 14 (مركز المحتوى) وبتشملها. بتتبني على الـ database من الأول.
 

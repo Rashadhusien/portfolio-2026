@@ -5,6 +5,7 @@ import { signOut } from '@/lib/actions/admin-auth';
 
 const NAV = [
   { href: '/admin', label: 'Overview', icon: '◧' },
+  { href: '/admin/content', label: 'Content', icon: '▶' },
   { href: '/admin/settings', label: 'Settings', icon: '⚙' },
 ];
 
@@ -23,7 +24,7 @@ export function AdminShell({ admin, active, children }: { admin: Admin; active: 
             <Link
               key={n.href}
               href={n.href}
-              aria-current={active === n.href ? 'page' : undefined}
+              aria-current={active === n.href || (n.href !== '/admin' && active.startsWith(n.href)) ? 'page' : undefined}
               className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold aria-[current=page]:bg-ink aria-[current=page]:text-paper mouse:hover:bg-tone-200"
             >
               <span aria-hidden>{n.icon}</span>
@@ -59,7 +60,7 @@ export function AdminShell({ admin, active, children }: { admin: Admin; active: 
           <Link
             key={n.href}
             href={n.href}
-            aria-current={active === n.href ? 'page' : undefined}
+            aria-current={active === n.href || (n.href !== '/admin' && active.startsWith(n.href)) ? 'page' : undefined}
             className="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted aria-[current=page]:text-red"
           >
             <span aria-hidden className="text-lg leading-none">

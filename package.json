@@ -15,7 +15,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "db:studio": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs studio",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.mts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "content:sync": "tsx --env-file-if-exists=.env.local scripts/content-sync.mts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
