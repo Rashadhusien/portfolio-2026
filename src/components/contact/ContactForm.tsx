@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState, type FormEvent } from 'react';
+import { useActionState, useEffect, useOptimistic, useState, type FormEvent } from 'react';
 import { sendContactMessage, type ContactState } from '@/lib/actions/contact';
 import { validateContact, type ContactErrors } from '@/lib/contact-rules';
 import { useDict } from '@/lib/i18n-client';
@@ -41,6 +41,13 @@ export function ContactForm() {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, {
     status: 'idle',
   });
+  // "Sent ✓" shows as soon as the message passes the checks; if the server then says no, the
+  // form comes back with what was typed and the reason.
+  const [shown, showSent] = useOptimistic<ContactState, ContactState>(state, (_now, next) => next);
+  const send = (data: FormData) => {
+    showSent({ status: 'ok' });
+    return action(data);
+  };
   const [startedAt, setStartedAt] = useState('');
   const [formKey, setFormKey] = useState(0);
   const [dismissed, setDismissed] = useState<ContactState | null>(null);
@@ -68,20 +75,21 @@ export function ContactForm() {
     return () => clearTimeout(id);
   }, [formKey]);
 
-  if (state.status === 'ok' && state !== dismissed) {
+  if (shown.status === 'ok' && shown !== dismissed) {
     return (
-      <div className="bg-teal flex min-h-[28rem] flex-col justify-between rounded-[var(--radius-cam)] p-8 text-white md:p-10">
+      <div role="status" className="bg-teal flex min-h-[28rem] flex-col justify-between rounded-[var(--radius-cam)] p-8 text-white md:p-10">
         <span className="bg-mustard grid size-12 place-items-center rounded-full text-2xl text-ink">✓</span>
         <div>
           <h2 className="heading-2 leading-tight font-semibold">{t.success.title}</h2>
           <p className="mt-3 text-lg text-white/85">{t.success.text}</p>
           <button
             type="button"
+            disabled={pending}
             onClick={() => {
               setDismissed(state);
               setFormKey((k) => k + 1);
             }}
-            className="bg-paper text-ink mt-8 rounded-full px-5 py-2.5 text-sm font-semibold uppercase"
+            className="bg-paper text-ink mt-8 min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold uppercase disabled:opacity-60"
           >
             {t.success.again}
           </button>
@@ -106,7 +114,7 @@ export function ContactForm() {
   return (
     <form
       key={formKey}
-      action={action}
+      action={send}
       onSubmit={checkFirst}
       noValidate
       className="bg-paper border-line space-y-8 rounded-[var(--radius-cam)] border p-6 md:p-10"
