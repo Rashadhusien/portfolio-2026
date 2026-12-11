@@ -15,6 +15,7 @@ const CARDS = [
   { href: '/admin/chat', title: 'Chat', body: 'The questions the chat button answers.' },
   { href: '/admin/guestbook', title: 'Guestbook', body: 'Names on the board. Remove anything that shouldn’t be there.' },
   { href: '/admin/settings', title: 'Settings', body: 'Available for work, the “Currently” card and the /now page.' },
+  { href: '/admin/stats', title: 'Numbers', body: 'Messages per week, episodes out, posts, and a link to Vercel Analytics.' },
 ];
 
 export default async function AdminHome() {
@@ -47,7 +48,17 @@ export default async function AdminHome() {
         ))}
       </div>
 
-      <h2 className="mt-10 text-sm font-semibold tracking-wide text-ink-muted uppercase">Recent changes</h2>
+      {admin.passkeys === 0 && (
+        <Link href="/admin/security" className="mt-4 block rounded-2xl border border-mustard bg-mustard-soft p-5 text-ink mouse:hover:border-red">
+          <h2 className="font-semibold">Add a passkey →</h2>
+          <p className="mt-1 text-sm">Sign-in is GitHub only for now. A passkey adds a second step that a stolen GitHub login can’t pass.</p>
+        </Link>
+      )}
+
+      <div className="mt-10 flex items-center justify-between gap-3">
+        <h2 className="text-sm font-semibold tracking-wide text-ink-muted uppercase">Recent changes</h2>
+        <Link href="/admin/activity" className="inline-flex min-h-11 items-center text-sm font-semibold text-red-ink">All activity →</Link>
+      </div>
       {recent.length === 0 ? (
         <p className="mt-3 text-sm">Nothing yet.</p>
       ) : (

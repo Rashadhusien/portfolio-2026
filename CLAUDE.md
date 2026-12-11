@@ -20,6 +20,8 @@ Most visitors are on phones. Every new or changed section, page, animation or to
 - **Public pages stay static.** They read through `unstable_cache` with a tag (e.g. `getSiteSettings()`), and fall back to `src/lib/data*.ts` when there is no database. Admin saves call `updateTag(tag)`.
 - **Every admin server action starts with `await assertAdmin()`, every admin page with `await requireAdmin()`** (`src/lib/auth/dal.ts`). `src/proxy.ts` is only a cookie check. `npm test` fails if an `admin-*` action skips it.
 - **Every input is checked with Zod on the server**; links go through `safeHref` (site paths or https only).
+- **Sign-in is GitHub, then a passkey** once the account has one (`src/lib/auth/second-factor*.ts`): `getAdmin()` refuses a GitHub-only session then, and passkeys are removed only through `deletePasskeyAction`.
+- **Backups:** `.github/workflows/backup.yml` (weekly, restore-tested, encrypted since the repo is public). Never print data or row counts in its logs.
 - **Every admin write adds an `audit_log` row.** Rate limits: `isRateLimited()` in `src/lib/ratelimit.ts`.
 - **Admin code stays in `src/app/(admin)` and `src/components/admin`**: nothing from there is imported by public pages.
 - **Secrets only in env** (see `.env.example`), never `NEXT_PUBLIC_`.

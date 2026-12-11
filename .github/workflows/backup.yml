@@ -1,0 +1,94 @@
+# Weekly database backup, with a restore test every time.
+#
+# The repo is public: anyone signed in to GitHub can download a run's files and read its logs.
+# So the dump is encrypted (AES-256, passphrase in BACKUP_PASSPHRASE) before it is uploaded,
+# and the logs print no data and no row counts, only whether the restore matched.
+#
+# Secrets (Settings → Secrets and variables → Actions):
+#   BACKUP_DATABASE_URL  the production Neon URL, direct (not -pooler)
+#   BACKUP_PASSPHRASE    a long random passphrase, also kept in your password manager
+#
+# Restore by hand:
+#   gpg --decrypt backup.dump.gpg > backup.dump
+#   pg_restore --no-owner --no-privileges -d "<empty database url>" backup.dump
+name: Backup
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # Sundays, 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      restore:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: restore-test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SOURCE: ${{ secrets.BACKUP_DATABASE_URL }}
+      PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      RESTORED: postgresql://postgres:restore-test@localhost:5432/postgres
+    steps:
+      - name: Check the secrets
+        run: |
+          if [ -z "$SOURCE" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::error::Add BACKUP_DATABASE_URL and BACKUP_PASSPHRASE in the repo's Actions secrets."
+            exit 1
+          fi
+
+      - name: Postgres 18 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-18 > /dev/null
+
+      - name: Dump
+        run: |
+          /usr/lib/postgresql/18/bin/pg_dump "$SOURCE" --format=custom --no-owner --no-privileges --file=backup.dump
+          echo "Dump size: $(du -h backup.dump | cut -f1)"
+
+      - name: Restore into an empty Postgres and compare
+        run: |
+          BIN=/usr/lib/postgresql/18/bin
+          $BIN/pg_restore --no-owner --no-privileges --exit-on-error -d "$RESTORED" backup.dump
+          counts() {
+            $BIN/psql "$1" -At -c "select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE' order by 1" |
+              while read -r t; do echo "$t $($BIN/psql "$1" -At -c "select count(*) from \"$t\"")"; done
+          }
+          counts "$SOURCE" > source.txt
+          counts "$RESTORED" > restored.txt
+          if ! cmp -s source.txt restored.txt; then
+            echo "::error::The restored copy doesn't match the database (it may have changed during the dump; run again)."
+            exit 1
+          fi
+          echo "Restore OK: $(wc -l < source.txt) tables, same rows."
+          rm source.txt restored.txt
+
+      - name: Encrypt
+        run: |
+          printf '%s' "$PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output backup.dump.gpg backup.dump
+          shred -u backup.dump
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_number }}
+          path: backup.dump.gpg
+          retention-days: 90
+          if-no-files-found: error

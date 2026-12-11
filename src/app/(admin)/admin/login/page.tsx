@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getAdmin } from '@/lib/auth/dal';
-import { signInWithGithub } from '@/lib/actions/admin-auth';
+import { PasskeyStep } from '@/components/admin/PasskeyStep';
+import { signInWithGithub, signOut } from '@/lib/actions/admin-auth';
+import { getAuthState } from '@/lib/auth/dal';
 
 export const metadata: Metadata = { title: 'Sign in' };
 
@@ -11,7 +12,8 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (await getAdmin()) redirect('/admin');
+  const state = await getAuthState();
+  if (state && 'admin' in state) redirect('/admin');
   const { error } = await searchParams;
   // Better Auth sends its own codes (e.g. a GitHub account that is not on the list).
   const message = error ? (ERRORS[error] ?? 'This account cannot open the dashboard.') : null;
@@ -26,6 +28,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {message}
           </p>
         )}
+        {state && 'pending' in state ? (
+          <>
+            <p className="mt-4 text-sm">
+              Signed in with GitHub as <b className="font-semibold">{state.pending.name}</b>. One more step: your passkey.
+            </p>
+            <PasskeyStep />
+            <form action={signOut} className="mt-3">
+              <button className="inline-flex min-h-11 w-full items-center justify-center text-sm font-semibold text-ink-muted underline underline-offset-4">Not you? Sign out</button>
+            </form>
+          </>
+        ) : (
         <form action={signInWithGithub} className="mt-6">
           <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 font-semibold text-paper mouse:hover:bg-red mouse:hover:text-on-red">
             <svg aria-hidden viewBox="0 0 16 16" className="size-5 fill-current">
@@ -34,6 +47,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Sign in with GitHub
           </button>
         </form>
+        )}
       </div>
     </main>
   );

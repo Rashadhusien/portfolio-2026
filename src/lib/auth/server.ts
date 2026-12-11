@@ -6,6 +6,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { getDb } from '@/db';
 import { account, authSchema } from '@/db/schema';
 import { adminGithubIds, isAdminAccount } from './admins';
+import { afterPasskeyAdded, guardPasskeyRoutes, markSecondFactor, passkeyAuth } from './second-factor';
 
 /** True when the user has a GitHub account on the admin list. */
 export async function userIsAdmin(userId: string): Promise<boolean> {
@@ -33,6 +34,7 @@ function create() {
     // Never join a GitHub sign-in to another user by matching email.
     account: { accountLinking: { enabled: false } },
     session: {
+      additionalFields: { secondFactor: { type: 'boolean', required: false, defaultValue: false, input: false } },
       expiresIn: 60 * 60 * 24 * 7, // a week
       updateAge: 60 * 60 * 24, // refreshed at most once a day
     },
@@ -49,11 +51,12 @@ function create() {
       },
       session: {
         create: {
-          before: async (s) => ((await userIsAdmin(s.userId)) ? undefined : false),
+          before: async (s, ctx) => ((await userIsAdmin(s.userId)) ? markSecondFactor(s, ctx) : false),
         },
       },
     },
-    plugins: [nextCookies()],
+    hooks: { before: guardPasskeyRoutes, after: afterPasskeyAdded },
+    plugins: [passkeyAuth(), nextCookies()],
   });
 }
 
