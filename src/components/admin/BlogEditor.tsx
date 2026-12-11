@@ -79,13 +79,24 @@ export function BlogEditor({ id, initial, justSaved }: { id: string; initial: Po
 
       <section className="space-y-4">
         <div role="radiogroup" aria-label="Status" className="bg-ink/5 grid grid-cols-3 gap-1 rounded-xl p-1 md:inline-grid">
-          {MODES.map((m) => (
+          {MODES.map((m, i) => (
             <button
               key={m.v}
               type="button"
               role="radio"
               aria-checked={mode === m.v}
+              tabIndex={mode === m.v ? 0 : -1}
               onClick={() => setMode(m.v)}
+              onKeyDown={(ev) => {
+                // Arrow keys move between the choices, as in any radio group (Arabic pages read right to left).
+                const rtl = getComputedStyle(ev.currentTarget).direction === 'rtl';
+                const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
+                if (!step) return;
+                ev.preventDefault();
+                const next = MODES[(i + step + MODES.length) % MODES.length];
+                setMode(next.v);
+                (ev.currentTarget.parentElement?.children[MODES.indexOf(next)] as HTMLElement | undefined)?.focus();
+              }}
               className="aria-checked:bg-paper-raised aria-checked:text-red-ink min-h-11 rounded-lg px-3 text-sm font-semibold aria-checked:shadow-sm md:px-5"
             >
               {m.label}

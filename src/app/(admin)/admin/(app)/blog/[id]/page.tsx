@@ -55,7 +55,7 @@ export default async function PostEditPage({ params, searchParams }: { params: P
               action={deletePostAction}
               fields={{ id: post.id }}
               title="Delete this post?"
-              description="It goes from the site and the dashboard for good, in both languages."
+              description="It leaves the site in both languages and waits in the trash for 30 days, in case you want it back."
               trigger={
                 <Button variant="outline" size="icon" className="text-red-ink" aria-label="Delete post">
                   <Trash2 />

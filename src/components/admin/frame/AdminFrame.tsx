@@ -1,9 +1,11 @@
 'use client';
 
 import { Ellipsis, Search } from 'lucide-react';
+import { FlashToast } from '../FlashToast';
+import { TrashUndo } from '../TrashUndo';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { NAV, isCurrent } from '../nav';
 import { Separator } from '../ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger, useSidebar } from '../ui/sidebar';
@@ -50,6 +52,10 @@ export function AdminFrame({ admin, unread, defaultOpen, children }: { admin: Fr
       <Frame admin={admin} unread={unread}>
         {children}
       </Frame>
+      <Suspense fallback={null}>
+        <TrashUndo />
+        <FlashToast />
+      </Suspense>
     </SidebarProvider>
   );
 }

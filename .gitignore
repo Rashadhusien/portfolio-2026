@@ -28,3 +28,7 @@ npm-debug.log*
 
 # mobile audit screenshots
 /.mobile-audit
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -7,7 +7,8 @@ import { getDb } from '@/db';
 import { assertAdmin } from '@/lib/auth/dal';
 import { renderMarkdown } from '@/lib/markdown/render';
 import { filePosts } from '@/lib/posts/files';
-import { deletePost, importPosts, savePost } from '@/lib/posts/repo';
+import { importPosts, savePost } from '@/lib/posts/repo';
+import { purgeTrash, trashPost } from '@/lib/trash/repo';
 import { MAX_BODY, POSTS_TAG, postInput } from '@/lib/posts/schema';
 import { isRateLimited } from '@/lib/ratelimit';
 import type { SaveState } from './admin-settings';
@@ -52,9 +53,11 @@ export async function deletePostAction(formData: FormData) {
   const admin = await assertAdmin().catch(() => null);
   if (!admin) redirect('/admin/login');
   if (await isRateLimited('adminWrite', admin.userId)) redirect('/admin/blog?error=busy');
-  await deletePost(getDb(), String(formData.get('id') ?? ''), admin.userId);
+  const db = getDb();
+  const t = await trashPost(db, String(formData.get('id') ?? ''), admin.userId);
+  await purgeTrash(db).catch(() => 0);
   updateTag(POSTS_TAG);
-  redirect('/admin/blog?done=deleted');
+  redirect(`/admin/blog?done=deleted${t ? `&trashed=${t}` : ''}`);
 }
 
 /** Copies the posts written in the code into the database, so they can be edited here. */

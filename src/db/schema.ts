@@ -230,3 +230,24 @@ export const posts = pgTable(
   },
   (t) => [index('posts_date_idx').on(t.date)],
 );
+
+/**
+ * The 30-day trash: a deleted post, episode (with its lesson), message or project is kept here as a
+ * copy of its row, so it can be put back. Copies older than 30 days are removed (src/lib/trash).
+ */
+export const trash = pgTable(
+  'trash',
+  {
+    id: text('id').primaryKey(),
+    /** post | episode | message | project */
+    kind: text('kind').notNull(),
+    /** The id (or, for a project, the slug) it had. */
+    itemId: text('item_id').notNull(),
+    title: text('title').notNull().default(''),
+    /** The row as it was (a project: { item, index }). */
+    data: jsonb('data').notNull(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedBy: text('deleted_by').references(() => user.id, { onDelete: 'set null' }),
+  },
+  (t) => [index('trash_deleted_at_idx').on(t.deletedAt)],
+);

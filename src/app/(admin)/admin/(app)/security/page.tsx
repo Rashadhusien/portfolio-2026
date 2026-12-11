@@ -11,9 +11,8 @@ import { requireAdmin } from '@/lib/auth/dal';
 
 export const metadata: Metadata = { title: 'Security' };
 
-export default async function SecurityPage({ searchParams }: { searchParams: Promise<{ done?: string; error?: string }> }) {
+export default async function SecurityPage() {
   const admin = await requireAdmin();
-  const { done, error } = await searchParams;
   const keys = await getDb()
     .select({ id: passkey.id, name: passkey.name, createdAt: passkey.createdAt, deviceType: passkey.deviceType, backedUp: passkey.backedUp })
     .from(passkey)
@@ -24,8 +23,6 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
     <>
       <h1 className="font-display text-3xl font-semibold md:text-4xl">Security</h1>
       <p className="mt-2 text-ink-muted">Sign-in is GitHub, then a passkey. Without a passkey, GitHub alone opens the dashboard.</p>
-      {done === 'removed' && <p role="status" className="mt-4 rounded-lg bg-teal-soft px-3 py-2 text-sm text-ink">Passkey removed.</p>}
-      {error === 'busy' && <p role="alert" className="mt-4 rounded-lg bg-red-soft px-3 py-2 text-sm text-red-ink">Too many changes. Wait a few minutes.</p>}
 
       <section className="mt-6 rounded-2xl border border-line bg-paper-raised p-5">
         <h2 className="font-semibold">

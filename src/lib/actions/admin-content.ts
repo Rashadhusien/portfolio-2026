@@ -6,8 +6,9 @@ import { redirect } from 'next/navigation';
 import type { z } from 'zod';
 import { getDb } from '@/db';
 import { assertAdmin } from '@/lib/auth/dal';
-import { bulkEpisodes, createEpisode, createTopic, deleteEpisode, deleteTopic, orderEpisodes, orderTopics, saveEpisode, saveRoadmapMeta, saveTopic } from '@/lib/content/edit';
+import { bulkEpisodes, createEpisode, createTopic, deleteTopic, orderEpisodes, orderTopics, saveEpisode, saveRoadmapMeta, saveTopic } from '@/lib/content/edit';
 import { deleteRoadmap, saveLesson, saveRoadmap } from '@/lib/content/repo';
+import { purgeTrash, trashEpisode } from '@/lib/trash/repo';
 import { lf, MAX_BODY } from '@/lib/posts/schema';
 import { bulkInput, CONTENT_TAG, contentId, episodeEdit, orderInput, roadmapInput, roadmapMetaInput, topicInput } from '@/lib/content/schema';
 import { isRateLimited } from '@/lib/ratelimit';
@@ -188,9 +189,10 @@ export async function deleteEpisodeAction(formData: FormData): Promise<void> {
   const roadmapId = contentId.parse(formData.get('roadmapId'));
   const id = contentId.parse(formData.get('id'));
   const topic = String(formData.get('nodeId') ?? '');
-  await deleteEpisode(getDb(), roadmapId, id, admin.userId);
+  const t = await trashEpisode(getDb(), roadmapId, id, admin.userId);
+  await purgeTrash(getDb()).catch(() => 0);
   updateTag(CONTENT_TAG);
-  redirect(`/admin/content/${roadmapId}?${topic ? `topic=${encodeURIComponent(topic)}&` : ''}done=episode-deleted`);
+  redirect(`/admin/content/${roadmapId}?${topic ? `topic=${encodeURIComponent(topic)}&` : ''}done=episode-deleted${t ? `&trashed=${t}` : ''}`);
 }
 
 export type BulkState = { status: 'saved'; message: string } | { status: 'error'; message: string };

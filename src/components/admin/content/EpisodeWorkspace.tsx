@@ -244,11 +244,11 @@ export function EpisodeWorkspace({
 
         <details className="border-line rounded-2xl border p-4">
           <summary className="text-red-ink min-h-11 cursor-pointer content-center font-semibold">Delete this episode</summary>
-          <form action={deleteEpisodeAction} className="mt-3 space-y-3" onSubmit={(ev) => !window.confirm('Delete this episode and its lesson? It can’t be undone.') && ev.preventDefault()}>
+          <form action={deleteEpisodeAction} className="mt-3 space-y-3" >
             <input type="hidden" name="roadmapId" value={e.roadmapId} />
             <input type="hidden" name="nodeId" value={initial.nodeId} />
             <input type="hidden" name="id" value={e.id} />
-            <p className="text-sm">The episode and its written lesson go. It can’t be undone.</p>
+            <p className="text-sm">The episode and its written lesson go to the trash. You can put them back for 30 days.</p>
             <Button variant="destructive" size="lg">
               <Trash2 /> Delete episode
             </Button>
