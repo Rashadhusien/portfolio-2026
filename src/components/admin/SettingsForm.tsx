@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { useSaveToast } from './useSaveToast';
 import { saveSettings, type SaveState } from '@/lib/actions/admin-settings';
 import type { LocaleSettings, NowEntry, NowItem, SiteSettings } from '@/lib/settings/schema';
 
@@ -119,6 +120,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   const [value, setValue] = useState<SiteSettings>(initial);
   const [lang, setLang] = useState<Lang>('en');
   const [state, action, pending] = useActionState<SaveState, FormData>(saveSettings, { status: 'idle' });
+  useSaveToast(state);
 
   const mismatch = value.en.now.length !== value.ar.now.length || value.en.nowEntries.length !== value.ar.nowEntries.length;
 
@@ -171,7 +173,6 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           {pending ? 'Saving…' : 'Save'}
         </button>
         <p aria-live="polite" className="text-sm">
-          {state.status === 'saved' && 'Saved. The site is updated.'}
           {state.status === 'error' && <span className="text-red-ink">{state.message}</span>}
         </p>
         {state.status === 'error' && state.issues && (

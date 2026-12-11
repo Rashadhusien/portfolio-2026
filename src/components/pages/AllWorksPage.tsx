@@ -4,6 +4,7 @@ import { Footer } from '@/components/design/Footer';
 import { pad, WorkCard } from '@/components/work/WorkCard';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
+import { getLiveWorks } from '@/lib/projects/live';
 
 export function allWorksMetadata(locale: Locale): Metadata {
   const { ui } = getDict(locale);
@@ -11,8 +12,9 @@ export function allWorksMetadata(locale: Locale): Metadata {
 }
 
 /** /work: every project as a card (screenshots only; each project page plays its video). */
-export function AllWorksPage({ locale }: { locale: Locale }) {
-  const { works, ui } = getDict(locale);
+export async function AllWorksPage({ locale }: { locale: Locale }) {
+  const { ui } = getDict(locale);
+  const works = await getLiveWorks(locale);
   const t = ui.allWorks;
 
   return (

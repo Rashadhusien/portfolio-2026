@@ -6,6 +6,7 @@ import { LenisProvider } from '@/components/providers/LenisProvider';
 import { getDict, type Locale } from '@/lib/dict';
 import { liveStrings, type LiveStrings } from '@/lib/settings/apply';
 import { getSiteSettings } from '@/lib/settings/live';
+import { liveWorksForClient } from '@/lib/projects/live';
 import { themeInitScript } from '@/lib/theme';
 
 /** The <html> document shared by the English and Arabic root layouts. */
@@ -23,7 +24,7 @@ export async function RootDocument({
   children: ReactNode;
 }) {
   const { site, socialLinks } = getDict('en');
-  const live = liveStrings(await getSiteSettings(), locale);
+  const live = { ...liveStrings(await getSiteSettings(), locale), works: await liveWorksForClient(locale) };
   const personJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',

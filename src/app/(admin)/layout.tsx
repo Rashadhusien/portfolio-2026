@@ -3,7 +3,8 @@ import { headers } from 'next/headers';
 import { fontsEn } from '@/fonts/en';
 import { site } from '@/lib/data.common';
 import { themeInitScript } from '@/lib/theme';
-import '../globals.css';
+import './admin.css';
+import { Toaster } from '@/components/admin/ui/sonner';
 
 // Its own root layout: none of the public site's JS (GSAP, Lenis, menus) loads here.
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default async function AdminLayout({ children }: Readonly<{ children: Rea
       <body className="min-h-dvh bg-paper text-ink">
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
+        <Toaster />
       </body>
     </html>
   );

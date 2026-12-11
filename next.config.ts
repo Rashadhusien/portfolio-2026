@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   reactCompiler: { compilationMode: 'annotation' },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // Project screenshots uploaded from the dashboard.
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   experimental: {
     globalNotFound: true,

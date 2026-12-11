@@ -23,6 +23,8 @@ Most visitors are on phones. Every new or changed section, page, animation or to
 - **Every admin write adds an `audit_log` row.** Rate limits: `isRateLimited()` in `src/lib/ratelimit.ts`.
 - **Admin code stays in `src/app/(admin)` and `src/components/admin`**: nothing from there is imported by public pages.
 - **Secrets only in env** (see `.env.example`), never `NEXT_PUBLIC_`.
+- **Dashboard UI is shadcn/ui** in `src/components/admin/ui` (`components.json`; add with `npx shadcn@latest add …`). Its colours come from `src/app/(admin)/admin.css`, mapped to the site tokens, so no `dark:` classes. After adding a part, keep it to the mobile rules (44px, 16px inputs). Never use it in public pages.
+- **Uploads** go straight from the browser to Vercel Blob (public store `portfolio-media`) with a token from `/api/admin/upload`, which checks the admin first.
 
 ## Workflow
 

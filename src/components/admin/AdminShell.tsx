@@ -6,6 +6,7 @@ import { signOut } from '@/lib/actions/admin-auth';
 const NAV = [
   { href: '/admin', label: 'Overview', icon: '◧' },
   { href: '/admin/content', label: 'Content', icon: '▶' },
+  { href: '/admin/projects', label: 'Projects', icon: '◆' },
   { href: '/admin/portfolio', label: 'Portfolio', icon: '▦' },
   { href: '/admin/settings', label: 'Settings', icon: '⚙' },
 ];
