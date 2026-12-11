@@ -25,6 +25,7 @@ Most visitors are on phones. Every new or changed section, page, animation or to
 - **Secrets only in env** (see `.env.example`), never `NEXT_PUBLIC_`.
 - **Dashboard UI is shadcn/ui** in `src/components/admin/ui` (`components.json`; add with `npx shadcn@latest add …`). Its colours come from `src/app/(admin)/admin.css`, mapped to the site tokens, so no `dark:` classes. After adding a part, keep it to the mobile rules (44px, 16px inputs). Never use it in public pages.
 - **Blog posts** live in the `posts` table (`src/lib/posts`), in **Markdown, not MDX**: render with `renderMarkdown` (`src/lib/markdown`), which drops HTML and checks links and pictures. `src/content/blog/*.md` is the fallback before the import.
+- **Episode lessons** are Markdown in `episodes.lesson_ar` / `lesson_en`, kept out of `readTrees` (read with `getLesson`). Their source is `lesson.md` (and optional `lesson.en.md`) next to each episode in D:\cody; `content:sync` copies one only into an empty lesson, so dashboard edits win.
 - **Uploads** go straight from the browser to Vercel Blob (public store `portfolio-media`) with a token from `/api/admin/upload`, which checks the admin first.
 
 ## Workflow

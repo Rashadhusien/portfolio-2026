@@ -31,7 +31,7 @@ const CALLOUT: Record<string, { label: string; className: string; icon: string }
 function Callout({ kind, children }: { kind: string; children: ReactNode }) {
   const c = CALLOUT[kind] ?? CALLOUT.note;
   return (
-    <aside role="note" data-callout={kind} className={`my-8 rounded-[var(--radius-card)] border-s-4 px-5 py-1 ${c.className}`}>
+    <aside role="note" data-callout={kind} className={`text-ink my-8 rounded-[var(--radius-card)] border-s-4 px-5 py-1 ${c.className}`}>
       <span aria-hidden className="float-start me-2 mt-5 font-mono text-sm font-semibold">
         {c.icon}
       </span>
@@ -97,5 +97,6 @@ export const proseComponents = {
       {...props}
     />
   ),
-  code: (props: ComponentProps<'code'>) => <code className="font-mono text-[0.9em]" {...props} />,
+  // ltr: math and code read left to right inside Arabic text.
+  code: (props: ComponentProps<'code'>) => <code dir="ltr" className="font-mono text-[0.9em]" {...props} />,
 };

@@ -150,6 +150,9 @@ export const episodes = pgTable(
     summaryEn: text('summary_en').notNull().default(''),
     summaryAr: text('summary_ar').notNull().default(''),
     youtubeId: text('youtube_id'),
+    /** The written lesson under the video (Markdown, see src/lib/markdown). Not part of readTrees. */
+    lessonEn: text('lesson_en').notNull().default(''),
+    lessonAr: text('lesson_ar').notNull().default(''),
     publishedAt: date('published_at'),
     durationSec: integer('duration_sec'),
     position: integer('position').notNull().default(0),

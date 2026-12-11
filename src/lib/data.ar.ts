@@ -606,6 +606,8 @@ export const ui: UI = {
     next: 'اللي بعده',
     back: 'كل الـ roadmaps',
     watchOnYoutube: 'اتفرج على YouTube',
+    lesson: 'الشرح مكتوب',
+    lessonOtherLang: 'الشرح مكتوب بالإنجليزي لحد دلوقتي.',
     roadmapMeta: (title: string) => `${title}: الـ roadmap والفيديوهات`,
   },
   contactPage: {

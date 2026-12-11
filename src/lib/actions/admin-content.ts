@@ -5,7 +5,8 @@ import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/db';
 import { assertAdmin } from '@/lib/auth/dal';
-import { deleteRoadmap, saveRoadmap } from '@/lib/content/repo';
+import { deleteRoadmap, saveLesson, saveRoadmap } from '@/lib/content/repo';
+import { lf, MAX_BODY } from '@/lib/posts/schema';
 import { CONTENT_TAG, roadmapInput } from '@/lib/content/schema';
 import { isRateLimited } from '@/lib/ratelimit';
 
@@ -73,4 +74,23 @@ export async function deleteRoadmapAction(formData: FormData): Promise<void> {
   await deleteRoadmap(getDb(), id, admin.userId);
   updateTag(CONTENT_TAG);
   redirect('/admin/content');
+}
+
+/** Saves the written lesson of one episode (Markdown, both languages). */
+export async function saveLessonAction(_prev: ContentSaveState, formData: FormData): Promise<ContentSaveState> {
+  const admin = await assertAdmin().catch(() => null);
+  if (!admin) return { status: 'error', message: 'Your session ended. Sign in again.' };
+  if (await isRateLimited('adminWrite', admin.userId)) return { status: 'error', message: 'Too many saves. Wait a few minutes.' };
+  const text = (k: string) => lf(String(formData.get(k) ?? '')).trim();
+  const lesson = { en: text('en'), ar: text('ar') };
+  if (lesson.en.length > MAX_BODY || lesson.ar.length > MAX_BODY) return { status: 'error', message: 'The lesson is too long.' };
+  const id = String(formData.get('id') ?? '');
+  try {
+    if (!(await saveLesson(getDb(), id, lesson, admin.userId))) return { status: 'error', message: 'This episode was deleted. Reload the page.' };
+  } catch (e) {
+    console.error('[admin] lesson save failed', e);
+    return { status: 'error', message: 'Saving failed. Try again.' };
+  }
+  updateTag(CONTENT_TAG);
+  return { status: 'saved', at: Date.now() };
 }

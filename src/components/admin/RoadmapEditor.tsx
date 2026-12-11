@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { createContext, useContext, useActionState, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Confirm } from './Confirm';
 import { Switch } from './ui/switch';
@@ -74,6 +74,19 @@ function Tools({ i, count, onMove, onRemove, what }: { i: number; count: number;
   );
 }
 
+/** Which episodes are saved, and which have a written lesson (for the "Written lesson" link). */
+const Lessons = createContext<{ saved: Set<string>; written: Set<string> }>({ saved: new Set(), written: new Set() });
+
+function LessonLink({ id }: { id: string }) {
+  const { saved, written } = useContext(Lessons);
+  if (!saved.has(id)) return <p className="text-ink-muted text-xs">Save the roadmap to write this episode’s lesson.</p>;
+  return (
+    <a href={`/admin/content/lesson/${id}`} className="border-line inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm font-semibold mouse:hover:border-red">
+      ✎ Written lesson {written.has(id) ? <span className="bg-teal-soft text-teal-ink rounded-full px-2 text-xs">written</span> : <span className="text-ink-muted text-xs">empty</span>}
+    </a>
+  );
+}
+
 function EpisodeEditor({ e, onChange, tools }: { e: EpisodeInput; onChange: (e: EpisodeInput) => void; tools: React.ReactNode }) {
   const set = <K extends keyof EpisodeInput>(k: K, v: EpisodeInput[K]) => onChange({ ...e, [k]: v });
   const [link, setLink] = useState(e.youtubeId ? `https://youtu.be/${e.youtubeId}` : '');
@@ -135,6 +148,7 @@ function EpisodeEditor({ e, onChange, tools }: { e: EpisodeInput; onChange: (e: 
           </Field>
         </div>
         <Pair label="Summary" long en={e.summaryEn} ar={e.summaryAr} onEn={(v) => set('summaryEn', v)} onAr={(v) => set('summaryAr', v)} max={2000} />
+        <LessonLink id={e.id} />
         {tools}
       </div>
     </details>
@@ -193,7 +207,8 @@ function NodeEditor({ n, index, onChange, tools }: { n: NodeInput; index: number
   );
 }
 
-export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
+export function RoadmapEditor({ initial, lessons }: { initial: RoadmapInput; lessons: { saved: string[]; written: string[] } }) {
+  const [lessonSets] = useState(() => ({ saved: new Set(lessons.saved), written: new Set(lessons.written) }));
   const [r, setR] = useState<RoadmapInput>(initial);
   const [state, action, pending] = useActionState<ContentSaveState, FormData>(saveRoadmapAction, { status: 'idle' });
   useSaveToast(state);
@@ -203,6 +218,7 @@ export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
   const missingEn = r.nodes.flatMap((n) => n.episodes).filter((e) => e.stage === 'published' && !e.titleEn).length;
 
   return (
+    <Lessons.Provider value={lessonSets}>
     <form action={action} className="mt-6 space-y-8">
       <input type="hidden" name="payload" value={JSON.stringify(r)} />
 
@@ -285,5 +301,6 @@ export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
         )}
       </div>
     </form>
+    </Lessons.Provider>
   );
 }
