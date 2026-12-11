@@ -30,8 +30,31 @@ export const session = pgTable(
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
+    /** True when a passkey sign-in followed the GitHub one (src/lib/auth/second-factor.ts). */
+    secondFactor: boolean('second_factor').notNull().default(false),
   },
   (t) => [index('session_user_idx').on(t.userId)],
+);
+
+/** Passkeys (WebAuthn), the second step after GitHub. Columns as @better-auth/passkey expects. */
+export const passkey = pgTable(
+  'passkey',
+  {
+    id: text('id').primaryKey(),
+    name: text('name'),
+    publicKey: text('public_key').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    credentialID: text('credential_id').notNull(),
+    counter: integer('counter').notNull(),
+    deviceType: text('device_type').notNull(),
+    backedUp: boolean('backed_up').notNull(),
+    transports: text('transports'),
+    createdAt: timestamp('created_at', { withTimezone: true }),
+    aaguid: text('aaguid'),
+  },
+  (t) => [index('passkey_user_idx').on(t.userId), index('passkey_credential_idx').on(t.credentialID)],
 );
 
 export const account = pgTable(
@@ -90,7 +113,7 @@ export const auditLog = pgTable(
   (t) => [index('audit_log_at_idx').on(t.at)],
 );
 
-export const authSchema = { user, session, account, verification };
+export const authSchema = { user, session, account, verification, passkey };
 
 // ── Content: roadmaps → nodes (topics / sections) → episodes (videos or parts of a series) ──
 // ids are text (UUIDs made by the editor), so a whole roadmap saves in one batch.

@@ -3,20 +3,34 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { hasDb } from '@/db';
+import { passkeyCount } from './second-factor';
 import { getAuth, userIsAdmin } from './server';
 
-export type Admin = { userId: string; name: string; image: string | null };
+export type Admin = { userId: string; name: string; image: string | null; passkeys: number };
+
+/** Signed in with GitHub, on the list, but the account has a passkey that wasn't used yet. */
+export type Pending = { userId: string; name: string };
 
 /**
  * Data Access Layer: the real check. proxy.ts only looks for a cookie; every admin page and
  * every admin server action calls requireAdmin() before it reads or writes anything.
  */
-export const getAdmin = cache(async (): Promise<Admin | null> => {
+export const getAuthState = cache(async (): Promise<{ admin: Admin } | { pending: Pending } | null> => {
   if (!hasDb()) return null;
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
   if (!(await userIsAdmin(session.user.id))) return null;
-  return { userId: session.user.id, name: session.user.name, image: session.user.image ?? null };
+  const passkeys = await passkeyCount(session.user.id);
+  // With a passkey on the account, a GitHub-only session is half way: it can only finish the sign-in.
+  if (passkeys > 0 && (session.session as { secondFactor?: boolean }).secondFactor !== true) {
+    return { pending: { userId: session.user.id, name: session.user.name } };
+  }
+  return { admin: { userId: session.user.id, name: session.user.name, image: session.user.image ?? null, passkeys } };
+});
+
+export const getAdmin = cache(async (): Promise<Admin | null> => {
+  const state = await getAuthState();
+  return state && 'admin' in state ? state.admin : null;
 });
 
 /** For pages: sends visitors without an admin session to the sign-in page. */

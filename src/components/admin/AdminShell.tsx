@@ -17,6 +17,9 @@ const NAV = [
   { href: '/admin/chat', label: 'Chat', icon: '💬', bar: false },
   { href: '/admin/guestbook', label: 'Guestbook', icon: '▣', bar: false },
   { href: '/admin/settings', label: 'Settings', icon: '⚙', bar: false },
+  { href: '/admin/stats', label: 'Numbers', icon: '▲', bar: false },
+  { href: '/admin/activity', label: 'Activity', icon: '☰', bar: false },
+  { href: '/admin/security', label: 'Security', icon: '⚿', bar: false },
 ];
 
 const isCurrent = (active: string, href: string) => active === href || (href !== '/admin' && active.startsWith(href));
