@@ -179,3 +179,28 @@ export const messages = pgTable(
   },
   (t) => [index('messages_status_created_idx').on(t.status, t.createdAt)],
 );
+
+/** Blog posts written in the dashboard (Markdown, both languages in one row). */
+export const posts = pgTable(
+  'posts',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull().unique(),
+    /** The date shown on the post, YYYY-MM-DD. */
+    date: text('date').notNull(),
+    tags: jsonb('tags').$type<string[]>().notNull().default([]),
+    /** draft | published */
+    status: text('status').notNull().default('draft'),
+    /** Published posts with a time in the future appear at that time. */
+    publishAt: timestamp('publish_at', { withTimezone: true }),
+    titleEn: text('title_en').notNull().default(''),
+    titleAr: text('title_ar').notNull().default(''),
+    descriptionEn: text('description_en').notNull().default(''),
+    descriptionAr: text('description_ar').notNull().default(''),
+    bodyEn: text('body_en').notNull().default(''),
+    bodyAr: text('body_ar').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('posts_date_idx').on(t.date)],
+);

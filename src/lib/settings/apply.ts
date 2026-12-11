@@ -13,6 +13,8 @@ export type LiveStrings = Pick<Dict, 'now' | 'nowPage'> & {
   portfolio?: LocalePortfolio;
   /** Set only when the dashboard changed the chat's questions. */
   faq?: FaqLocale;
+  /** Set only when the dashboard's posts differ from the ones in the code. */
+  posts?: { slug: string; title: string }[];
 };
 
 export function liveStrings(s: SiteSettings, locale: Locale): LiveStrings {

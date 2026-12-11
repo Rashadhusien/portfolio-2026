@@ -5,10 +5,11 @@ import { PageTransition } from '@/components/common/PageTransition';
 type Props = { params: Promise<{ slug: string }> };
 
 export const generateStaticParams = postSlugs;
-export const dynamicParams = false;
+// New posts from the dashboard render on first visit; planned ones appear within the hour.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return postMetadata('en', (await params).slug);
+  return await postMetadata('en', (await params).slug);
 }
 
 export default async function Page({ params }: Props) {

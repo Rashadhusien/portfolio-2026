@@ -1,12 +1,12 @@
 import NextLink from 'next/link';
 import { ViewTransition } from 'react';
-import { visiblePosts } from '@/content/blog/posts';
+import { visiblePosts } from '@/lib/posts/live';
 import { PostMeta } from '@/components/pages/BlogIndexPage';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 
 /** Home page: the latest posts as an editorial list. Renders nothing until a post is visible. */
-export function BlogTeaser({ locale }: { locale: Locale }) {
-  const posts = visiblePosts().slice(0, 3);
+export async function BlogTeaser({ locale }: { locale: Locale }) {
+  const posts = (await visiblePosts()).slice(0, 3);
   if (!posts.length) return null;
   const { ui } = getDict(locale);
   const t = ui.blog;
@@ -43,7 +43,7 @@ export function BlogTeaser({ locale }: { locale: Locale }) {
                 <p className="text-ink-muted mt-3 max-w-2xl leading-relaxed">{p.description[locale]}</p>
               </div>
               <div className="col-span-10 col-start-3 flex items-center justify-between gap-4 md:col-span-4 md:col-start-auto md:flex-col md:items-end">
-                <PostMeta locale={locale} slug={p.slug} date={p.date} />
+                <PostMeta locale={locale} slug={p.slug} minutes={p.minutes?.[locale]} date={p.date} />
                 <span
                   aria-hidden="true"
                   className="bg-ink text-paper group-hover:bg-red grid size-12 place-items-center rounded-full text-xl transition-[background-color,translate] group-hover:-translate-y-1 rtl:-scale-x-100"

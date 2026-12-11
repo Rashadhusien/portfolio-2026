@@ -14,6 +14,8 @@ export const RULES = {
   guestbook: { limit: 3, window: '10 m' },
   login: { limit: 10, window: '10 m' },
   adminWrite: { limit: 60, window: '10 m' },
+  // The editor's preview, about one call per pause in typing.
+  adminPreview: { limit: 300, window: '10 m' },
 } satisfies Record<string, Rule>;
 
 export type RuleName = keyof typeof RULES;

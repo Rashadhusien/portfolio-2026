@@ -1,14 +1,15 @@
-import { visiblePosts } from '@/content/blog/posts';
+import { visiblePosts } from '@/lib/posts/live';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** RSS 2.0 feed of the visible posts for one language. */
-export function rssFeed(locale: Locale): Response {
+export async function rssFeed(locale: Locale): Promise<Response> {
   const { site, ui } = getDict(locale);
   const blogUrl = `${site.url}${localePath(locale, '/blog')}`;
-  const items = visiblePosts()
+  const items = (await visiblePosts())
+    .filter((p) => !p.draft)
     .map((p) => {
       const url = `${site.url}${localePath(locale, `/blog/${p.slug}`)}`;
       return `    <item>

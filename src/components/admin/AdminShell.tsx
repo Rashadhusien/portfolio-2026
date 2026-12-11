@@ -12,6 +12,7 @@ const NAV = [
   { href: '/admin/inbox', label: 'Inbox', icon: '✉', bar: true },
   { href: '/admin/content', label: 'Content', icon: '▶', bar: true },
   { href: '/admin/projects', label: 'Projects', icon: '◆', bar: true },
+  { href: '/admin/blog', label: 'Blog', icon: '✎', bar: false },
   { href: '/admin/portfolio', label: 'Portfolio', icon: '▦', bar: false },
   { href: '/admin/chat', label: 'Chat', icon: '💬', bar: false },
   { href: '/admin/guestbook', label: 'Guestbook', icon: '▣', bar: false },

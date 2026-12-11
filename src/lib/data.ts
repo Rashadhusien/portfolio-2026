@@ -132,7 +132,7 @@ export const uses: UsesGroup[] = [
       { name: 'Next.js 16 & React 19', note: 'Server Components, with the React Compiler on.' },
       { name: 'Tailwind CSS 4', note: 'Light and dark themes from one set of tokens.' },
       { name: 'CSS scroll animations', note: 'Most motion runs in CSS; GSAP only for the intro and the menu.' },
-      { name: 'MDX & Shiki', note: 'Blog posts in both languages, with highlighted code.' },
+      { name: 'Markdown & Shiki', note: 'Blog posts in both languages, written in my own dashboard, with highlighted code.' },
       { name: 'Conway’s Game of Life', note: 'The living grid in the hero and the footer: code × biology.' },
     ],
   },

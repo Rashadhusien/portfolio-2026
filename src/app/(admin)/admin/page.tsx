@@ -9,6 +9,7 @@ import { countByStatus } from '@/lib/inbox/repo';
 
 const CARDS = [
   { href: '/admin/content', title: 'Content', body: 'Roadmaps, topics and episodes. Paste a YouTube link to publish one.' },
+  { href: '/admin/blog', title: 'Blog', body: 'Posts in both languages: drafts, planned posts and a live preview.' },
   { href: '/admin/projects', title: 'Projects', body: 'Case studies, screenshots and the order on the site.' },
   { href: '/admin/portfolio', title: 'Portfolio', body: 'Experience, learning, services, testimonials and uses.' },
   { href: '/admin/chat', title: 'Chat', body: 'The questions the chat button answers.' },
