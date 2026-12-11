@@ -62,7 +62,13 @@ export async function importFilePostsAction() {
   const admin = await assertAdmin().catch(() => null);
   if (!admin) redirect('/admin/login');
   if (await isRateLimited('adminWrite', admin.userId)) redirect('/admin/blog?error=busy');
-  const list = filePosts().map((p) => postInput.parse({ ...p, id: undefined, updatedAt: undefined }));
+  // A post that doesn't pass (e.g. its file is missing on the server) stops the import with a message.
+  const parsed = filePosts().map((p) => postInput.safeParse({ ...p, id: undefined, updatedAt: undefined }));
+  if (parsed.some((p) => !p.success)) {
+    console.error('[admin] file posts did not pass', parsed.flatMap((p) => (p.success ? [] : p.error.issues.map((i) => i.path.join('.')))));
+    redirect('/admin/blog?error=files');
+  }
+  const list = parsed.map((p) => p.data!);
   const added = await importPosts(getDb(), list, admin.userId);
   updateTag(POSTS_TAG);
   redirect(`/admin/blog?done=imported&n=${added}`);

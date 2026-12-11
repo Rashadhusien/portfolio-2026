@@ -23,7 +23,7 @@ function Status({ p }: { p: BlogPost }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>;
 }
 
-export default async function BlogAdminPage({ searchParams }: { searchParams: Promise<{ done?: string; n?: string }> }) {
+export default async function BlogAdminPage({ searchParams }: { searchParams: Promise<{ done?: string; n?: string; error?: string }> }) {
   const admin = await requireAdmin();
   const q = await searchParams;
   const list = await listPosts(getDb());
@@ -45,6 +45,11 @@ export default async function BlogAdminPage({ searchParams }: { searchParams: Pr
       {q.done === 'deleted' && (
         <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
           Post deleted.
+        </p>
+      )}
+      {q.error && (
+        <p role="alert" className="bg-red-soft text-red-ink mt-4 rounded-lg px-3 py-2 text-sm">
+          {q.error === 'files' ? 'The post files couldn’t be read on the server, so nothing was copied.' : 'Too many changes. Wait a few minutes.'}
         </p>
       )}
       {q.done === 'imported' && (

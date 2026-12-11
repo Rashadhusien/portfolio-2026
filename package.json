@@ -16,7 +16,8 @@
     "db:studio": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs studio",
     "db:seed": "tsx --env-file-if-exists=.env.local scripts/db-seed.mts",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
-    "content:sync": "tsx --env-file-if-exists=.env.local scripts/content-sync.mts"
+    "content:sync": "tsx --env-file-if-exists=.env.local scripts/content-sync.mts",
+    "content:copy": "tsx --env-file-if-exists=.env.local scripts/content-copy.mts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",

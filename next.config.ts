@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
+  // The blog's .md files are read at run time (import button, hourly refresh), so ship them with the server.
+  outputFileTracingIncludes: { '/**': ['./src/content/blog/**/*.md'] },
   poweredByHeader: false,
   turbopack: {
     root: path.join(__dirname),
