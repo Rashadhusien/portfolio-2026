@@ -1,7 +1,11 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useActionState, useEffect, useId, useState } from 'react';
+import { ImagePlus, Trash2 } from 'lucide-react';
+import Image from 'next/image';
+import { toast } from 'sonner';
+import { Button } from './ui/button';
+import { IMAGE_TYPES, uploadImage } from './uploadImage';
 import { Confirm } from './Confirm';
 import { Switch } from './ui/switch';
 import { useSaveToast } from './useSaveToast';
@@ -14,7 +18,7 @@ import { savePortfolioSection } from '@/lib/actions/admin-portfolio';
  */
 
 export type FieldSpec =
-  | { key: string; label: string; type: 'text' | 'textarea' | 'lines' | 'bool' | 'url'; hint?: string }
+  | { key: string; label: string; type: 'text' | 'textarea' | 'lines' | 'bool' | 'url' | 'image'; hint?: string }
   | { key: string; label: string; type: 'select'; options: readonly string[] }
   | { key: string; label: string; type: 'list'; fields: FieldSpec[]; title: string; blank: Item };
 
@@ -37,6 +41,49 @@ const label = (item: Item, title: string) => {
   return (v as string | undefined) ?? title;
 };
 
+/** A picture: upload one, or keep / type a /images/… path. */
+function ImageField({ spec, value, onChange }: { spec: FieldSpec; value: string; onChange: (v: unknown) => void }) {
+  const [busy, setBusy] = useState(false);
+  const id = useId();
+  return (
+    <div className="space-y-1.5">
+      <span className="text-ink-muted block text-xs font-semibold">{spec.label}</span>
+      <div className="flex items-center gap-3">
+        <div className="bg-paper border-line relative size-16 shrink-0 overflow-hidden rounded-full border">
+          {value && /^(\/images\/|https:\/\/)/.test(value) && <Image src={value} alt="" fill sizes="64px" className="object-cover" />}
+        </div>
+        <input
+          id={id}
+          type="file"
+          accept={IMAGE_TYPES}
+          className="sr-only"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
+            if (!f) return;
+            setBusy(true);
+            try {
+              onChange(await uploadImage('people', 'photo', f));
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : 'Upload failed');
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
+        <Button type="button" variant="outline" disabled={busy} onClick={() => document.getElementById(id)?.click()}>
+          <ImagePlus /> {busy ? 'Uploading…' : value ? 'Change photo' : 'Upload photo'}
+        </Button>
+        {value && (
+          <Button type="button" variant="ghost" onClick={() => onChange('')}>
+            Remove
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Field({ spec, value, onChange, rtl }: { spec: FieldSpec; value: unknown; onChange: (v: unknown) => void; rtl: boolean }) {
   const dir = rtl ? 'rtl' : 'ltr';
   if (spec.type === 'bool') {
@@ -47,6 +94,7 @@ function Field({ spec, value, onChange, rtl }: { spec: FieldSpec; value: unknown
       </label>
     );
   }
+  if (spec.type === 'image') return <ImageField spec={spec} value={String(value ?? '')} onChange={onChange} />;
   if (spec.type === 'list') {
     return <Items title={spec.title} fields={spec.fields} blank={spec.blank} items={(value as Item[]) ?? []} onChange={onChange} rtl={rtl} nested />;
   }

@@ -5,7 +5,12 @@ import type { Dict } from './dict-build';
 import { withLive, type LiveStrings } from './settings/apply';
 import { localePath, type Locale } from './locale';
 
-export type ClientDict = Dict & { locale: Locale; href: (path: string) => string };
+export type ClientDict = Dict & {
+  locale: Locale;
+  href: (path: string) => string;
+  /** The dashboard's changes to the chat, if any (applied when the chat loads). */
+  faqLive?: LiveStrings['faq'];
+};
 
 const DictContext = createContext<ClientDict | null>(null);
 
@@ -22,7 +27,7 @@ export function DictProvider({
   live?: LiveStrings;
   children: ReactNode;
 }) {
-  const value: ClientDict = { ...withLive(dict, live), locale, href: (path: string) => localePath(locale, path) };
+  const value: ClientDict = { ...withLive(dict, live), faqLive: live?.faq, locale, href: (path: string) => localePath(locale, path) };
   return <DictContext.Provider value={value}>{children}</DictContext.Provider>;
 }
 

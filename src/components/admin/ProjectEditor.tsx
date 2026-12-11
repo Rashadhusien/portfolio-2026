@@ -1,6 +1,5 @@
 'use client';
 
-import { upload } from '@vercel/blob/client';
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { useActionState, useEffect, useRef, useState } from 'react';
@@ -15,6 +14,7 @@ import { Label } from './ui/label';
 import { Switch } from './ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
+import { IMAGE_TYPES, uploadImage } from './uploadImage';
 import { useSaveToast } from './useSaveToast';
 
 /*
@@ -128,17 +128,10 @@ function GalleryEditor({ slug, gallery, onChange }: { slug: string; gallery: Pro
 
   const add = async (files: FileList | null) => {
     for (const f of Array.from(files ?? [])) {
-      if (f.size > 5 * 1024 * 1024) {
-        toast.error(`${f.name} is over 5 MB.`);
-        continue;
-      }
       setBusy((n) => n + 1);
       try {
-        const [blob, kind] = await Promise.all([
-          upload(`work/${slug || 'new'}/${f.name.replace(/[^\w.\-]+/g, '-')}`, f, { access: 'public', handleUploadUrl: '/api/admin/upload' }),
-          kindOf(f),
-        ]);
-        latest.current = [...latest.current, { src: blob.url, kind }];
+        const [src, kind] = await Promise.all([uploadImage('work', slug, f), kindOf(f)]);
+        latest.current = [...latest.current, { src, kind }];
         onChange(latest.current);
       } catch (e) {
         toast.error(e instanceof Error ? e.message : 'Upload failed');
@@ -188,7 +181,7 @@ function GalleryEditor({ slug, gallery, onChange }: { slug: string; gallery: Pro
           </li>
         ))}
       </ul>
-      <input ref={file} type="file" accept="image/webp,image/avif,image/png,image/jpeg" multiple className="sr-only" id="gallery-upload" onChange={(e) => add(e.target.files)} />
+      <input ref={file} type="file" accept={IMAGE_TYPES} multiple className="sr-only" id="gallery-upload" onChange={(e) => add(e.target.files)} />
       <Button type="button" variant="outline" size="lg" disabled={busy > 0} onClick={() => file.current?.click()}>
         <ImagePlus />
         {busy > 0 ? `Uploading ${busy}…` : 'Add screenshots'}

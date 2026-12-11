@@ -20,14 +20,16 @@ export function ChatButton() {
   const loading = useRef<Promise<void> | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const ar = d.locale === 'ar';
+  const faqLive = d.faqLive;
 
   const load = useCallback(() => {
     loading.current ??= Promise.all([
       import('./ChatPanel'),
       ar ? import('@/lib/faq.ar') : import('@/lib/faq'),
-    ]).then(([panel, faq]) => setLoaded({ Panel: panel.ChatPanel, faq: faq.faq }));
+      import('@/lib/faq-settings/apply'),
+    ]).then(([panel, faq, apply]) => setLoaded({ Panel: panel.ChatPanel, faq: apply.applyFaq(faq.faq, faqLive) }));
     return loading.current;
-  }, [ar]);
+  }, [ar, faqLive]);
 
   const close = useCallback(() => {
     setOpen(false);
