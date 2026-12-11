@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Footer } from '@/components/design/Footer';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 import { buildMetadata } from '@/lib/metadata';
 
 export function usesMetadata(locale: Locale): Metadata {
@@ -10,8 +11,9 @@ export function usesMetadata(locale: Locale): Metadata {
 
 const groupColors = ['bg-red text-on-red', 'bg-teal text-white', 'bg-mustard text-ink', 'bg-ink text-paper', 'bg-teal text-white'];
 
-export function UsesPage({ locale }: { locale: Locale }) {
-  const { uses, ui } = getDict(locale);
+export async function UsesPage({ locale }: { locale: Locale }) {
+  const { ui } = getDict(locale);
+  const { uses } = await getLivePortfolio(locale);
   const t = ui.usesPage;
 
   return (
