@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/common/Button';
 import { CountUp } from '@/components/design/CountUp';
+import { PhotoCells } from '@/components/design/PhotoCells';
 import { SplitText } from '@/components/SplitText';
 import { getDict, type Locale } from '@/lib/dict';
 import { getLivePortfolio } from '@/lib/portfolio/live';
@@ -71,6 +72,7 @@ export async function AboutMe({ locale }: { locale: Locale }) {
               height={800}
               className="aspect-[3/4] w-full object-cover object-top grayscale transition-[filter] duration-700 hover:grayscale-0"
             />
+            <PhotoCells />
             <span className="bg-paper text-ink absolute bottom-4 left-4 flex items-center gap-2 rounded-full px-3 py-1.5 font-mono text-xs">
               <span className="bg-red rh-cursor-blink inline-block size-2 rounded-[var(--radius-cell)]" />
               {t.place}
