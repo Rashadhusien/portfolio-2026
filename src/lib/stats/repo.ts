@@ -65,3 +65,59 @@ export async function activity(db: AnyDb, before?: number) {
     .orderBy(desc(auditLog.id))
     .limit(ACTIVITY_PAGE + 1);
 }
+
+/** Rolling windows ending at `now`: [start, end) of this one and the one before it. */
+function windows(now: Date, days: number) {
+  const day = 24 * 60 * 60 * 1000;
+  const end = now.toISOString();
+  const mid = new Date(now.getTime() - days * day).toISOString();
+  const start = new Date(now.getTime() - 2 * days * day).toISOString();
+  return { start, mid, end };
+}
+
+/** The Overview's numbers, each with the period before it to compare. */
+export async function overviewNumbers(db: AnyDb, now = new Date()) {
+  const w7 = windows(now, 7);
+  const w30 = windows(now, 30);
+  const [[m], [e], p] = await Promise.all([
+    db
+      .select({
+        thisWeek: sql<number>`count(*) filter (where ${messages.createdAt} >= ${w7.mid} and ${messages.createdAt} < ${w7.end})::int`,
+        lastWeek: sql<number>`count(*) filter (where ${messages.createdAt} >= ${w7.start} and ${messages.createdAt} < ${w7.mid})::int`,
+        unread: sql<number>`count(*) filter (where ${messages.status} = 'new')::int`,
+      })
+      .from(messages),
+    db
+      .select({
+        out: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.youtubeId} is not null)::int`,
+        total: sql<number>`count(*)::int`,
+        thisMonth: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.publishedAt} >= ${w30.mid.slice(0, 10)}::date and ${episodes.publishedAt} <= ${w30.end.slice(0, 10)}::date)::int`,
+        lastMonth: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.publishedAt} >= ${w30.start.slice(0, 10)}::date and ${episodes.publishedAt} < ${w30.mid.slice(0, 10)}::date)::int`,
+      })
+      .from(episodes),
+    postCounts(db, now),
+  ]);
+  const n = (x: unknown) => Number(x ?? 0);
+  return {
+    messages: { thisWeek: n(m?.thisWeek), lastWeek: n(m?.lastWeek), unread: n(m?.unread) },
+    episodes: { out: n(e?.out), total: n(e?.total), thisMonth: n(e?.thisMonth), lastMonth: n(e?.lastMonth) },
+    posts: p,
+  };
+}
+
+/** What needs the admin's attention, as counts (0 = nothing to do). */
+export async function needsAttention(db: AnyDb) {
+  const [[e], [p], [m]] = await Promise.all([
+    db
+      .select({
+        outNoLink: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.youtubeId} is null)::int`,
+        outNoLesson: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.youtubeId} is not null and ${episodes.lessonEn} = '' and ${episodes.lessonAr} = '')::int`,
+        inProgress: sql<number>`count(*) filter (where ${episodes.stage} = 'in_progress')::int`,
+      })
+      .from(episodes),
+    db.select({ drafts: sql<number>`count(*) filter (where ${posts.status} <> 'published')::int` }).from(posts),
+    db.select({ unread: sql<number>`count(*) filter (where ${messages.status} = 'new')::int` }).from(messages),
+  ]);
+  const n = (x: unknown) => Number(x ?? 0);
+  return { unread: n(m?.unread), drafts: n(p?.drafts), outNoLink: n(e?.outNoLink), outNoLesson: n(e?.outNoLesson), inProgress: n(e?.inProgress) };
+}

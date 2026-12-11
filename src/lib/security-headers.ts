@@ -32,7 +32,7 @@ export function adminCsp(nonce: string) {
     'default-src': "'self'",
     'script-src': `'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
     'style-src': "'self' 'unsafe-inline'",
-    'img-src': "'self' data: blob: https://avatars.githubusercontent.com https://*.public.blob.vercel-storage.com",
+    'img-src': "'self' data: blob: https://avatars.githubusercontent.com https://*.public.blob.vercel-storage.com https://i.ytimg.com",
     'font-src': "'self' data:",
     // Pictures upload straight from the browser to Vercel Blob (with a token from /api/admin/upload).
     'connect-src': "'self' https://vercel.com https://*.blob.vercel-storage.com",
