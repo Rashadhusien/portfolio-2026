@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/design/Footer';
 import { WatchedMarks } from '@/components/content/Watched';
 import { getRoadmap, getRoadmaps } from '@/lib/content/live';
-import { counts, isOut, pick } from '@/lib/content/view';
+import { counts, isOut, outEpisodes, pick } from '@/lib/content/view';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
 
@@ -44,10 +44,29 @@ export async function RoadmapPage({ locale, slug }: { locale: Locale; slug: stri
       { '@type': 'ListItem', position: 2, name: title.text, item: `${site.url}${href(`/content/${r.slug}`)}` },
     ],
   };
+  const seconds = outEpisodes(r).reduce((n, e) => n + (e.durationSec ?? 0), 0);
+  // The roadmap as a free course: taught in Arabic on YouTube, at your own pace.
+  const course = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: title.text,
+    description: summary.text || title.text,
+    url: `${site.url}${href(`/content/${r.slug}`)}`,
+    inLanguage: 'ar',
+    isAccessibleForFree: true,
+    provider: { '@type': 'Person', name: site.name, url: site.url },
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' },
+    hasCourseInstance: {
+      '@type': 'CourseInstance',
+      courseMode: 'Online',
+      // How long the videos out so far run, when YouTube gave their length.
+      ...(seconds ? { courseWorkload: `PT${Math.floor(seconds / 3600)}H${Math.round((seconds % 3600) / 60)}M` } : {}),
+    },
+  };
 
   return (
     <div id="app" className="relative min-h-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([crumbs, course]).replace(/</g, '\\u003c') }} />
       <main className="common-padding! pt-28! md:pt-36!">
         <Link href={href('/content')} className="text-ink-muted inline-flex min-h-11 items-center gap-2 text-sm font-semibold">
           <span aria-hidden className="rtl:-scale-x-100">←</span> {t.back}
