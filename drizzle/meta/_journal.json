@@ -43,6 +43,13 @@
       "when": 1796962021289,
       "tag": "0005_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796998667269,
+      "tag": "0006_trash",
+      "breakpoints": true
     }
   ]
 }

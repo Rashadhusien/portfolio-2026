@@ -8,6 +8,7 @@ import { defaultProjects } from '@/lib/projects/defaults';
 import { readProjects, writeProjects } from '@/lib/projects/repo';
 import { project, projects, PROJECTS_TAG, type Projects } from '@/lib/projects/schema';
 import { isRateLimited } from '@/lib/ratelimit';
+import { addToTrash, purgeTrash } from '@/lib/trash/repo';
 import type { SaveState } from './admin-settings';
 
 const issues = (e: { issues: { path: PropertyKey[]; message: string }[] }) =>
@@ -74,12 +75,18 @@ export async function saveProjectOrderAction(_prev: SaveState, formData: FormDat
   return failed ?? { status: 'saved', at: Date.now() };
 }
 
-/** Deletes a project. Its uploaded pictures stay in Blob (cheap, and the delete can be undone by hand). */
+/** Moves a project to the trash (its uploaded pictures stay in Blob, so putting it back brings them too). */
 export async function deleteProjectAction(formData: FormData) {
   const admin = await assertAdmin().catch(() => null);
   if (!admin || (await isRateLimited('adminWrite', admin.userId))) redirect('/admin/login');
   const slug = String(formData.get('slug') ?? '');
   const current = (await readProjects(getDb())) ?? defaultProjects;
+  const index = current.items.findIndex((p) => p.slug === slug);
+  if (index < 0) redirect('/admin/projects');
+  const item = current.items[index];
   const failed = await commit({ items: current.items.filter((p) => p.slug !== slug) }, admin.userId, `delete ${slug}`);
-  redirect(failed ? `/admin/projects/${slug}?error=delete` : '/admin/projects');
+  if (failed) redirect(`/admin/projects/${slug}?error=delete`);
+  const t = await addToTrash(getDb(), 'project', slug, item.en.name || item.ar.name || slug, { item, index }, admin.userId).catch(() => null);
+  await purgeTrash(getDb()).catch(() => 0);
+  redirect(`/admin/projects${t ? `?trashed=${t}` : ''}`);
 }

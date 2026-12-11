@@ -37,8 +37,6 @@ const keep: Record<FilterKey, (e: EpisodeRow) => boolean> = {
   'no-lesson': (e) => !e.hasLesson,
 };
 
-const DONE: Record<string, string> = { 'topic-deleted': 'Topic deleted.', 'episode-deleted': 'Episode deleted.' };
-
 export default async function RoadmapPage({
   params,
   searchParams,
@@ -116,16 +114,6 @@ export default async function RoadmapPage({
           </>
         }
       />
-      {q.done && DONE[q.done] && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          {DONE[q.done]}
-        </p>
-      )}
-      {q.error === 'busy' && (
-        <p role="alert" className="bg-red-soft text-red-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          Too many changes. Wait a few minutes.
-        </p>
-      )}
 
       {tree.nodes.length === 0 ? (
         <EmptyState

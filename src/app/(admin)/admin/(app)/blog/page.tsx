@@ -22,9 +22,8 @@ function Status({ p }: { p: BlogPost }) {
   return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{label}</span>;
 }
 
-export default async function BlogAdminPage({ searchParams }: { searchParams: Promise<{ done?: string; n?: string; error?: string }> }) {
+export default async function BlogAdminPage() {
   await requireAdmin();
-  const q = await searchParams;
   const list = await listPosts(getDb());
   const files = filePosts();
 
@@ -41,21 +40,6 @@ export default async function BlogAdminPage({ searchParams }: { searchParams: Pr
           </Link>
         </Button>
       </div>
-      {q.done === 'deleted' && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          Post deleted.
-        </p>
-      )}
-      {q.error && (
-        <p role="alert" className="bg-red-soft text-red-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          {q.error === 'files' ? 'The post files couldn’t be read on the server, so nothing was copied.' : 'Too many changes. Wait a few minutes.'}
-        </p>
-      )}
-      {q.done === 'imported' && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          {Number(q.n) || 0} posts copied in. You can edit them now.
-        </p>
-      )}
 
       {list.length === 0 && (
         <form action={importFilePostsAction} className="border-line mt-6 rounded-2xl border border-dashed p-5">

@@ -11,6 +11,9 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
+import { LangMark } from './LangMark';
+import { useEditLang } from './useEditLang';
+import { useLocalDraft } from './useLocalDraft';
 import { useSaveToast } from './useSaveToast';
 
 type Locale = 'en' | 'ar';
@@ -45,6 +48,9 @@ export function BlogEditor({ id, initial, justSaved }: { id: string; initial: Po
   const [mode, setMode] = useState<Mode>(initial.status === 'draft' ? 'draft' : initial.publishAt ? 'later' : 'now');
   const [state, action, pending] = useActionState<SaveState, FormData>(savePostAction, { status: 'idle' });
   const client = useIsClient();
+  const [lang, setLang] = useEditLang();
+  const [saved] = useState<PostInput>(() => ({ ...initial, body: { en: lf(initial.body.en), ar: lf(initial.body.ar) } }));
+  const { banner } = useLocalDraft(`post:${id}`, p, saved, setP);
   useSaveToast(state);
   useEffect(() => {
     if (justSaved) toast.success('Saved. The site is updated.');
@@ -67,18 +73,30 @@ export function BlogEditor({ id, initial, justSaved }: { id: string; initial: Po
 
   return (
     <form action={action} className="mt-6 space-y-8">
+      {banner}
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="payload" value={JSON.stringify(payload)} />
 
       <section className="space-y-4">
         <div role="radiogroup" aria-label="Status" className="bg-ink/5 grid grid-cols-3 gap-1 rounded-xl p-1 md:inline-grid">
-          {MODES.map((m) => (
+          {MODES.map((m, i) => (
             <button
               key={m.v}
               type="button"
               role="radio"
               aria-checked={mode === m.v}
+              tabIndex={mode === m.v ? 0 : -1}
               onClick={() => setMode(m.v)}
+              onKeyDown={(ev) => {
+                // Arrow keys move between the choices, as in any radio group (Arabic pages read right to left).
+                const rtl = getComputedStyle(ev.currentTarget).direction === 'rtl';
+                const step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[ev.key];
+                if (!step) return;
+                ev.preventDefault();
+                const next = MODES[(i + step + MODES.length) % MODES.length];
+                setMode(next.v);
+                (ev.currentTarget.parentElement?.children[MODES.indexOf(next)] as HTMLElement | undefined)?.focus();
+              }}
               className="aria-checked:bg-paper-raised aria-checked:text-red-ink min-h-11 rounded-lg px-3 text-sm font-semibold aria-checked:shadow-sm md:px-5"
             >
               {m.label}
@@ -128,16 +146,16 @@ export function BlogEditor({ id, initial, justSaved }: { id: string; initial: Po
         </div>
       </section>
 
-      <Tabs defaultValue="en">
+      <Tabs value={lang} onValueChange={setLang}>
         <TabsList className="w-full md:w-auto">
-          <TabsTrigger value="en" className="px-6">
-            English
-          </TabsTrigger>
           <TabsTrigger value="ar" lang="ar" className="px-6">
-            العربي
+            العربي <LangMark done={Boolean(p.title.ar.trim() && p.body.ar.trim())} />
+          </TabsTrigger>
+          <TabsTrigger value="en" className="px-6">
+            English <LangMark done={Boolean(p.title.en.trim() && p.body.en.trim())} />
           </TabsTrigger>
         </TabsList>
-        {(['en', 'ar'] as const).map((l) => (
+        {(['ar', 'en'] as const).map((l) => (
           <TabsContent key={l} value={l} className="mt-4 space-y-4 data-[state=inactive]:hidden" forceMount>
             <F id={`title-${l}`} label="Title">
               <Input id={`title-${l}`} dir={l === 'ar' ? 'rtl' : 'ltr'} value={p.title[l]} onChange={(e) => setText('title', l, e.target.value)} />
@@ -151,7 +169,14 @@ export function BlogEditor({ id, initial, justSaved }: { id: string; initial: Po
                 onChange={(e) => setText('description', l, e.target.value)}
               />
             </F>
-            <MarkdownEditor locale={l} slug={p.slug} value={p.body[l]} onChange={(v) => setText('body', l, v)} />
+            <MarkdownEditor
+              locale={l}
+              slug={p.slug}
+              title={p.title[l] || p.title[l === 'ar' ? 'en' : 'ar']}
+              other={p.body[l === 'ar' ? 'en' : 'ar']}
+              value={p.body[l]}
+              onChange={(v) => setText('body', l, v)}
+            />
           </TabsContent>
         ))}
       </Tabs>

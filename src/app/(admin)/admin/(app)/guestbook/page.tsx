@@ -12,9 +12,8 @@ import { EmptyState } from '@/components/admin/EmptyState';
 
 export const metadata: Metadata = { title: 'Guestbook' };
 
-export default async function GuestbookAdminPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+export default async function GuestbookAdminPage() {
   await requireAdmin();
-  const { done } = await searchParams;
   const ready = hasGuestbookStore();
   const cells = ready ? await readCells().catch(() => null) : null;
 
@@ -24,11 +23,6 @@ export default async function GuestbookAdminPage({ searchParams }: { searchParam
       <p className="text-ink-muted mt-2">
         Names on the board{cells ? ` · ${cells.length} of ${COLS * ROWS} cells` : ''}. Remove anything that shouldn’t be there.
       </p>
-      {done === 'removed' && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-4 rounded-lg px-3 py-2 text-sm">
-          Removed. The board updates within seconds.
-        </p>
-      )}
       {!cells ? (
         <p className="border-line text-ink-muted mt-6 rounded-2xl border border-dashed p-6 text-center">
           {ready ? 'Couldn’t read the board. Try again.' : 'The guestbook store (Upstash) isn’t set up here.'}

@@ -1,26 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { safeImage, safeLink } from '@/lib/markdown/safe';
+
+export { safeImage, safeLink };
 
 /*
  * How Markdown looks on the site (blog posts, and episode lessons). Used by src/lib/markdown.
  * Only these elements can come out of Markdown: raw HTML is dropped before it gets here.
  */
-
-/** Links: site paths, #anchors, https/http and mailto. Anything else is plain text. */
-export function safeLink(href: string | undefined): string | null {
-  if (!href) return null;
-  const h = href.trim();
-  if (/^\/(?!\/)/.test(h) || h.startsWith('#')) return h;
-  if (/^(https?:\/\/|mailto:)/i.test(h)) return h;
-  return null;
-}
-
-/** Pictures: the site's own /images, or uploads in Vercel Blob. */
-export function safeImage(src: unknown): string | null {
-  if (typeof src !== 'string') return null;
-  if (/^\/images\/[\w./-]+$/.test(src) && !src.includes('..')) return src;
-  if (/^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/[\w./%-]+$/i.test(src)) return src;
-  return null;
-}
 
 const CALLOUT: Record<string, { label: string; className: string; icon: string }> = {
   note: { label: 'Note', className: 'border-teal bg-teal-soft', icon: 'ℹ' },

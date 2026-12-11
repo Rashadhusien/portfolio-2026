@@ -10,6 +10,7 @@ import {
   NotebookPen,
   PenLine,
   Settings,
+  Trash2,
   ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
@@ -51,6 +52,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: '/admin/stats', label: 'Numbers', icon: ChartColumn, hint: 'stats analytics charts' },
       { href: '/admin/activity', label: 'Activity', icon: History, hint: 'audit log changes history' },
       { href: '/admin/security', label: 'Security', icon: ShieldCheck, hint: 'passkey sign in sessions' },
+      { href: '/admin/trash', label: 'Trash', icon: Trash2, hint: 'deleted restore undo bin' },
     ],
   },
 ];

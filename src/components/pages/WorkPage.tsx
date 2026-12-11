@@ -24,7 +24,7 @@ export async function workMetadata(locale: Locale, slug: string): Promise<Metada
 }
 
 export async function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
-  const { ui } = getDict(locale);
+  const { site, ui } = getDict(locale);
   const works = await getLiveWorks(locale);
   const t = ui.work;
   const index = works.findIndex((w) => w.slug === slug);
@@ -39,8 +39,25 @@ export async function WorkPage({ locale, slug }: { locale: Locale; slug: string 
     { label: t.role, value: work.role },
   ];
 
+  const abs = (src: string) => (src.startsWith('http') ? src : `${site.url}${src}`);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: work.name,
+    description: work.summary,
+    url: `${site.url}${localePath(locale, `/work/${work.slug}`)}`,
+    image: abs(workCover(work)),
+    dateCreated: work.year,
+    genre: work.category,
+    keywords: work.tags.join(', '),
+    inLanguage: locale,
+    creator: { '@type': 'Person', name: site.name, url: site.url },
+    ...(work.url ? { sameAs: work.url } : {}),
+  };
+
   return (
     <div id="app" className="relative min-h-full">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <main className="common-padding! pt-28! md:pt-36!">
         <NextLink
           href={localePath(locale, '/#works')}

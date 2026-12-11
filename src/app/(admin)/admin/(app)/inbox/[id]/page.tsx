@@ -1,36 +1,22 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Archive, Check, Inbox, Mail, Trash2 } from 'lucide-react';
+import { Mail, Trash2 } from 'lucide-react';
 import { ConfirmForm } from '@/components/admin/ConfirmForm';
 import { Button } from '@/components/admin/ui/button';
 import { when } from '@/components/admin/when';
 import { getDb } from '@/db';
-import { deleteMessageAction, setMessageStatusAction } from '@/lib/actions/admin-inbox';
+import { MessageStatus } from '@/components/admin/MessageStatus';
+import { deleteMessageAction } from '@/lib/actions/admin-inbox';
 import { requireAdmin } from '@/lib/auth/dal';
 import { getMessage } from '@/lib/inbox/repo';
 import { PageCrumbs } from '@/components/admin/frame/crumbs';
 
 export const metadata: Metadata = { title: 'Message' };
 
-const DONE = { new: 'Moved back to new.', replied: 'Marked as replied.', archived: 'Archived.' } as Record<string, string>;
-
-function StatusButton({ id, status, children }: { id: string; status: string; children: React.ReactNode }) {
-  return (
-    <form action={setMessageStatusAction}>
-      <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="status" value={status} />
-      <Button variant="outline" size="lg" className="w-full">
-        {children}
-      </Button>
-    </form>
-  );
-}
-
-export default async function MessagePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ done?: string }> }) {
+export default async function MessagePage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const { done } = await searchParams;
   const m = await getMessage(getDb(), id);
   if (!m) notFound();
 
@@ -53,11 +39,6 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
       <h1 dir="auto" className="font-display text-start text-3xl font-semibold break-words md:text-4xl">
         {m.name}
       </h1>
-      {done && DONE[done] && (
-        <p role="status" className="bg-teal-soft text-teal-ink mt-3 rounded-lg px-3 py-2 text-sm">
-          {DONE[done]}
-        </p>
-      )}
 
       <dl className="border-line mt-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-2xl border p-4 text-sm">
         {details.map(([k, v]) => (
@@ -78,26 +59,12 @@ export default async function MessagePage({ params, searchParams }: { params: Pr
             <Mail /> Reply by email
           </a>
         </Button>
-        {m.status !== 'replied' && (
-          <StatusButton id={m.id} status="replied">
-            <Check /> Mark as replied
-          </StatusButton>
-        )}
-        {m.status !== 'archived' && (
-          <StatusButton id={m.id} status="archived">
-            <Archive /> Archive
-          </StatusButton>
-        )}
-        {m.status !== 'new' && (
-          <StatusButton id={m.id} status="new">
-            <Inbox /> Back to new
-          </StatusButton>
-        )}
+        <MessageStatus id={m.id} status={m.status} />
         <ConfirmForm
           action={deleteMessageAction}
           fields={{ id: m.id }}
           title="Delete this message?"
-          description="It goes from the dashboard for good. The copy in your email stays."
+          description="It waits in the trash for 30 days. The copy in your email stays."
           trigger={
             <Button variant="outline" size="lg" className="text-red-ink">
               <Trash2 /> Delete
