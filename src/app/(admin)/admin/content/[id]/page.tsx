@@ -6,7 +6,7 @@ import { RoadmapEditor } from '@/components/admin/RoadmapEditor';
 import { getDb } from '@/db';
 import { deleteRoadmapAction } from '@/lib/actions/admin-content';
 import { requireAdmin } from '@/lib/auth/dal';
-import { readTrees } from '@/lib/content/repo';
+import { readTrees, writtenLessons } from '@/lib/content/repo';
 import type { RoadmapInput } from '@/lib/content/schema';
 
 export const metadata: Metadata = { title: 'Edit roadmap' };
@@ -43,7 +43,10 @@ export default async function EditRoadmap({ params, searchParams }: { params: Pr
           Open on the site ↗
         </a>
       )}
-      <RoadmapEditor initial={initial} />
+      <RoadmapEditor
+        initial={initial}
+        lessons={{ saved: tree.nodes.flatMap((n) => n.episodes.map((e) => e.id)), written: await writtenLessons(getDb(), id) }}
+      />
 
       <details className="border-line mt-16 rounded-2xl border p-5">
         <summary className="min-h-11 cursor-pointer content-center font-semibold text-red-ink">Delete this roadmap</summary>

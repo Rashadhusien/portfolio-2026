@@ -722,6 +722,11 @@ html[data-theme='dark'] :not(pre) > code {
   background: rgba(232, 177, 74, 0.16);
   color: #e8b14a;
 }
+/* …except on the bright callout boxes, which keep the light-theme look. */
+html[data-theme='dark'] [data-callout] :not(pre) > code {
+  background: var(--color-mustard-soft);
+  color: var(--color-ink);
+}
 
 /* Rolling text links (Link): one line tall, with room for descenders and Arabic glyphs. */
 .link-roll {

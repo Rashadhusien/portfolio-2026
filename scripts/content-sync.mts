@@ -4,16 +4,20 @@
  *   npm run content:sync -- --dry   (prints what would change)
  * CODY_DIR overrides the folder. Only adds rows and moves stages forward: what you edited in
  * /admin/content (titles, YouTube links, summaries, published) is kept.
+ *
+ * Written lessons: course/episodes/EPxx/lesson.md and dsa/Txx/Pn/lesson.md (Arabic), with an
+ * optional lesson.en.md. A lesson is copied only into an episode whose lesson is still empty.
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { course as courseEn } from '../src/lib/data.common';
 import * as ar from '../src/lib/data.ar';
 import { mergeSource, parseCourse, parseDsa, parseShorts, type SourceRoadmap } from '../src/lib/content/import';
-import { readTrees, saveRoadmap } from '../src/lib/content/repo';
+import { fillLessons, readTrees, saveRoadmap, type Lesson } from '../src/lib/content/repo';
+import { lf } from '../src/lib/posts/schema';
 import { roadmapInput } from '../src/lib/content/schema';
 
 const dir = process.env.CODY_DIR ?? 'D:/cody';
@@ -60,4 +64,16 @@ for (const src of sources) {
   console.log(`${existing ? 'update' : 'new   '} ${merged.slug.padEnd(16)} ${merged.nodes.length} topics, ${eps} episodes`);
   if (!dry) await saveRoadmap(db, merged, null);
 }
+const list = (p: string) => (existsSync(join(dir, p)) ? readdirSync(join(dir, p)) : []);
+const lessons: Record<string, Partial<Lesson>> = {};
+const addLesson = (key: string, folder: string) => {
+  const ar = lf(read(`${folder}/lesson.md`)).trim();
+  const en = lf(read(`${folder}/lesson.en.md`)).trim();
+  if (ar || en) lessons[key] = { ar, en };
+};
+for (const d of list('course/episodes')) if (/^EP\d+$/.test(d)) addLesson(`course:${d}`, `course/episodes/${d}`);
+for (const t of list('dsa')) if (/^T\d+$/.test(t)) for (const p of list(`dsa/${t}`)) if (/^P\d+$/.test(p)) addLesson(`dsa:${t}:${Number(p.slice(1))}`, `dsa/${t}/${p}`);
+console.log(`lessons  ${Object.keys(lessons).length} found: ${Object.keys(lessons).join(', ') || '-'}`);
+if (!dry) console.log(`lessons  ${await fillLessons(db, lessons)} filled (only empty ones)`);
+
 console.log(dry ? 'Dry run: nothing written.' : 'Done. Open /admin/content to add YouTube links and English titles.');

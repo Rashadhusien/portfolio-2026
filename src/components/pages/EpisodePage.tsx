@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { Footer } from '@/components/design/Footer';
 import { WatchedButton } from '@/components/content/Watched';
 import { YouTubeFacade } from '@/components/content/YouTubeFacade';
-import { getRoadmap, getRoadmaps } from '@/lib/content/live';
+import { getLesson, getRoadmap, getRoadmaps } from '@/lib/content/live';
+import { renderMarkdown } from '@/lib/markdown/render';
 import { outEpisodes, pick, thumb } from '@/lib/content/view';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
@@ -48,6 +49,9 @@ export async function EpisodePage({ locale, roadmap, episode }: { locale: Locale
   const parts = e.node.episodes.some((x) => x.part > 1) ? e.node.episodes.length : 0;
   const prev = list[i - 1];
   const next = list[i + 1];
+  const lessons = await getLesson(e.id);
+  const lesson = pick(locale, lessons.en, lessons.ar);
+  const lessonBody = lesson.text ? await renderMarkdown(lesson.text) : null;
   const url = `${site.url}${href(`/content/${r.slug}/${e.slug}`)}`;
 
   const ld = [
@@ -129,6 +133,18 @@ export async function EpisodePage({ locale, roadmap, episode }: { locale: Locale
                 <p key={k}>{p}</p>
               ))}
             </div>
+          )}
+
+          {lessonBody && (
+            <article aria-labelledby="lesson-title" className="border-line mt-12 border-t pt-8">
+              <h2 id="lesson-title" className="text-ink-muted font-mono text-xs uppercase">
+                {t.lesson}
+              </h2>
+              {lesson.lang !== locale && <p className="text-ink-muted mt-2 text-sm">{t.lessonOtherLang}</p>}
+              <div lang={lesson.lang} dir={lesson.lang === 'ar' ? 'rtl' : 'ltr'} className="post-body mx-auto mt-2 max-w-3xl">
+                {lessonBody}
+              </div>
+            </article>
           )}
 
           <nav aria-label={t.roadmaps} className="mt-12 mb-20 grid grid-cols-2 gap-3">

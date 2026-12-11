@@ -554,6 +554,8 @@ export const ui = {
     next: 'Next',
     back: 'All roadmaps',
     watchOnYoutube: 'Watch on YouTube',
+    lesson: 'The written lesson',
+    lessonOtherLang: 'Written in Arabic for now.',
     roadmapMeta: (title: string) => `${title}: roadmap and videos`,
   },
   contactPage: {

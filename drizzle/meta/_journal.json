@@ -29,6 +29,13 @@
       "when": 1796958007268,
       "tag": "0003_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796959539854,
+      "tag": "0004_lessons",
+      "breakpoints": true
     }
   ]
 }

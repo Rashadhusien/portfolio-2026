@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, inArray, notInArray, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { auditLog, episodes, roadmapNodes, roadmaps } from '@/db/schema';
 import type { RoadmapInput } from './schema';
@@ -8,7 +8,12 @@ type Query = { execute: () => Promise<unknown> };
 
 export type Roadmap = typeof roadmaps.$inferSelect;
 export type Node = typeof roadmapNodes.$inferSelect;
-export type Episode = typeof episodes.$inferSelect;
+/** An episode without its written lesson (long text, read on its own with readLesson). */
+export type Episode = Omit<typeof episodes.$inferSelect, 'lessonEn' | 'lessonAr'>;
+const episodeColumns = Object.fromEntries(Object.entries(getTableColumns(episodes)).filter(([k]) => k !== 'lessonEn' && k !== 'lessonAr')) as Omit<
+  ReturnType<typeof getTableColumns<typeof episodes>>,
+  'lessonEn' | 'lessonAr'
+>;
 export type RoadmapTree = Roadmap & { nodes: (Node & { episodes: Episode[] })[] };
 
 /** Runs the statements as one batch (Neon: one transaction), or one by one (PGlite in tests). */
@@ -32,7 +37,7 @@ export async function readTrees(db: AnyDb, opts: { visibleOnly?: boolean; ids?: 
   if (!rs.length) return [];
   const ids = rs.map((r) => r.id);
   const ns = await db.select().from(roadmapNodes).where(inArray(roadmapNodes.roadmapId, ids)).orderBy(asc(roadmapNodes.position));
-  const es = await db.select().from(episodes).where(inArray(episodes.roadmapId, ids)).orderBy(asc(episodes.position));
+  const es = await db.select(episodeColumns).from(episodes).where(inArray(episodes.roadmapId, ids)).orderBy(asc(episodes.position));
   return rs.map((r) => ({
     ...r,
     nodes: ns.filter((n) => n.roadmapId === r.id).map((n) => ({ ...n, episodes: es.filter((e) => e.nodeId === n.id) })),
@@ -142,4 +147,47 @@ export async function deleteRoadmap(db: AnyDb, id: string, userId: string | null
     db.delete(roadmaps).where(eq(roadmaps.id, id)),
     db.insert(auditLog).values({ userId, action: 'delete', entity: 'roadmap', entityId: id }),
   ]);
+}
+
+export type Lesson = { en: string; ar: string };
+
+/** The written lesson of one episode, or null when the episode doesn't exist. */
+export async function readLesson(db: AnyDb, episodeId: string): Promise<Lesson | null> {
+  const [row] = await db.select({ en: episodes.lessonEn, ar: episodes.lessonAr }).from(episodes).where(eq(episodes.id, episodeId)).limit(1);
+  return row ?? null;
+}
+
+export async function saveLesson(db: AnyDb, episodeId: string, lesson: Lesson, userId: string | null): Promise<boolean> {
+  const done = await db.update(episodes).set({ lessonEn: lesson.en, lessonAr: lesson.ar }).where(eq(episodes.id, episodeId)).returning({ slug: episodes.slug });
+  if (done.length) await db.insert(auditLog).values({ userId, action: 'update', entity: 'lesson', entityId: done[0].slug });
+  return done.length > 0;
+}
+
+/**
+ * Lessons written next to the episodes in D:\cody (content:sync), by source key. Fills a language only
+ * while it is empty, so text edited in the dashboard is never overwritten. Returns how many were filled.
+ */
+export async function fillLessons(db: AnyDb, byKey: Record<string, Partial<Lesson>>): Promise<number> {
+  let filled = 0;
+  for (const [key, l] of Object.entries(byKey)) {
+    for (const [col, text] of [[episodes.lessonEn, l.en], [episodes.lessonAr, l.ar]] as const) {
+      if (!text?.trim()) continue;
+      const r = await db
+        .update(episodes)
+        .set(col === episodes.lessonEn ? { lessonEn: text } : { lessonAr: text })
+        .where(and(eq(episodes.sourceKey, key), eq(col, '')))
+        .returning({ id: episodes.id });
+      filled += r.length;
+    }
+  }
+  return filled;
+}
+
+/** Episodes of a roadmap that have a lesson in either language. */
+export async function writtenLessons(db: AnyDb, roadmapId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: episodes.id })
+    .from(episodes)
+    .where(and(eq(episodes.roadmapId, roadmapId), sql`(${episodes.lessonEn} <> '' or ${episodes.lessonAr} <> '')`));
+  return rows.map((r) => r.id);
 }

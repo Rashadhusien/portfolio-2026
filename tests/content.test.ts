@@ -5,7 +5,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { mapStage, mergeSource, parseCourse, parseDsa, parseShorts, type SourceRoadmap } from '../src/lib/content/import';
-import { readTrees, saveRoadmap } from '../src/lib/content/repo';
+import { fillLessons, readLesson, readTrees, saveLesson, saveRoadmap, writtenLessons } from '../src/lib/content/repo';
 import { parseYoutubeId, roadmapInput } from '../src/lib/content/schema';
 
 const COURSE = `| EP | Title | Stage | Notes |
@@ -96,4 +96,33 @@ test('save, edit in dashboard, sync again: edits survive, new rows are added, re
   bad.nodes[0].episodes[0].youtubeId = null;
   assert.ok(!roadmapInput.safeParse(bad).success);
   await client.close();
+});
+
+test('lessons: kept out of the trees, saved with an audit row, filled from files only while empty', async () => {
+  const pg = new PGlite();
+  const db = drizzle({ client: pg, casing: 'snake_case' });
+  await migrate(db, { migrationsFolder: 'drizzle' });
+  const src = parseCourse(COURSE, SECTIONS, META);
+  await saveRoadmap(db, roadmapInput.parse(mergeSource(src, undefined, randomUUID)), null);
+  const [tree] = await readTrees(db);
+  const ep = tree.nodes[0].episodes[0];
+  assert.equal('lessonAr' in ep, false, 'readTrees must not carry lesson text');
+  assert.deepEqual(await readLesson(db, ep.id), { en: '', ar: '' });
+
+  assert.equal(await fillLessons(db, { 'course:EP01': { ar: '## من الملف' }, 'course:EP99': { ar: 'x' } }), 1);
+  assert.equal((await readLesson(db, ep.id))?.ar, '## من الملف');
+  assert.deepEqual(await writtenLessons(db, tree.id), [ep.id]);
+
+  assert.equal(await saveLesson(db, ep.id, { en: 'Edited', ar: 'متعدّل' }, null), true);
+  assert.equal(await fillLessons(db, { 'course:EP01': { ar: 'من الملف تاني', en: 'file' } }), 0, 'never overwrites');
+  assert.deepEqual(await readLesson(db, ep.id), { en: 'Edited', ar: 'متعدّل' });
+  assert.equal(await saveLesson(db, randomUUID(), { en: '', ar: '' }, null), false);
+
+  // Saving the roadmap again keeps the lesson.
+  const [again] = await readTrees(db);
+  await saveRoadmap(db, roadmapInput.parse(mergeSource(src, again, randomUUID)), null);
+  assert.equal((await readLesson(db, ep.id))?.ar, 'متعدّل');
+  const audit = await pg.query<{ n: number }>("select count(*)::int n from audit_log where entity = 'lesson'");
+  assert.equal(audit.rows[0].n, 1);
+  await pg.close();
 });
