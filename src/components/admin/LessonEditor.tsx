@@ -5,7 +5,10 @@ import { saveLessonAction, type ContentSaveState } from '@/lib/actions/admin-con
 import { lf } from '@/lib/posts/schema';
 import { MarkdownEditor } from './MarkdownEditor';
 import { Button } from './ui/button';
+import { LangMark as Mark } from './LangMark';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { useEditLang } from './useEditLang';
+import { useLocalDraft } from './useLocalDraft';
 import { useSaveToast } from './useSaveToast';
 
 /** The written lesson of one episode: Markdown in each language, with the site's preview. Saves on its own. */
@@ -29,25 +32,28 @@ export function LessonEditor({
   }, { status: 'idle' });
   useSaveToast(state);
   const dirty = JSON.stringify(l) !== saved;
+  const [lang, setLang] = useEditLang();
+  const { banner } = useLocalDraft(`lesson:${id}`, l, JSON.parse(saved) as { en: string; ar: string }, setL);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   return (
     <form id="lesson-form" action={action} className="space-y-6">
+      {banner}
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="en" value={l.en} />
       <input type="hidden" name="ar" value={l.ar} />
-      <Tabs defaultValue="ar">
+      <Tabs value={lang} onValueChange={setLang}>
         <TabsList className="w-full md:w-auto">
           <TabsTrigger value="ar" lang="ar" className="px-6">
-            العربي {l.ar.trim() ? '✓' : ''}
+            العربي <Mark done={Boolean(l.ar.trim())} />
           </TabsTrigger>
           <TabsTrigger value="en" className="px-6">
-            English {l.en.trim() ? '✓' : ''}
+            English <Mark done={Boolean(l.en.trim())} />
           </TabsTrigger>
         </TabsList>
         {(['ar', 'en'] as const).map((k) => (
           <TabsContent key={k} value={k} className="mt-4 data-[state=inactive]:hidden" forceMount>
-            <MarkdownEditor locale={k} slug={slug} value={l[k]} onChange={(v) => setL((x) => ({ ...x, [k]: v }))} />
+            <MarkdownEditor locale={k} slug={slug} title={slug} other={l[k === 'ar' ? 'en' : 'ar']} value={l[k]} onChange={(v) => setL((x) => ({ ...x, [k]: v }))} />
           </TabsContent>
         ))}
       </Tabs>
