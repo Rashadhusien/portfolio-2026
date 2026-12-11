@@ -122,7 +122,7 @@ export function EpisodeWorkspace({
   // Ctrl+S / ⌘S saves the form of the tab you're on.
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
-      if (ev.key.toLowerCase() !== 's' || !(ev.metaKey || ev.ctrlKey)) return;
+      if (ev.defaultPrevented || ev.key.toLowerCase() !== 's' || !(ev.metaKey || ev.ctrlKey)) return;
       ev.preventDefault();
       (document.getElementById(tab === 'lesson' ? 'lesson-form' : 'episode-form') as HTMLFormElement | null)?.requestSubmit();
     };

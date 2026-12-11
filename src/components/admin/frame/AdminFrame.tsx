@@ -68,7 +68,7 @@ function Frame({ admin, unread, children }: { admin: FrameAdmin; unread: number;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey) && !e.defaultPrevented) {
         e.preventDefault();
         setSearch((s) => {
           if (!s) setOpenMobile(false);
