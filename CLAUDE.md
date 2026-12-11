@@ -16,7 +16,7 @@ Most visitors are on phones. Every new or changed section, page, animation or to
 
 ## Backend and dashboard (since Phase 27)
 
-- **Database:** Neon Postgres + Drizzle. Tables in `src/db/schema.ts`; change it, then `npm run db:generate` (commit the SQL in `drizzle/`) and `npm run db:migrate`. Never edit the database by hand.
+- **Database:** Neon Postgres + Drizzle. Tables in `src/db/schema.ts`; change it, then `npm run db:generate` (commit the SQL in `drizzle/`) and `npm run db:migrate`. Never edit the database by hand. Migrations run on **both** Neon branches (`production` from `.env.local`, and `preview`), since deploys don't migrate.
 - **Public pages stay static.** They read through `unstable_cache` with a tag (e.g. `getSiteSettings()`), and fall back to `src/lib/data*.ts` when there is no database. Admin saves call `updateTag(tag)`.
 - **Every admin server action starts with `await assertAdmin()`, every admin page with `await requireAdmin()`** (`src/lib/auth/dal.ts`). `src/proxy.ts` is only a cookie check. `npm test` fails if an `admin-*` action skips it.
 - **Every input is checked with Zod on the server**; links go through `safeHref` (site paths or https only).

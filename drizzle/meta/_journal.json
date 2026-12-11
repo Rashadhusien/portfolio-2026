@@ -15,6 +15,13 @@
       "when": 1796948318107,
       "tag": "0001_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796956818882,
+      "tag": "0002_messages",
+      "breakpoints": true
     }
   ]
 }
