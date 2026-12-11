@@ -191,3 +191,16 @@ export async function writtenLessons(db: AnyDb, roadmapId: string): Promise<stri
     .where(and(eq(episodes.roadmapId, roadmapId), sql`(${episodes.lessonEn} <> '' or ${episodes.lessonAr} <> '')`));
   return rows.map((r) => r.id);
 }
+
+/** Per roadmap: episodes without a YouTube link, and episodes out without a written lesson (for the dashboard's lists). */
+export async function contentGaps(db: AnyDb): Promise<Record<string, { noLink: number; noLesson: number }>> {
+  const rows = await db
+    .select({
+      id: episodes.roadmapId,
+      noLink: sql<number>`count(*) filter (where ${episodes.youtubeId} is null)::int`,
+      noLesson: sql<number>`count(*) filter (where ${episodes.stage} = 'published' and ${episodes.youtubeId} is not null and ${episodes.lessonEn} = '' and ${episodes.lessonAr} = '')::int`,
+    })
+    .from(episodes)
+    .groupBy(episodes.roadmapId);
+  return Object.fromEntries(rows.map((r) => [r.id, { noLink: Number(r.noLink), noLesson: Number(r.noLesson) }]));
+}
