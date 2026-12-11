@@ -5,6 +5,7 @@ import { CountUp } from '@/components/design/CountUp';
 import { SplitText } from '@/components/SplitText';
 import { getDict, type Locale } from '@/lib/dict';
 import { getLivePortfolio } from '@/lib/portfolio/live';
+import { getLiveWorks } from '@/lib/projects/live';
 
 /**
  * Server Component. Motion is CSS: the heading letters and stack chips rise in as they
@@ -12,7 +13,8 @@ import { getLivePortfolio } from '@/lib/portfolio/live';
  * (.section-leave, a scroll-driven animation). Only the counting numbers are a client island.
  */
 export async function AboutMe({ locale }: { locale: Locale }) {
-  const { site, stack, works, ui } = getDict(locale);
+  const { site, stack, ui } = getDict(locale);
+  const works = await getLiveWorks(locale);
   const { experience } = await getLivePortfolio(locale);
   const t = ui.about;
   const stats = [

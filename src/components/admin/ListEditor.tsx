@@ -1,6 +1,10 @@
 'use client';
 
 import { useActionState, useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { Confirm } from './Confirm';
+import { Switch } from './ui/switch';
+import { useSaveToast } from './useSaveToast';
 import type { SaveState } from '@/lib/actions/admin-settings';
 import { savePortfolioSection } from '@/lib/actions/admin-portfolio';
 
@@ -38,7 +42,7 @@ function Field({ spec, value, onChange, rtl }: { spec: FieldSpec; value: unknown
   if (spec.type === 'bool') {
     return (
       <label className="border-line flex min-h-12 items-center gap-3 rounded-xl border px-4">
-        <input type="checkbox" className="size-5 accent-[var(--color-red)]" checked={!!value} onChange={(e) => onChange(e.target.checked)} />
+        <Switch checked={!!value} onCheckedChange={onChange} />
         <span className="text-sm font-semibold">{spec.label}</span>
       </label>
     );
@@ -134,16 +138,14 @@ function Items({
               <button type="button" className={small} disabled={i === items.length - 1} onClick={() => update(move(items, i, 1), move(keys, i, 1))} aria-label={`Move ${title} down`}>
                 ↓
               </button>
-              <button
-                type="button"
-                className={small}
-                aria-label={`Remove ${title}`}
-                onClick={() => {
-                  if (confirm(`Remove this ${title.toLowerCase()}? It goes when you save.`)) update(items.filter((_, k) => k !== i), keys.filter((_, k) => k !== i));
-                }}
+              <Confirm
+                label={`Remove ${title}`}
+                title={`Remove this ${title.toLowerCase()}?`}
+                description="It goes from the site when you save."
+                onConfirm={() => update(items.filter((_, k) => k !== i), keys.filter((_, k) => k !== i))}
               >
-                ✕
-              </button>
+                <Trash2 />
+              </Confirm>
             </div>
           </div>
         </details>
@@ -187,6 +189,7 @@ export function ListEditor({
   const [sentAt, setSentAt] = useState(0);
   const [state, action, pending] = useActionState<SaveState, FormData>(savePortfolioSection, { status: 'idle' });
 
+  useSaveToast(state);
   // Changed after the last save (or never saved and changed).
   const dirty = changedAt > (state.status === 'saved' ? sentAt : 0);
   useEffect(() => {
@@ -218,7 +221,6 @@ export function ListEditor({
         </button>
         <p aria-live="polite" className="text-sm">
           {dirty && state.status !== 'error' && <span className="text-ink-muted">Unsaved changes</span>}
-          {!dirty && state.status === 'saved' && 'Saved. The site is updated.'}
           {state.status === 'error' && <span className="text-red-ink">{state.message}</span>}
         </p>
         {state.status === 'error' && state.issues && (

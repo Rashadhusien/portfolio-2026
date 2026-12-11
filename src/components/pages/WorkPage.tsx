@@ -8,11 +8,13 @@ import { workCover } from '@/lib/data.common';
 import { Gallery } from '@/components/work/Gallery';
 import { getDict, localePath, type Locale } from '@/lib/dict';
 import { buildMetadata } from '@/lib/metadata';
+import { getLiveWorks } from '@/lib/projects/live';
 
-export const workSlugs = () => getDict('en').works.map((w) => ({ slug: w.slug }));
+export const workSlugs = async () => (await getLiveWorks('en')).map((w) => ({ slug: w.slug }));
 
-export function workMetadata(locale: Locale, slug: string): Metadata {
-  const { works, site, ui } = getDict(locale);
+export async function workMetadata(locale: Locale, slug: string): Promise<Metadata> {
+  const { site, ui } = getDict(locale);
+  const works = await getLiveWorks(locale);
   const work = works.find((w) => w.slug === slug);
   if (!work) return {};
   return buildMetadata(locale, `/work/${work.slug}`, {
@@ -21,8 +23,9 @@ export function workMetadata(locale: Locale, slug: string): Metadata {
   });
 }
 
-export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
-  const { works, ui } = getDict(locale);
+export async function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
+  const { ui } = getDict(locale);
+  const works = await getLiveWorks(locale);
   const t = ui.work;
   const index = works.findIndex((w) => w.slug === slug);
   if (index === -1) notFound();
@@ -86,7 +89,7 @@ export function WorkPage({ locale, slug }: { locale: Locale; slug: string }) {
               <ScreenCard
                 url={work.url}
                 cover={workCover(work)}
-                video={work.video}
+                video={work.video || undefined}
                 label={`${work.name} — ${t.preview}`}
                 className="w-full max-w-5xl"
               />

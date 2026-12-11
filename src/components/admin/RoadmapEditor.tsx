@@ -1,6 +1,10 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { Confirm } from './Confirm';
+import { Switch } from './ui/switch';
+import { useSaveToast } from './useSaveToast';
 import { saveRoadmapAction, type ContentSaveState } from '@/lib/actions/admin-content';
 import { COLORS, KINDS, STAGES, parseYoutubeId, type EpisodeInput, type NodeInput, type RoadmapInput } from '@/lib/content/schema';
 
@@ -63,16 +67,9 @@ function Tools({ i, count, onMove, onRemove, what }: { i: number; count: number;
       <button type="button" className={small} onClick={() => onMove(1)} disabled={i === count - 1} aria-label={`Move ${what} down`}>
         ↓
       </button>
-      <button
-        type="button"
-        className={small}
-        onClick={() => {
-          if (confirm(`Remove this ${what}? It goes when you save.`)) onRemove();
-        }}
-        aria-label={`Remove ${what}`}
-      >
-        ✕
-      </button>
+      <Confirm label={`Remove ${what}`} title={`Remove this ${what}?`} description="It goes from the site when you save." onConfirm={onRemove}>
+        <Trash2 />
+      </Confirm>
     </div>
   );
 }
@@ -199,6 +196,7 @@ function NodeEditor({ n, index, onChange, tools }: { n: NodeInput; index: number
 export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
   const [r, setR] = useState<RoadmapInput>(initial);
   const [state, action, pending] = useActionState<ContentSaveState, FormData>(saveRoadmapAction, { status: 'idle' });
+  useSaveToast(state);
   const set = <K extends keyof RoadmapInput>(k: K, v: RoadmapInput[K]) => setR({ ...r, [k]: v });
   const setNodes = (nodes: NodeInput[]) => setR({ ...r, nodes });
   const missingAr = r.nodes.flatMap((n) => n.episodes).filter((e) => e.stage === 'published' && !e.titleAr).length;
@@ -210,7 +208,7 @@ export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
 
       <section className="space-y-4">
         <label className="border-line flex min-h-12 items-center gap-3 rounded-xl border px-4">
-          <input type="checkbox" className="size-5 accent-[var(--color-red)]" checked={r.visible} onChange={(e) => set('visible', e.target.checked)} />
+          <Switch checked={r.visible} onCheckedChange={(v) => set('visible', v)} />
           <span className="font-semibold">Show on the site</span>
         </label>
         <Pair label="Title" en={r.titleEn} ar={r.titleAr} onEn={(v) => set('titleEn', v)} onAr={(v) => set('titleAr', v)} max={120} />
@@ -274,7 +272,6 @@ export function RoadmapEditor({ initial }: { initial: RoadmapInput }) {
           {pending ? 'Saving…' : 'Save'}
         </button>
         <p aria-live="polite" className="text-sm">
-          {state.status === 'saved' && 'Saved. The site is updated.'}
           {state.status === 'error' && <span className="text-red-ink">{state.message}</span>}
         </p>
         {state.status === 'error' && state.issues && (

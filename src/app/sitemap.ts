@@ -3,10 +3,12 @@ import { visiblePosts } from '@/content/blog/posts';
 import { getRoadmaps } from '@/lib/content/live';
 import { outEpisodes } from '@/lib/content/view';
 import { getDict, localePath, locales } from '@/lib/dict';
+import { getLiveWorks } from '@/lib/projects/live';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const roadmaps = await getRoadmaps();
-  const { site, works } = getDict('en');
+  const { site } = getDict('en');
+  const works = await getLiveWorks('en');
   const pages: { path: string; priority: number; changeFrequency: 'monthly' | 'weekly' | 'yearly' }[] = [
     { path: '/', priority: 1, changeFrequency: 'monthly' },
     { path: '/content', priority: 0.9, changeFrequency: 'weekly' },

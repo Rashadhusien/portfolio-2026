@@ -37,6 +37,6 @@ test('every admin server action checks the session first', () => {
 });
 
 test('admin pages call requireAdmin()', () => {
-  const pages = ['src/app/(admin)/admin/page.tsx', 'src/app/(admin)/admin/settings/page.tsx', 'src/app/(admin)/admin/content/page.tsx', 'src/app/(admin)/admin/content/[id]/page.tsx', 'src/app/(admin)/admin/portfolio/page.tsx'];
+  const pages = ['src/app/(admin)/admin/page.tsx', 'src/app/(admin)/admin/settings/page.tsx', 'src/app/(admin)/admin/content/page.tsx', 'src/app/(admin)/admin/content/[id]/page.tsx', 'src/app/(admin)/admin/portfolio/page.tsx', 'src/app/(admin)/admin/projects/page.tsx', 'src/app/(admin)/admin/projects/[slug]/page.tsx'];
   for (const p of pages) assert.match(readFileSync(p, 'utf8'), /await requireAdmin\(\)/, p);
 });
