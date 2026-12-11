@@ -56,6 +56,7 @@ export function CommandPalette() {
   const [history, setHistory] = useState<TermLine[]>([]);
   const commands = useSyncExternalStore(subscribeCommands, () => extraCommands, () => extraCommands);
   const t = ui.palette;
+  const postList = dict.postsLive ?? visiblePosts().map((p) => ({ slug: p.slug, title: p.title[locale] }));
 
   const close = () => dialogRef.current?.close();
 
@@ -71,7 +72,7 @@ export function CommandPalette() {
 
   const runTerminal = async (input: string) => {
     const { runCommand } = await import('@/lib/terminal');
-    const result = runCommand(input, { ...dict, pathname, posts: visiblePosts() });
+    const result = runCommand(input, { ...dict, pathname, posts: postList });
     const effect = result.effect;
     setQuery('');
     if (effect?.kind === 'clear') return setHistory([]);
@@ -97,10 +98,10 @@ export function CommandPalette() {
         hint: w.category,
         action: { kind: 'go', url: href(`/work/${w.slug}`) } as Action,
       })),
-      ...visiblePosts().map((p) => ({
+      ...postList.map((p) => ({
         id: `post:${p.slug}`,
         group: t.posts,
-        label: p.title[locale],
+        label: p.title,
         action: { kind: 'go', url: href(`/blog/${p.slug}`) } as Action,
       })),
       { id: 'lang', group: t.actions, label: t.switchLang, action: { kind: 'lang' } },

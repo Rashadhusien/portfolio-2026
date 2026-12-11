@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 
 /**
  * Server Component. Motion is CSS only: cards and points rise in as they scroll into view
  * ([data-reveal]), and the timeline rail draws itself with a scroll-driven animation (.xp-line).
  */
-export function Experience({ locale }: { locale: Locale }) {
-  const { experience, learning, ui } = getDict(locale);
+export async function Experience({ locale }: { locale: Locale }) {
+  const { ui } = getDict(locale);
+  const { experience, learning } = await getLivePortfolio(locale);
   const t = ui.experience;
 
   return (

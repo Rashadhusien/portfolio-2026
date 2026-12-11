@@ -1,8 +1,10 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { Resend } from 'resend';
+import { getDb, hasDb } from '@/db';
+import { addMessage, markEmailed } from '@/lib/inbox/repo';
 import { getDict, type Locale } from '@/lib/dict';
+import { clientIp, isRateLimited } from '@/lib/ratelimit';
 import { validateContact, type ContactErrors, type ContactValues } from '@/lib/contact-rules';
 
 export type ContactState =
@@ -15,19 +17,6 @@ export type ContactState =
       /** React resets the form after an action, so the typed values come back to refill it. */
       values?: ContactValues;
     };
-
-// Best-effort limit per IP (instances are reused on Fluid Compute, so this catches bursts).
-const recent = new Map<string, number[]>();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip: string) {
-  const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  hits.push(now);
-  recent.set(ip, hits);
-  return hits.length > MAX_PER_WINDOW;
-}
 
 const clean = (v: FormDataEntryValue | null, max: number) =>
   String(v ?? '')
@@ -64,14 +53,24 @@ export async function sendContactMessage(
   const fields = validateContact({ name, email, message });
   if (Object.keys(fields).length) return { status: 'error', code: 'invalid', fields, values };
 
-  const h = await headers();
-  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  if (rateLimited(ip)) return { status: 'error', code: 'tooFast', values };
+  if (await isRateLimited('contact', await clientIp())) return { status: 'error', code: 'tooFast', values };
+
+  // Keep it in the dashboard's inbox first, so a message is never lost if the email fails.
+  let savedId: string | null = null;
+  if (hasDb()) {
+    try {
+      savedId = await addMessage(getDb(), { name, email, kind: type, budget, timeline, body: message, locale, emailed: false });
+    } catch (err) {
+      console.error('[contact] could not save to the inbox', err instanceof Error ? err.message : err);
+    }
+  }
+  const ok: ContactState = { status: 'ok' };
+  const failed: ContactState = savedId ? ok : { status: 'error', code: 'failed', values };
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.error('[contact] RESEND_API_KEY is not set');
-    return { status: 'error', code: 'failed', values };
+    return failed;
   }
 
   const lines = [
@@ -97,11 +96,12 @@ export async function sendContactMessage(
     });
     if (error) {
       console.error('[contact] Resend error', error.name);
-      return { status: 'error', code: 'failed', values };
+      return failed;
     }
-    return { status: 'ok' };
+    if (savedId) await markEmailed(getDb(), savedId).catch(() => {});
+    return ok;
   } catch (err) {
     console.error('[contact] send failed', err instanceof Error ? err.message : err);
-    return { status: 'error', code: 'failed', values };
+    return failed;
   }
 }

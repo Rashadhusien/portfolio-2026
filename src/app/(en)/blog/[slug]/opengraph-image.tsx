@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { getPost, visiblePosts } from '@/content/blog/posts';
+import { getPost, visiblePosts } from '@/lib/posts/live';
 import { RH_CELLS, RH_CURSOR } from '@/components/design/RHMark';
 import { site } from '@/lib/data';
 
@@ -7,7 +7,7 @@ export const alt = `${site.name} — blog post`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-export const generateStaticParams = () => visiblePosts().map((p) => ({ slug: p.slug }));
+export const generateStaticParams = async () => (await visiblePosts()).map((p) => ({ slug: p.slug }));
 
 async function loadFraunces(): Promise<ArrayBuffer | null> {
   try {
@@ -23,7 +23,7 @@ async function loadFraunces(): Promise<ArrayBuffer | null> {
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const post = getPost((await params).slug);
+  const post = await getPost((await params).slug);
   const fraunces = await loadFraunces();
   const title = post?.title.en ?? site.name;
 

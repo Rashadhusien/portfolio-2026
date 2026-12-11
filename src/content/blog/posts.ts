@@ -1,7 +1,8 @@
 import type { Locale } from '@/lib/dict';
 
 /**
- * Blog registry. Each post body lives in src/content/blog/<slug>/<locale>.mdx.
+ * Blog registry. The posts written before the dashboard; each body is src/content/blog/<slug>/<locale>.md
+ * (Markdown). Once imported at /admin/blog the database is used instead (src/lib/posts).
  * `draft: true` posts show in development and on Vercel previews, never in production —
  * flip it to false (or remove it) to publish.
  */
@@ -12,6 +13,8 @@ export type Post = {
   draft?: boolean;
   title: Record<Locale, string>;
   description: Record<Locale, string>;
+  /** Reading time per language (set by src/lib/posts). */
+  minutes?: Record<Locale, number>;
 };
 
 export const posts: Post[] = [
@@ -50,8 +53,4 @@ export function visiblePosts(): Post[] {
   return posts
     .filter((p) => !p.draft || showDrafts)
     .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-export function getPost(slug: string): Post | undefined {
-  return visiblePosts().find((p) => p.slug === slug);
 }

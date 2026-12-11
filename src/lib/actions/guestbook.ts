@@ -1,8 +1,8 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { updateTag } from 'next/cache';
 import { cleanName, nameProblem, type GuestCell, type NameProblem } from '@/lib/guestbook';
+import { clientIp, isRateLimited } from '@/lib/ratelimit';
 import { GUESTBOOK_TAG, placeCell } from '@/lib/guestbook-store';
 
 export type GuestbookState =
@@ -20,8 +20,8 @@ export async function leaveCell(_prev: GuestbookState, formData: FormData): Prom
   const problem = nameProblem(name);
   if (problem) return { status: 'error', code: problem, name };
 
-  const h = await headers();
-  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+  const ip = await clientIp();
+  if (await isRateLimited('guestbook', ip)) return { status: 'error', code: 'tooFast', name };
   try {
     const result = await placeCell(name, ip);
     if (!result.ok) return { status: 'error', code: result.code, name };

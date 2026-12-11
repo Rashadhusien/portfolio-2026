@@ -2,13 +2,15 @@ import type { CSSProperties } from 'react';
 import { ServicesCard } from '@/components/ServicesCard';
 import { SplitText } from '@/components/SplitText';
 import { getDict, type Locale } from '@/lib/dict';
+import { getLivePortfolio } from '@/lib/portfolio/live';
 
 // A little tilt as each card rises in (CSS reveal, see globals.css).
 const TILT = ['-3deg', '2deg', '-2deg'];
 
 /** Server Component: the motion is CSS scroll reveals, so no JS ships for this section. */
-export function Services({ locale }: { locale: Locale }) {
-  const { services, ui } = getDict(locale);
+export async function Services({ locale }: { locale: Locale }) {
+  const { ui } = getDict(locale);
+  const { services } = await getLivePortfolio(locale);
   const t = ui.services;
 
   return (
